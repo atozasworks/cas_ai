@@ -346,9 +346,10 @@
 
   /* --- Emergency overlay: full-screen mobile enhancements --- */
   .emergency-overlay-mobile .emergency-content {
-    padding: 24px 20px;
+    padding: 12px 8px 16px;
     max-width: 100%;
     width: 100%;
+    max-height: calc(100dvh - 24px);
     box-sizing: border-box;
   }
 
@@ -363,16 +364,16 @@
   }
 
   .emergency-overlay-mobile .emergency-buttons button {
-    min-height: 56px;
-    font-size: 17px;
+    min-height: 44px;
+    font-size: 15px;
   }
 
   .emergency-direction-arrows {
     display: flex;
     justify-content: center;
-    gap: 24px;
-    margin: 20px 0;
-    font-size: 32px;
+    gap: 16px;
+    margin: 0;
+    font-size: 22px;
     color: rgba(255, 255, 255, 0.9);
   }
 

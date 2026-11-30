@@ -114,7 +114,7 @@ export default function EmergencyOverlay() {
     <div style={styles.overlay} className="emergency-overlay-mobile">
       <div style={styles.content} className="emergency-content">
         <div style={styles.iconPulse}>
-          <FiAlertOctagon style={{ fontSize: 64, color: 'white' }} />
+          <FiAlertOctagon style={{ fontSize: 36, color: 'white' }} />
         </div>
 
         <h1 style={styles.title} className="emergency-title">
@@ -128,7 +128,7 @@ export default function EmergencyOverlay() {
           <p style={styles.location}>Location ready to send</p>
         )}
 
-        <div className="emergency-direction-arrows" aria-hidden="true">
+        <div className="emergency-direction-arrows" style={styles.arrows} aria-hidden="true">
           {directionArrows.map((arrow) => (
             <span key={arrow}>{arrow}</span>
           ))}
@@ -201,33 +201,50 @@ const styles = {
     justifyContent: 'center',
     animation: 'emergencyFlash 1.5s ease infinite',
     overflowY: 'auto',
+    padding: '12px 16px',
+    boxSizing: 'border-box',
   },
   content: {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
-    gap: 16,
-    padding: 40,
-    maxWidth: 420,
+    gap: 8,
+    padding: '12px 8px 16px',
+    maxWidth: 440,
     width: '100%',
+    maxHeight: 'calc(100dvh - 24px)',
+    overflowY: 'auto',
+    flexShrink: 0,
+    boxSizing: 'border-box',
     textAlign: 'center',
+    margin: 'auto',
   },
   iconPulse: {
-    width: 100,
-    height: 100,
+    width: 64,
+    height: 64,
     borderRadius: '50%',
     background: 'rgba(239, 68, 68, 0.4)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     animation: 'pulse 1s ease infinite',
+    flexShrink: 0,
   },
   title: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: 900,
     color: 'white',
     letterSpacing: 3,
     margin: 0,
+  },
+  arrows: {
+    display: 'flex',
+    justifyContent: 'center',
+    gap: 16,
+    margin: 0,
+    fontSize: 22,
+    lineHeight: 1,
+    color: 'rgba(255, 255, 255, 0.9)',
   },
   severity: {
     fontSize: 16,
@@ -253,8 +270,8 @@ const styles = {
     margin: '8px 0',
   },
   countdownCircle: {
-    width: 80,
-    height: 80,
+    width: 64,
+    height: 64,
     borderRadius: '50%',
     border: '4px solid rgba(255,255,255,0.3)',
     display: 'flex',
@@ -262,7 +279,7 @@ const styles = {
     justifyContent: 'center',
   },
   countdownNumber: {
-    fontSize: 36,
+    fontSize: 28,
     fontWeight: 900,
     color: 'white',
   },
@@ -308,9 +325,10 @@ const styles = {
   buttons: {
     display: 'flex',
     flexDirection: 'column',
-    gap: 12,
+    gap: 8,
     width: '100%',
-    marginTop: 8,
+    marginTop: 4,
+    flexShrink: 0,
   },
   safeBtn: {
     display: 'flex',
@@ -318,8 +336,8 @@ const styles = {
     justifyContent: 'center',
     gap: 10,
     width: '100%',
-    padding: '16px 0',
-    fontSize: 18,
+    padding: '12px 0',
+    fontSize: 16,
     fontWeight: 800,
     borderRadius: 12,
     background: '#22c55e',
@@ -335,7 +353,7 @@ const styles = {
     justifyContent: 'center',
     gap: 8,
     width: '100%',
-    padding: '12px 0',
+    padding: '10px 0',
     fontSize: 14,
     fontWeight: 700,
     borderRadius: 10,
