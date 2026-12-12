@@ -168,7 +168,7 @@ export default function AuthPage({ initialMode = 'login' }) {
     });
 
     return () => { cancelled = true; };
-  }, [isLogin, signupStep, googleClientId, handleGoogleResponse]);
+  }, [isLogin, signupStep, googleClientId, atozasSsoEnabled, handleGoogleResponse]);
 
   /* ───── LOGIN HANDLER ───── */
   const handleLogin = async (e) => {
@@ -316,14 +316,16 @@ export default function AuthPage({ initialMode = 'login' }) {
         </button>
       )}
 
-      <a
-        href={`/api/auth/atozas?returnTo=%2Fhome&method=atozas&t=${Date.now()}`}
-        onClick={(e) => { e.preventDefault(); startAtozasLogin('atozas'); }}
-        className="auth-page__atozas-btn"
-      >
-        <span className="auth-page__atozas-mark" aria-hidden="true">A</span>
-        Continue with ATOZAS
-      </a>
+      {atozasSsoEnabled && (
+        <a
+          href={`/api/auth/atozas?returnTo=%2Fhome&method=atozas&t=${Date.now()}`}
+          onClick={(e) => { e.preventDefault(); startAtozasLogin('atozas'); }}
+          className="auth-page__atozas-btn"
+        >
+          <span className="auth-page__atozas-mark" aria-hidden="true">A</span>
+          Continue with ATOZAS
+        </a>
+      )}
 
       <button type="button" onClick={() => navigate('/')} className="auth-page__home-btn">
         <FiArrowLeft aria-hidden="true" />

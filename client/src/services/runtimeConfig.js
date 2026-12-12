@@ -39,7 +39,10 @@ export const loadRuntimeConfig = async () => {
       runtimeConfig = {
         apiUrl: normalizeApiUrl(data?.apiUrl || runtimeConfig.apiUrl),
         googleClientId: String(data?.googleClientId || runtimeConfig.googleClientId || '').trim(),
-        atozasSsoEnabled: data?.atozasSsoEnabled === true || FALLBACK_ATOZAS_SSO_ENABLED,
+        // The server's ATOZAS_SSO_ENABLED decides; the build-time fallback is only for an old server.
+        atozasSsoEnabled: typeof data?.atozasSsoEnabled === 'boolean'
+          ? data.atozasSsoEnabled
+          : FALLBACK_ATOZAS_SSO_ENABLED,
         atozasAutoRedirect: data?.atozasAutoRedirect === true,
         atozasSilent: data?.atozasSilent === true,
       };
