@@ -499,6 +499,13 @@ exports.updatePreferences = asyncHandler(async (req, res) => {
 
 exports.addEmergencyContact = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id);
+  const samePhone = (a, b) => String(a).replace(/\D/g, '') === String(b).replace(/\D/g, '');
+  if (user.emergencyContacts.some((c) => samePhone(c.phone, req.body.phone))) {
+    return res.status(409).json({ success: false, message: 'This phone number is already an emergency contact' });
+  }
+  if (user.emergencyContacts.length >= 5) {
+    return res.status(400).json({ success: false, message: 'You can save up to 5 emergency contacts' });
+  }
   user.emergencyContacts.push(req.body);
   await user.save();
   res.status(201).json({ success: true, emergencyContacts: user.emergencyContacts });

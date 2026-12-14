@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSocket } from '../../context/SocketContext';
 import { formatDistance } from '../../utils/helpers';
+import { EMERGENCY_NUMBERS, telLink } from '../../utils/emergency';
 import { FiAlertTriangle, FiX } from 'react-icons/fi';
 
 /** Play a short alert beep (works in mobile webview after user interaction) */
@@ -148,12 +149,7 @@ export default function VehicleNearbyPopup() {
   }, []);
 
   const handleEmergencyDial = useCallback((number) => {
-    window.location.href = `tel:${number}`;
-  }, []);
-
-  const handleEmergencyNotify = useCallback((number, message) => {
-    const text = encodeURIComponent(message || 'Emergency alert from Collision Avoidance System.');
-    window.location.href = `sms:${number}?body=${text}`;
+    window.location.href = telLink(number);
   }, []);
 
   useEffect(() => {
@@ -242,9 +238,6 @@ export default function VehicleNearbyPopup() {
     (distance <= 12 && (riskData?.riskLevel === 'high' || (riskData?.finalRisk || 0) >= 60))
     || (ttcSeconds != null && ttcSeconds <= 20)
   );
-  const notifyMessage = showDangerWarning
-    ? 'Danger - Possible accident ahead. Please send immediate emergency assistance.'
-    : 'Nearby vehicle collision risk detected. Please provide emergency assistance.';
 
   return (
     <div className="vehicle-nearby-popup-overlay" onClick={dismiss} role="dialog" aria-modal="true" aria-labelledby="vehicle-nearby-title">
@@ -326,23 +319,21 @@ export default function VehicleNearbyPopup() {
             <div className="vehicle-nearby-popup-emergency-service">
               <span className="vehicle-nearby-popup-emergency-emoji">🚑</span>
               <span>Ambulance</span>
-              <span className="vehicle-nearby-popup-emergency-number">108</span>
+              <span className="vehicle-nearby-popup-emergency-number">{EMERGENCY_NUMBERS.ambulance}</span>
             </div>
             <div className="vehicle-nearby-popup-emergency-actions">
-              <button type="button" className="vehicle-nearby-popup-emergency-action-btn" onClick={() => handleEmergencyDial('9591673693')}>Call</button>
-              <button type="button" className="vehicle-nearby-popup-emergency-action-btn notify" onClick={() => handleEmergencyNotify('9591673693', notifyMessage)}>Notify</button>
+              <button type="button" className="vehicle-nearby-popup-emergency-action-btn" onClick={() => handleEmergencyDial(EMERGENCY_NUMBERS.ambulance)}>Call</button>
             </div>
           </div>
 
           <div className="vehicle-nearby-popup-emergency-row hospital">
             <div className="vehicle-nearby-popup-emergency-service">
-              <span className="vehicle-nearby-popup-emergency-emoji">🏥</span>
-              <span>Hospital</span>
-              <span className="vehicle-nearby-popup-emergency-number">112</span>
+              <span className="vehicle-nearby-popup-emergency-emoji">🆘</span>
+              <span>Emergency</span>
+              <span className="vehicle-nearby-popup-emergency-number">{EMERGENCY_NUMBERS.helpline}</span>
             </div>
             <div className="vehicle-nearby-popup-emergency-actions">
-              <button type="button" className="vehicle-nearby-popup-emergency-action-btn" onClick={() => handleEmergencyDial('7619238226')}>Call</button>
-              <button type="button" className="vehicle-nearby-popup-emergency-action-btn notify" onClick={() => handleEmergencyNotify('7619238226', notifyMessage)}>Notify</button>
+              <button type="button" className="vehicle-nearby-popup-emergency-action-btn" onClick={() => handleEmergencyDial(EMERGENCY_NUMBERS.helpline)}>Call</button>
             </div>
           </div>
 
@@ -350,11 +341,10 @@ export default function VehicleNearbyPopup() {
             <div className="vehicle-nearby-popup-emergency-service">
               <span className="vehicle-nearby-popup-emergency-emoji">🚓</span>
               <span>Police</span>
-              <span className="vehicle-nearby-popup-emergency-number">100</span>
+              <span className="vehicle-nearby-popup-emergency-number">{EMERGENCY_NUMBERS.police}</span>
             </div>
             <div className="vehicle-nearby-popup-emergency-actions">
-              <button type="button" className="vehicle-nearby-popup-emergency-action-btn" onClick={() => handleEmergencyDial('9449257528')}>Call</button>
-              <button type="button" className="vehicle-nearby-popup-emergency-action-btn notify" onClick={() => handleEmergencyNotify('9449257528', notifyMessage)}>Notify</button>
+              <button type="button" className="vehicle-nearby-popup-emergency-action-btn" onClick={() => handleEmergencyDial(EMERGENCY_NUMBERS.police)}>Call</button>
             </div>
           </div>
         </div>

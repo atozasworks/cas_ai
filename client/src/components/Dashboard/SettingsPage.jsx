@@ -1,12 +1,61 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../hooks/useTheme';
-import { FiUser, FiShield, FiBell, FiSun, FiMoon, FiVolume2 } from 'react-icons/fi';
+import { FiUser, FiShield, FiBell, FiSun, FiMoon, FiVolume2, FiPhoneCall, FiTrash2, FiAlertOctagon } from 'react-icons/fi';
+import { useSocket } from '../../context/SocketContext';
+import { MAX_EMERGENCY_CONTACTS } from '../../utils/emergency';
 import toast from 'react-hot-toast';
 import './SettingsPage.css';
 
 export default function SettingsPage() {
-  const { user, updatePreferences, updateProfile } = useAuth();
+  const { user, updatePreferences, updateProfile, addEmergencyContact, removeEmergencyContact } = useAuth();
+  const { testCrashAlert } = useSocket();
+  const contacts = user?.emergencyContacts || [];
+  const [contactForm, setContactForm] = useState({ name: '', phone: '', relationship: '' });
+  const [contactBusy, setContactBusy] = useState(false);
+
+  const handleAddContact = async (e) => {
+    e.preventDefault();
+    const name = contactForm.name.trim();
+    const phone = contactForm.phone.trim();
+    const relationship = contactForm.relationship.trim();
+
+    if (name.length < 2) {
+      toast.error('Enter the contact\'s name');
+      return;
+    }
+    if (!/^\+?[\d\s-]{7,15}$/.test(phone)) {
+      toast.error('Enter a valid phone number');
+      return;
+    }
+
+    setContactBusy(true);
+    try {
+      await addEmergencyContact(relationship ? { name, phone, relationship } : { name, phone });
+      setContactForm({ name: '', phone: '', relationship: '' });
+      toast.success('Emergency contact added');
+    } catch (err) {
+      toast.error(err?.message || 'Failed to add contact');
+    } finally {
+      setContactBusy(false);
+    }
+  };
+
+  const handleRemoveContact = async (phone) => {
+    setContactBusy(true);
+    try {
+      await removeEmergencyContact(phone);
+      toast.success('Emergency contact removed');
+    } catch (err) {
+      toast.error(err?.message || 'Failed to remove contact');
+    } finally {
+      setContactBusy(false);
+    }
+  };
+
+  const handleTestCrashAlert = () => {
+    if (!testCrashAlert()) toast.error('Not connected to the server. Try again in a moment.');
+  };
   const { theme, toggleTheme } = useTheme();
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileForm, setProfileForm] = useState({
@@ -234,6 +283,89 @@ export default function SettingsPage() {
             <option value="medium">Medium</option>
             <option value="high">High</option>
           </select>
+        </div>
+      </section>
+
+      <section className="settings-panel card">
+        <div className="settings-panel__header">
+          <h3 className="settings-section-title">
+            <span className="settings-section-title__icon"><FiPhoneCall /></span>
+            <span>Emergency Contacts</span>
+          </h3>
+        </div>
+        <p className="settings-item__description settings-contacts__intro">
+          If a crash is detected and you do not respond, the crash screen shows one-tap
+          buttons to message these people with your location. Add up to {MAX_EMERGENCY_CONTACTS}.
+        </p>
+
+        {contacts.length === 0 ? (
+          <p className="settings-contacts__empty">No emergency contacts yet.</p>
+        ) : (
+          <ul className="settings-contacts__list">
+            {contacts.map((c) => (
+              <li key={c.phone} className="settings-contacts__row">
+                <div className="settings-contacts__who">
+                  <span className="settings-value">{c.name}</span>
+                  <span className="settings-item__description">
+                    {c.phone}{c.relationship && c.relationship !== 'other' ? ` · ${c.relationship}` : ''}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveContact(c.phone)}
+                  disabled={contactBusy}
+                  className="settings-btn settings-btn--ghost"
+                  aria-label={`Remove ${c.name}`}
+                >
+                  <FiTrash2 /> Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {contacts.length < MAX_EMERGENCY_CONTACTS && (
+          <form onSubmit={handleAddContact} className="settings-contacts__form">
+            <input
+              type="text"
+              placeholder="Name"
+              aria-label="Contact name"
+              value={contactForm.name}
+              onChange={(e) => setContactForm((p) => ({ ...p, name: e.target.value }))}
+              className="settings-input"
+            />
+            <input
+              type="tel"
+              placeholder="Phone (e.g. +91 98765 43210)"
+              aria-label="Contact phone"
+              value={contactForm.phone}
+              onChange={(e) => setContactForm((p) => ({ ...p, phone: e.target.value }))}
+              className="settings-input"
+            />
+            <input
+              type="text"
+              placeholder="Relationship (optional)"
+              aria-label="Relationship"
+              value={contactForm.relationship}
+              onChange={(e) => setContactForm((p) => ({ ...p, relationship: e.target.value }))}
+              className="settings-input"
+            />
+            <button type="submit" disabled={contactBusy} className="settings-btn settings-btn--primary">
+              {contactBusy ? 'Saving...' : 'Add Contact'}
+            </button>
+          </form>
+        )}
+
+        <div className="settings-item">
+          <div className="settings-item__content">
+            <div className="settings-item__title"><FiAlertOctagon /> Test Crash Alert</div>
+            <div className="settings-item__description">
+              Shows the crash screen as a drill. Nothing is recorded and nobody is contacted.
+            </div>
+          </div>
+          <button type="button" onClick={handleTestCrashAlert} className="settings-btn settings-btn--ghost">
+            Run Test
+          </button>
         </div>
       </section>
 

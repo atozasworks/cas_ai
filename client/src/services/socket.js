@@ -108,6 +108,15 @@ export function confirmSafe(incidentId) {
   }
 }
 
+/** Rehearse the crash screen: the server echoes a test alert, nothing is recorded. */
+export function requestCrashTest() {
+  if (socket?.connected) {
+    socket.emit('emergency:test');
+    return true;
+  }
+  return false;
+}
+
 export function reportEmergency(data) {
   if (socket?.connected) {
     socket.emit('emergency:report', data);

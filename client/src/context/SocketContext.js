@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
-import { connectSocket, disconnectSocket, getSocket, joinVehicleRoom, sendLocationUpdate } from '../services/socket';
+import { connectSocket, disconnectSocket, getSocket, joinVehicleRoom, sendLocationUpdate, requestCrashTest } from '../services/socket';
+import { startImpactSensor, stopImpactSensor } from '../services/impactSensor';
 import { haversineMeters, bearingDegrees } from '../utils/helpers';
 import { useAuth } from './AuthContext';
 
@@ -21,6 +22,11 @@ export function SocketProvider({ children }) {
   const gpsErrorNotifiedRef = useRef(false);
   const lastPositionRef = useRef(null);
   const compassHeadingRef = useRef(null);
+  const pendingImpactRef = useRef(null);   // { g, speedBeforeKmh, at } awaiting a post-impact GPS fix
+  const recentSpeedsRef = useRef([]);      // last few GPS speeds (km/h), newest last
+  const lastFixRef = useRef(null);         // { speedKmh, at } of the last fix with a real speed
+  const impactTimerRef = useRef(null);
+  const wakeLockRef = useRef(null);
 
   // Device compass (works even when stationary, e.g. phones on a desk during testing).
   // 'deviceorientationabsolute' fires on Android Chrome; webkitCompassHeading covers iOS.
@@ -98,6 +104,10 @@ export function SocketProvider({ children }) {
       setEmergency(null);
     });
 
+    socket.on('emergency:acknowledged', (data) => {
+      setEmergency((prev) => (prev ? { ...prev, incidentId: prev.incidentId || data.incidentId } : prev));
+    });
+
     socket.on('alert:behavior', (data) => {
       setBehaviorAlert(data);
       setTimeout(() => setBehaviorAlert(null), 5000);
@@ -159,6 +169,18 @@ export function SocketProvider({ children }) {
       return prev?.heading ?? 0;
     };
 
+    // Keep the screen on while tracking: browsers stop GPS and the motion sensor
+    // when the screen locks, and then a crash could not be detected.
+    const requestWakeLock = async () => {
+      try {
+        if ('wakeLock' in navigator && !wakeLockRef.current) {
+          wakeLockRef.current = await navigator.wakeLock.request('screen');
+          wakeLockRef.current.addEventListener('release', () => { wakeLockRef.current = null; });
+        }
+      } catch (_) { /* not supported or refused: tracking still works while the screen is on */ }
+    };
+    requestWakeLock();
+
     const sendGPS = () => {
       if (!navigator.geolocation) {
         notifyGpsBlocked('not supported by this browser');
@@ -168,14 +190,50 @@ export function SocketProvider({ children }) {
         (pos) => {
           gpsErrorNotifiedRef.current = false;
           const prevHeading = lastPositionRef.current?.heading || 0;
+          const now = Date.now();
+          const hasSpeed = Number.isFinite(pos.coords.speed);
+          const speedKmh = (pos.coords.speed || 0) * 3.6;
+
+          // Acceleration (m/s²) from the change in GPS speed between two real fixes.
+          let acceleration = 0;
+          const prevFix = lastFixRef.current;
+          if (hasSpeed && prevFix) {
+            const dt = (now - prevFix.at) / 1000;
+            if (dt >= 0.5 && dt <= 10) acceleration = ((speedKmh - prevFix.speedKmh) / 3.6) / dt;
+          }
+
+          // A sensor impact is only reported once a fix taken after it shows what the
+          // vehicle did next (stopped = crash, kept moving = dropped phone or pothole).
+          let impact;
+          const pending = pendingImpactRef.current;
+          if (pending) {
+            const age = now - pending.at;
+            if (age > 15000) {
+              pendingImpactRef.current = null;
+            } else if (hasSpeed && age >= 2000) {
+              impact = {
+                g: Math.round(pending.g * 10) / 10,
+                speedBeforeKmh: Math.round(pending.speedBeforeKmh),
+                secondsAgo: Math.round(age / 1000),
+              };
+              pendingImpactRef.current = null;
+            }
+          }
+
+          if (hasSpeed) {
+            lastFixRef.current = { speedKmh, at: now };
+            recentSpeedsRef.current = [...recentSpeedsRef.current.slice(-2), speedKmh];
+          }
+
           const locationData = {
             vehicleId,
             userId: user._id || user.id,
             latitude: pos.coords.latitude,
             longitude: pos.coords.longitude,
-            speed: (pos.coords.speed || 0) * 3.6,
+            speed: speedKmh,
             heading: pickHeading(pos.coords),
-            acceleration: 0,
+            acceleration,
+            ...(impact ? { impact } : {}),
             altitude: pos.coords.altitude || 0,
             accuracy: pos.coords.accuracy || 0,
             previousHeading: prevHeading,
@@ -194,12 +252,45 @@ export function SocketProvider({ children }) {
 
     sendGPS();
     gpsIntervalRef.current = setInterval(sendGPS, 3000);
+
+    // Crash detection: remember the strongest recent impact and the speed just
+    // before it, then check the vehicle's speed a moment later.
+    startImpactSensor((g) => {
+      const pending = pendingImpactRef.current;
+      if (pending) {
+        if (g > pending.g) pending.g = g;
+        return;
+      }
+      pendingImpactRef.current = {
+        g,
+        speedBeforeKmh: Math.max(0, ...recentSpeedsRef.current),
+        at: Date.now(),
+      };
+      if (impactTimerRef.current) clearTimeout(impactTimerRef.current);
+      impactTimerRef.current = setTimeout(sendGPS, 2500);
+    }).then((status) => {
+      if (status === 'denied') {
+        toast('Motion sensor permission was not given, so crash detection is off.', { icon: '⚠️', duration: 8000 });
+      }
+    });
   }, [user]);
 
   const stopTracking = useCallback(() => {
     if (gpsIntervalRef.current) {
       clearInterval(gpsIntervalRef.current);
       gpsIntervalRef.current = null;
+    }
+    stopImpactSensor();
+    if (impactTimerRef.current) {
+      clearTimeout(impactTimerRef.current);
+      impactTimerRef.current = null;
+    }
+    pendingImpactRef.current = null;
+    recentSpeedsRef.current = [];
+    lastFixRef.current = null;
+    if (wakeLockRef.current) {
+      wakeLockRef.current.release().catch(() => {});
+      wakeLockRef.current = null;
     }
     setActiveVehicleId(null);
     setRiskData(null);
@@ -223,12 +314,19 @@ export function SocketProvider({ children }) {
     stopTracking();
   }, [stopTracking]);
 
+  const clearEmergency = useCallback(() => setEmergency(null), []);
+
+  /** Rehearse the crash screen. Returns false when the server is not connected. */
+  const testCrashAlert = useCallback(() => requestCrashTest(), []);
+
   return (
     <SocketContext.Provider value={{
       connected,
       riskData,
       nearbyVehicles,
       emergency,
+      clearEmergency,
+      testCrashAlert,
       behaviorAlert,
       vehicleNearbyAlert,
       dismissVehicleNearbyAlert,

@@ -130,6 +130,24 @@ export function AuthProvider({ children }) {
     });
   };
 
+  const applyEmergencyContacts = (emergencyContacts) => {
+    setUser((prev) => {
+      const nextUser = { ...prev, emergencyContacts };
+      localStorage.setItem('cas_user', JSON.stringify(nextUser));
+      return nextUser;
+    });
+  };
+
+  const addEmergencyContact = async (contact) => {
+    const data = await authAPI.addEmergencyContact(contact);
+    applyEmergencyContacts(data.emergencyContacts || []);
+  };
+
+  const removeEmergencyContact = async (phone) => {
+    const data = await authAPI.removeEmergencyContact(phone);
+    applyEmergencyContacts(data.emergencyContacts || []);
+  };
+
   const updateProfile = async (profile) => {
     const data = await authAPI.updateProfile(profile);
     setUser(data.user);
@@ -141,6 +159,7 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider value={{
       user, token, loading, login, register, logout, updatePreferences, updateProfile,
       requestOtp, verifySignupOtp, googleAuth,
+      addEmergencyContact, removeEmergencyContact,
       isAuthenticated: !!user,
     }}>
       {children}

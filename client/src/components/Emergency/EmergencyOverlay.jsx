@@ -1,101 +1,180 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { confirmSafe, reportEmergency } from '../../services/socket';
 import { useSocket } from '../../context/SocketContext';
-import { FiAlertOctagon, FiPhoneCall, FiShield } from 'react-icons/fi';
+import { useAuth } from '../../context/AuthContext';
+import { FiAlertOctagon, FiPhoneCall, FiShield, FiMessageSquare } from 'react-icons/fi';
+import {
+  EMERGENCY_NUMBERS, buildEmergencyMessage, smsLink, whatsappLink, telLink,
+} from '../../utils/emergency';
+
+/** One loud alarm beep plus a vibration, so a dazed driver or a bystander notices the phone. */
+function alarmPulse() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) {
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'square';
+      osc.frequency.value = 1200;
+      gain.gain.setValueAtTime(0.5, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.4);
+      osc.onended = () => ctx.close().catch(() => {});
+    }
+  } catch (_) { /* audio blocked or unsupported */ }
+  try {
+    if (navigator.vibrate) navigator.vibrate(300);
+  } catch (_) { /* vibration unsupported */ }
+}
 
 export default function EmergencyOverlay() {
-  const { emergency, activeVehicleId, lastPosition } = useSocket();
+  const { emergency, clearEmergency, activeVehicleId, lastPosition } = useSocket();
+  const { user } = useAuth();
   const [countdown, setCountdown] = useState(30);
-  const [dismissed, setDismissed] = useState(false);
+  const [escalated, setEscalated] = useState(false);
+  const reportedRef = useRef(false);
 
-  const handleAutoEscalate = useCallback(() => {
-    if (activeVehicleId && lastPosition) {
-      reportEmergency({
-        vehicleId: activeVehicleId,
-        userId: lastPosition.userId,
-        latitude: lastPosition.latitude,
-        longitude: lastPosition.longitude,
-        incidentType: 'crash_detected',
-        description: 'Auto-escalated: no safe confirmation within countdown',
-      });
-    }
-  }, [activeVehicleId, lastPosition]);
+  const isTest = Boolean(emergency?.test);
+  const contacts = user?.emergencyContacts || [];
+  const message = buildEmergencyMessage({ name: user?.name, position: lastPosition });
 
+  // Record the emergency on the server (once). Skipped for a drill.
+  const recordEmergency = useCallback((description) => {
+    if (isTest || reportedRef.current) return;
+    if (!activeVehicleId || !lastPosition) return;
+    reportedRef.current = true;
+    reportEmergency({
+      incidentId: emergency?.incidentId || undefined,
+      vehicleId: activeVehicleId,
+      userId: lastPosition.userId,
+      latitude: lastPosition.latitude,
+      longitude: lastPosition.longitude,
+      incidentType: 'crash_detected',
+      description,
+    });
+  }, [isTest, activeVehicleId, lastPosition, emergency]);
+
+  const recordRef = useRef(recordEmergency);
+  recordRef.current = recordEmergency;
+
+  const alertTimestamp = emergency?.timestamp;
+  const alertSeconds = emergency?.countdownSeconds || 30;
+  const hasEmergency = Boolean(emergency);
+
+  // Countdown runs once per alert; GPS updates must not restart it.
   useEffect(() => {
-    if (!emergency) {
-      setDismissed(false);
+    if (!hasEmergency) {
+      setEscalated(false);
       setCountdown(30);
-      return;
+      reportedRef.current = false;
+      return undefined;
     }
 
-    setCountdown(emergency.countdownSeconds || 30);
+    setEscalated(false);
+    reportedRef.current = false;
+    let remaining = alertSeconds;
+    setCountdown(remaining);
+    alarmPulse();
+
     const interval = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          handleAutoEscalate();
-          return 0;
-        }
-        return prev - 1;
-      });
+      remaining -= 1;
+      setCountdown(Math.max(remaining, 0));
+      alarmPulse();
+      if (remaining <= 0) {
+        clearInterval(interval);
+        setEscalated(true);
+        recordRef.current('No safe confirmation within countdown');
+      }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [emergency, handleAutoEscalate]);
+  }, [hasEmergency, alertTimestamp, alertSeconds]);
 
   const handleSafe = () => {
-    if (emergency?.incidentId) {
-      confirmSafe(emergency.incidentId);
-    }
-    setDismissed(true);
+    if (emergency?.incidentId) confirmSafe(emergency.incidentId);
+    // A drill, or an incident already escalated, gets no 'resolved' echo: close locally.
+    clearEmergency();
   };
 
   const handleCallEmergency = () => {
-    handleAutoEscalate();
-    window.open('tel:112', '_self');
+    recordEmergency('User called emergency services from the crash screen');
+    window.location.href = telLink(EMERGENCY_NUMBERS.helpline);
   };
 
-  if (!emergency || dismissed) return null;
-
-  const directionArrows = ['↑', '↓', '←', '→'];
+  if (!emergency) return null;
 
   return (
-    <div style={styles.overlay} className="emergency-overlay-mobile">
+    <div style={styles.overlay} className="emergency-overlay-mobile" role="alertdialog" aria-modal="true" aria-labelledby="emergency-title">
       <div style={styles.content} className="emergency-content">
+        {isTest && <div style={styles.testBadge}>TEST ONLY — NOT A REAL CRASH</div>}
+
         <div style={styles.iconPulse}>
           <FiAlertOctagon style={{ fontSize: 64, color: 'white' }} />
         </div>
 
-        <h1 style={styles.title} className="emergency-title">CRASH DETECTED</h1>
+        <h1 id="emergency-title" style={styles.title} className="emergency-title">
+          {escalated ? 'NO RESPONSE' : 'CRASH DETECTED'}
+        </h1>
         <p style={styles.severity}>
           Severity: <strong>{emergency.severity?.toUpperCase()}</strong>
         </p>
-        <p style={styles.message}>{emergency.message}</p>
+        <p style={styles.message}>
+          {escalated
+            ? 'If you are helping this person, call 112 or message their family below.'
+            : emergency.message}
+        </p>
 
-        <div className="emergency-direction-arrows" aria-hidden="true">
-          {directionArrows.map((arrow) => (
-            <span key={arrow}>{arrow}</span>
-          ))}
-        </div>
-
-        <div style={styles.countdown}>
-          <div style={styles.countdownCircle}>
-            <span style={styles.countdownNumber}>{countdown}</span>
+        {!escalated && (
+          <div style={styles.countdown}>
+            <div style={styles.countdownCircle}>
+              <span style={styles.countdownNumber}>{countdown}</span>
+            </div>
+            <p style={styles.countdownText}>
+              Tap &quot;I AM SAFE&quot; if you are fine. Otherwise emergency options stay on screen.
+            </p>
           </div>
-          <p style={styles.countdownText}>
-            Emergency services will be notified automatically
-          </p>
-        </div>
+        )}
 
         <div style={styles.buttons} className="emergency-buttons">
-          <button onClick={handleSafe} style={styles.safeBtn}>
+          <button type="button" onClick={handleSafe} style={styles.safeBtn}>
             <FiShield style={{ fontSize: 22 }} />
             I AM SAFE
           </button>
-          <button onClick={handleCallEmergency} style={styles.emergencyBtn}>
+          <button type="button" onClick={handleCallEmergency} style={styles.emergencyBtn}>
             <FiPhoneCall style={{ fontSize: 20 }} />
-            CALL EMERGENCY
+            CALL {EMERGENCY_NUMBERS.helpline}
           </button>
+        </div>
+
+        <div style={styles.contacts}>
+          <div style={styles.contactsTitle}>
+            <FiMessageSquare /> Message emergency contacts
+          </div>
+          {contacts.length === 0 ? (
+            <p style={styles.countdownText}>
+              No emergency contacts saved. Add them in Settings → Emergency Contacts.
+            </p>
+          ) : (
+            contacts.map((c) => (
+              <div key={c.phone} style={styles.contactRow}>
+                <span style={styles.contactName}>{c.name}</span>
+                <a href={smsLink(c.phone, message)} style={styles.contactBtn}>SMS</a>
+                <a
+                  href={whatsappLink(c.phone, message)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={styles.contactBtn}
+                >
+                  WhatsApp
+                </a>
+                <a href={telLink(c.phone)} style={styles.contactBtn}>Call</a>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>
@@ -119,9 +198,62 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     gap: 16,
-    padding: 40,
+    padding: 24,
     maxWidth: 420,
+    width: '100%',
+    maxHeight: '100vh',
+    overflowY: 'auto',
     textAlign: 'center',
+  },
+  testBadge: {
+    padding: '6px 12px',
+    borderRadius: 8,
+    background: '#facc15',
+    color: '#1f2937',
+    fontSize: 13,
+    fontWeight: 800,
+    letterSpacing: 1,
+  },
+  contacts: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 8,
+    width: '100%',
+  },
+  contactsTitle: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    fontSize: 13,
+    fontWeight: 700,
+    color: 'rgba(255,255,255,0.85)',
+  },
+  contactRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 8,
+    padding: '8px 10px',
+    borderRadius: 10,
+    background: 'rgba(255,255,255,0.12)',
+  },
+  contactName: {
+    flex: 1,
+    minWidth: 0,
+    textAlign: 'left',
+    fontSize: 14,
+    fontWeight: 700,
+    color: 'white',
+    overflowWrap: 'anywhere',
+  },
+  contactBtn: {
+    padding: '8px 10px',
+    borderRadius: 8,
+    background: 'white',
+    color: '#7f1d1d',
+    fontSize: 13,
+    fontWeight: 800,
+    textDecoration: 'none',
   },
   iconPulse: {
     width: 100,

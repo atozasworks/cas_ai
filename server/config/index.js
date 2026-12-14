@@ -163,6 +163,15 @@ const config = {
     /** Distance (m) at which to show popup + sound alert when another vehicle is nearby */
     proximityAlertMeters: parseFloat(process.env.PROXIMITY_ALERT_METERS) || 50,
     gpsUpdateIntervalMs: parseInt(process.env.GPS_UPDATE_INTERVAL_MS, 10) || 3000,
+    /** Crash detection from the phone's motion sensor (see utils/crashDetector.js) */
+    crash: {
+      impactG: parseFloat(process.env.CRASH_IMPACT_G) || 4,
+      criticalImpactG: parseFloat(process.env.CRASH_CRITICAL_IMPACT_G) || 8,
+      minSpeedBeforeKmh: parseFloat(process.env.CRASH_MIN_SPEED_KMH) || 20,
+      countdownSeconds: parseInt(process.env.CRASH_COUNTDOWN_SECONDS, 10) || 30,
+      /** Ignore further impacts from the same phone for this long after a crash alert */
+      cooldownMs: parseInt(process.env.CRASH_COOLDOWN_MS, 10) || 60000,
+    },
     weights: {
       proximity: parseFloat(process.env.WEIGHT_PROXIMITY) || 0.35,
       relativeSpeed: parseFloat(process.env.WEIGHT_RELATIVE_SPEED) || 0.30,

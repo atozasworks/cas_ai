@@ -22,6 +22,7 @@ const aiDecisionService = require('../services/aiDecisionService');
 const behaviorService = require('../services/behaviorAnalyticsService');
 const aiAssistantService = require('../services/aiAssistantService');
 const poiService = require('../services/poiService');
+const { evaluateCrash } = require('../utils/crashDetector');
 const RiskEvent = require('../models/RiskEvent');
 const Incident = require('../models/Incident');
 const config = require('../config');
@@ -96,6 +97,19 @@ function initializeSocket(httpServer) {
       }
     });
 
+    // Drill: lets a user see and rehearse the crash screen without a real crash.
+    // Nothing is stored and nobody is contacted.
+    socket.on('emergency:test', () => {
+      socket.emit('emergency:crash-detected', {
+        incidentId: null,
+        test: true,
+        severity: 'severe',
+        message: 'This is a test of the crash alert. No incident is recorded.',
+        countdownSeconds: config.risk.crash.countdownSeconds,
+        timestamp: Date.now(),
+      });
+    });
+
     socket.on('disconnect', async () => {
       logger.info(`Socket disconnected: ${socket.id}`);
       if (socket.vehicleId) {
@@ -144,6 +158,32 @@ async function handleLocationUpdate(socket, data) {
   if (behaviorService.detectOverspeed(speed, roadType)) {
     await behaviorService.recordEvent(userId, 'overspeed');
     socket.emit('alert:behavior', { type: 'overspeed', message: 'Speed limit exceeded' });
+  }
+
+  // 2b. Crash detection from the phone's motion sensor. Runs on every update and
+  //     before the nearby-vehicle lookup, so a crash into a tree, a wall or a
+  //     vehicle without the app is detected too.
+  const impact = data.impact;
+  const crashCooldownOver = !socket.lastCrashAt
+    || (Date.now() - socket.lastCrashAt) > config.risk.crash.cooldownMs;
+  if (impact && crashCooldownOver) {
+    const verdict = evaluateCrash({
+      impactG: impact.g,
+      speedBeforeKmh: impact.speedBeforeKmh,
+      speedNowKmh: speed,
+    }, config.risk.crash);
+
+    if (verdict.crash) {
+      socket.lastCrashAt = Date.now();
+      await handleCrashDetection(socket, {
+        vehicleId, userId, latitude, longitude,
+        impactG: Number(impact.g),
+        speedBeforeKmh: Number(impact.speedBeforeKmh),
+        severity: verdict.severity,
+      });
+    } else {
+      logger.debug(`Impact ignored for vehicle ${vehicleId}: ${verdict.reason}`);
+    }
   }
 
   // 3. Map + GPS: detect nearby zone (school, hospital, junction) for driving-friendly alerts
@@ -322,14 +362,6 @@ async function handleLocationUpdate(socket, data) {
         ttc: highestAssessment.components.ttc,
       });
     }
-
-    // Crash detection via extreme deceleration
-    if (acceleration && acceleration < -15) {
-      await handleCrashDetection(socket, {
-        vehicleId, userId, latitude, longitude,
-        speed, deceleration: acceleration,
-      });
-    }
   }
 
   // 8. Broadcast position to nearby vehicles' rooms
@@ -350,31 +382,32 @@ async function handleLocationUpdate(socket, data) {
 // ───────────────────────────────────────────
 
 async function handleCrashDetection(socket, data) {
-  const { vehicleId, userId, latitude, longitude, speed, deceleration } = data;
+  const { vehicleId, userId, latitude, longitude, impactG, speedBeforeKmh, severity } = data;
+  const countdownSeconds = config.risk.crash.countdownSeconds;
 
   const incident = await Incident.create({
     vehicleId,
     userId,
     incidentType: 'crash_detected',
-    severity: Math.abs(deceleration) > 25 ? 'critical' : 'severe',
+    severity,
     location: { type: 'Point', coordinates: [longitude, latitude] },
-    description: `Crash detected: ${Math.abs(deceleration).toFixed(1)}G deceleration at ${speed.toFixed(0)} km/h`,
+    description: `Crash detected: ${impactG.toFixed(1)}g impact at about ${speedBeforeKmh.toFixed(0)} km/h`,
     impactData: {
-      decelerationG: Math.abs(deceleration) / 9.81,
-      estimatedSpeed: speed,
+      decelerationG: impactG,
+      estimatedSpeed: speedBeforeKmh,
     },
-    autoEscalationTimer: 30,
+    autoEscalationTimer: countdownSeconds,
   });
 
   socket.emit('emergency:crash-detected', {
     incidentId: incident._id,
     severity: incident.severity,
     message: 'Possible crash detected! Are you safe?',
-    countdownSeconds: 30,
+    countdownSeconds,
     timestamp: Date.now(),
   });
 
-  logger.warn(`CRASH DETECTED: Vehicle ${vehicleId}, severity=${incident.severity}`);
+  logger.warn(`CRASH DETECTED: Vehicle ${vehicleId}, severity=${incident.severity}, impact=${impactG.toFixed(1)}g`);
 }
 
 async function handleSafeConfirmation(socket, data) {
@@ -390,25 +423,39 @@ async function handleSafeConfirmation(socket, data) {
 }
 
 async function handleEmergencyReport(socket, data) {
-  const { vehicleId, userId, latitude, longitude, incidentType, description } = data;
+  const { incidentId, vehicleId, userId, latitude, longitude, incidentType, description } = data;
 
-  const incident = await Incident.create({
-    vehicleId,
-    userId,
-    incidentType: incidentType || 'medical_emergency',
-    severity: 'critical',
-    location: { type: 'Point', coordinates: [longitude, latitude] },
-    description: description || 'Emergency reported by user',
-    emergencyNotified: true,
-    emergencyNotifiedAt: new Date(),
-  });
+  // No response to a detected crash: escalate that incident instead of creating a duplicate.
+  let incident = null;
+  if (incidentId) {
+    incident = await Incident.findOneAndUpdate(
+      { _id: incidentId, userId, status: 'detected' },
+      { status: 'confirmed', notes: description || 'No safe confirmation within countdown' },
+      { new: true }
+    );
+  }
 
+  if (!incident) {
+    incident = await Incident.create({
+      vehicleId,
+      userId,
+      incidentType: incidentType || 'medical_emergency',
+      severity: 'critical',
+      status: 'confirmed',
+      location: { type: 'Point', coordinates: [longitude, latitude] },
+      description: description || 'Emergency reported by user',
+    });
+  }
+
+  // The server has no SMS/call gateway yet, so it does not claim that anyone
+  // was contacted. The app shows one-tap call and message buttons instead.
   socket.emit('emergency:acknowledged', {
     incidentId: incident._id,
-    message: 'Emergency services have been notified.',
+    message: 'Emergency recorded. Call 112 or message your emergency contacts now.',
+    notified: false,
   });
 
-  logger.warn(`EMERGENCY REPORT: Vehicle ${vehicleId}, type=${incidentType}`);
+  logger.warn(`EMERGENCY REPORT: Vehicle ${vehicleId}, type=${incident.incidentType}, incident=${incident._id}`);
 }
 
 function getIO() {
