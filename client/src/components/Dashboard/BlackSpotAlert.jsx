@@ -3,6 +3,7 @@ import { FiAlertTriangle, FiX } from 'react-icons/fi';
 import { useSocket } from '../../context/SocketContext';
 import { useAuth } from '../../context/AuthContext';
 import { speakAlert } from '../../utils/voice';
+import { beep } from '../../utils/beep';
 
 const SHOW_FOR_MS = 15000;
 
@@ -23,24 +24,6 @@ const TEXT = {
 function roundDistance(meters) {
   if (!Number.isFinite(meters)) return null;
   return Math.max(50, Math.round(meters / 50) * 50);
-}
-
-function beep() {
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.frequency.value = 880;
-    gain.gain.setValueAtTime(0.25, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.35);
-    osc.onended = () => ctx.close().catch(() => {});
-  } catch (_) { /* audio blocked or unsupported */ }
 }
 
 /**

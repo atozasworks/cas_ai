@@ -17,6 +17,7 @@ export function SocketProvider({ children }) {
   const [vehicleNearbyAlert, setVehicleNearbyAlert] = useState(null);
   const [zoneAlert, setZoneAlert] = useState(null);
   const [blackSpotAlert, setBlackSpotAlert] = useState(null);
+  const [speedLimit, setSpeedLimit] = useState(null);
   const [activeVehicleId, setActiveVehicleId] = useState(null);
   const [lastPosition, setLastPosition] = useState(null);
   const gpsIntervalRef = useRef(null);
@@ -57,7 +58,10 @@ export function SocketProvider({ children }) {
     const socket = connectSocket();
 
     socket.on('connect', () => setConnected(true));
-    socket.on('disconnect', () => setConnected(false));
+    socket.on('disconnect', () => {
+      setConnected(false);
+      setSpeedLimit(null);
+    });
 
     socket.on('risk:update', (data) => {
       setRiskData(data);
@@ -86,7 +90,6 @@ export function SocketProvider({ children }) {
           zoneLabel: data.zoneLabel || null,
           playSound: true,
         });
-        setZoneAlert(null);
       }
     });
 
@@ -94,7 +97,6 @@ export function SocketProvider({ children }) {
       setRiskData(null);
       setNearbyVehicles([]);
       setVehicleNearbyAlert(null);
-      setZoneAlert(null);
     });
 
     socket.on('emergency:crash-detected', (data) => {
@@ -121,17 +123,15 @@ export function SocketProvider({ children }) {
 
     socket.on('alert:vehicle-nearby', (data) => {
       setVehicleNearbyAlert(data);
-      setZoneAlert(null);
     });
 
     socket.on('alert:blackspot', (data) => {
       setBlackSpotAlert(data);
     });
 
-    socket.on('alert:zone', (data) => {
-      setZoneAlert(data);
-      setVehicleNearbyAlert(null);
-    });
+    socket.on('speed:limit', setSpeedLimit);
+
+    socket.on('alert:zone', setZoneAlert);
 
     return () => {
       disconnectSocket();
@@ -305,6 +305,7 @@ export function SocketProvider({ children }) {
     setVehicleNearbyAlert(null);
     setZoneAlert(null);
     setBlackSpotAlert(null);
+    setSpeedLimit(null);
   }, []);
 
   // Closing the warning popup ends the tracking session so the button returns
@@ -315,10 +316,7 @@ export function SocketProvider({ children }) {
     stopTracking();
   }, [stopTracking]);
 
-  const dismissZoneAlert = useCallback(() => {
-    setZoneAlert(null);
-    stopTracking();
-  }, [stopTracking]);
+  const dismissZoneAlert = useCallback(() => setZoneAlert(null), []);
 
   const dismissBlackSpotAlert = useCallback(() => setBlackSpotAlert(null), []);
 
@@ -342,6 +340,7 @@ export function SocketProvider({ children }) {
       dismissZoneAlert,
       blackSpotAlert,
       dismissBlackSpotAlert,
+      speedLimit,
       activeVehicleId,
       startTracking,
       stopTracking,

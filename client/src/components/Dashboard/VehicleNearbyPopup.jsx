@@ -120,8 +120,6 @@ export default function VehicleNearbyPopup() {
   const {
     vehicleNearbyAlert,
     dismissVehicleNearbyAlert,
-    zoneAlert,
-    dismissZoneAlert,
     riskData,
   } = useSocket();
 
@@ -129,11 +127,8 @@ export default function VehicleNearbyPopup() {
   const voiceIntervalRef = useRef(null);
   const [aiSuggestion, setAiSuggestion] = useState(FALLBACK_SUGGESTION);
 
-  const showVehicle = Boolean(vehicleNearbyAlert);
-  const showZone = Boolean(zoneAlert);
-  const isPopupVisible = showVehicle || showZone;
-  const dismiss = showVehicle ? dismissVehicleNearbyAlert : dismissZoneAlert;
-  const activeAlert = showVehicle ? vehicleNearbyAlert : zoneAlert;
+  const isPopupVisible = Boolean(vehicleNearbyAlert);
+  const dismiss = dismissVehicleNearbyAlert;
 
   const speakMessage = useCallback((message) => {
     if (!message || typeof window === 'undefined') return;
@@ -153,31 +148,28 @@ export default function VehicleNearbyPopup() {
   }, []);
 
   useEffect(() => {
-    if (!activeAlert) {
+    if (!vehicleNearbyAlert) {
       hasPlayedSound.current = false;
       return;
     }
 
-    if (activeAlert.playSound && !hasPlayedSound.current) {
+    if (vehicleNearbyAlert.playSound && !hasPlayedSound.current) {
       playAlertSound();
       hasPlayedSound.current = true;
     }
-  }, [activeAlert]);
+  }, [vehicleNearbyAlert]);
 
   useEffect(() => {
-    if (!showVehicle) {
+    if (!isPopupVisible) {
       setAiSuggestion(FALLBACK_SUGGESTION);
       return;
     }
 
     const direction = resolveDirection(vehicleNearbyAlert, riskData);
     setAiSuggestion(buildSuggestion(direction));
-  }, [showVehicle, vehicleNearbyAlert, riskData]);
+  }, [isPopupVisible, vehicleNearbyAlert, riskData]);
 
-  const zoneVoiceMessage = zoneAlert?.aiRecommendation
-    ? `Warning. ${zoneAlert.aiRecommendation}`
-    : null;
-  const voiceMessage = showVehicle ? aiSuggestion.voiceMessage : zoneVoiceMessage;
+  const { voiceMessage } = aiSuggestion;
 
   useEffect(() => {
     if (!isPopupVisible || !voiceMessage) {
@@ -207,27 +199,6 @@ export default function VehicleNearbyPopup() {
   }, [isPopupVisible, voiceMessage, speakMessage]);
 
   if (!isPopupVisible) return null;
-
-  if (showZone && !showVehicle) {
-    return (
-      <div className="vehicle-nearby-popup-overlay" onClick={dismiss} role="dialog" aria-modal="true" aria-labelledby="vehicle-nearby-title">
-        <div className="vehicle-nearby-popup-card vehicle-nearby-popup-card-zone" onClick={(e) => e.stopPropagation()}>
-          <div className="vehicle-nearby-popup-header vehicle-nearby-popup-header-zone">
-            <FiAlertTriangle className="vehicle-nearby-popup-icon" aria-hidden />
-            <h2 id="vehicle-nearby-title" className="vehicle-nearby-popup-title">{zoneAlert.zoneLabel}</h2>
-            <button type="button" className="vehicle-nearby-popup-close" onClick={dismiss} aria-label="Close">
-              <FiX />
-            </button>
-          </div>
-          <p className="vehicle-nearby-popup-message">
-            <span className="vehicle-nearby-popup-ai-message">{zoneAlert.aiRecommendation}</span>
-          </p>
-          <p className="vehicle-nearby-popup-zone-hint">Map and GPS analyzed. Drive safely.</p>
-          <button type="button" className="vehicle-nearby-popup-dismiss" onClick={dismiss}>OK, got it</button>
-        </div>
-      </div>
-    );
-  }
 
   const v = vehicleNearbyAlert?.vehicle || {};
   const distance = vehicleNearbyAlert?.distance ?? v.distance ?? 0;

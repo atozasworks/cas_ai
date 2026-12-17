@@ -163,6 +163,13 @@ const config = {
     deepseek: { apiKey: process.env.DEEPSEEK_API_KEY },
   },
 
+  /** Roads and zones from OpenStreetMap; servers are tried in order (comma-separated). */
+  map: {
+    overpassUrls: (process.env.OVERPASS_URLS
+      || 'https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter')
+      .split(',').map((url) => url.trim()).filter(Boolean),
+  },
+
   risk: {
     proximityThresholdMeters: parseFloat(process.env.PROXIMITY_THRESHOLD_METERS) || 500,
     criticalDistanceMeters: parseFloat(process.env.CRITICAL_DISTANCE_METERS) || 20,

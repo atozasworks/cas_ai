@@ -434,17 +434,6 @@ input:focus, textarea:focus, select:focus {
   display: inline-block;
 }
 
-.vehicle-nearby-popup-header-zone {
-  background: rgba(59, 130, 246, 0.15);
-  border-bottom-color: rgba(59, 130, 246, 0.25);
-}
-
-.vehicle-nearby-popup-zone-hint {
-  margin: 0 16px 16px;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
 .vehicle-nearby-popup-ai {
   display: flex;
   flex-direction: column;
@@ -701,4 +690,80 @@ input:focus, textarea:focus, select:focus {
   color: #fff;
   font-size: 18px;
   cursor: pointer;
+}
+
+/* Speed limit of the current road, shown while tracking */
+.speed-sign {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(300px, calc(100vw - 32px));
+  padding: 10px 16px 10px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+.speed-sign.is-over {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}
+
+.speed-sign__limit {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border: 5px solid #dc2626;
+  border-radius: 50%;
+  background: #fff;
+  color: #111827;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.speed-sign__limit.is-estimated {
+  border-style: dashed;
+}
+
+.speed-sign__body {
+  min-width: 0;
+  font-size: 13px;
+}
+
+.speed-sign__speed strong {
+  font-size: 18px;
+}
+
+.speed-sign__note {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.speed-sign__estimate {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+@media (max-width: 768px) {
+  .speed-sign {
+    bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* School, hospital or junction: same banner as a black spot, calmer colour */
+.blackspot-alert.is-zone {
+  background: #b45309;
 }

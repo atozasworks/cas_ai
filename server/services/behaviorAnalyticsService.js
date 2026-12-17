@@ -6,7 +6,7 @@
  * Tracks and scores driver behavior over time:
  *   - Hard braking events  (deceleration < -6 m/s²)
  *   - Sharp turns           (heading delta > 45°/s)
- *   - Overspeed frequency   (configurable per road type)
+ *   - Overspeed frequency   (see utils/speedLimit.js)
  *   - Near-miss count
  *   - Risk exposure time
  *
@@ -19,14 +19,6 @@ const logger = require('../middleware/logger');
 
 const HARD_BRAKE_THRESHOLD = -6;       // m/s²
 const SHARP_TURN_THRESHOLD = 45;       // degrees per update interval
-const SPEED_LIMITS = {
-  highway: 120,
-  urban: 50,
-  rural: 80,
-  residential: 30,
-  unknown: 60,
-};
-
 const SCORE_PENALTIES = {
   hardBrake: 2,
   sharpTurn: 1.5,
@@ -42,11 +34,6 @@ function detectHardBrake(acceleration) {
 function detectSharpTurn(previousHeading, currentHeading) {
   const delta = Math.abs(((currentHeading - previousHeading) + 540) % 360 - 180);
   return delta >= SHARP_TURN_THRESHOLD;
-}
-
-function detectOverspeed(speed, roadType = 'unknown') {
-  const limit = SPEED_LIMITS[roadType] || SPEED_LIMITS.unknown;
-  return speed > limit;
 }
 
 async function getOrCreateDriverScore(userId) {
@@ -195,12 +182,10 @@ async function getDriverAnalytics(userId) {
 module.exports = {
   detectHardBrake,
   detectSharpTurn,
-  detectOverspeed,
   recordEvent,
   completeTripMetrics,
   getDriverAnalytics,
   getOrCreateDriverScore,
   HARD_BRAKE_THRESHOLD,
   SHARP_TURN_THRESHOLD,
-  SPEED_LIMITS,
 };

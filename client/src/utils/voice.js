@@ -29,11 +29,13 @@ export function hasVoiceFor(language) {
  * Speak one alert.
  * @param {{ en: string, kn?: string }} texts  the same message in each language
  * @param {'en'|'kn'} language                  the user's preferred language
+ * @param {{ interrupt?: boolean }} options    false: stay quiet if another alert is being spoken
  * @returns {'kn'|'en'|null} the language actually spoken, or null if speech is unavailable
  */
-export function speakAlert(texts, language = 'en') {
+export function speakAlert(texts, language = 'en', { interrupt = true } = {}) {
   const synth = getSynth();
   if (!synth || !texts?.en) return null;
+  if (!interrupt && synth.speaking) return null;
 
   let spoken = 'en';
   if (language === 'kn' && texts.kn && hasVoiceFor('kn') !== false) spoken = 'kn';

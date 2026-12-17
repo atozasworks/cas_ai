@@ -14,6 +14,8 @@ import SettingsPage from './components/Dashboard/SettingsPage';
 import EmergencyOverlay from './components/Emergency/EmergencyOverlay';
 import VehicleNearbyPopup from './components/Dashboard/VehicleNearbyPopup';
 import BlackSpotAlert from './components/Dashboard/BlackSpotAlert';
+import ZoneAlert from './components/Dashboard/ZoneAlert';
+import SpeedLimitSign from './components/Dashboard/SpeedLimitSign';
 import BlackSpotSuggest from './components/Dashboard/BlackSpotSuggest';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import AdminLogin from './components/Admin/AdminLogin';
@@ -102,6 +104,8 @@ function AppRoutes() {
       {isAuthenticated && <EmergencyOverlay />}
       {isAuthenticated && <VehicleNearbyPopup />}
       {isAuthenticated && <BlackSpotAlert />}
+      {isAuthenticated && <ZoneAlert />}
+      {isAuthenticated && !isAdminPath && <SpeedLimitSign />}
       {isAuthenticated && !isAdminPath && <BottomNav />}
       <Routes>
         <Route path="/login" element={

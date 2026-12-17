@@ -272,9 +272,9 @@ export default function SettingsPage() {
 
         <div className="settings-item settings-item--select">
           <div className="settings-item__content">
-            <div className="settings-item__title"><FiVolume2 /> Black Spot Voice Language</div>
+            <div className="settings-item__title"><FiVolume2 /> Voice Alert Language</div>
             <div className="settings-item__description">
-              Language for accident-prone zone warnings. Kannada needs a Kannada voice on
+              Language for speed limit, school, hospital and accident-prone zone warnings. Kannada needs a Kannada voice on
               your phone; otherwise English is spoken. The black spot list is not complete,
               so drive carefully everywhere.
             </div>
@@ -283,7 +283,7 @@ export default function SettingsPage() {
             value={prefs.voiceLanguage || 'en'}
             onChange={(e) => setPrefs({ ...prefs, voiceLanguage: e.target.value })}
             className="settings-select"
-            aria-label="Black spot voice language"
+            aria-label="Voice alert language"
           >
             <option value="en">English</option>
             <option value="kn">ಕನ್ನಡ (Kannada)</option>

@@ -20,9 +20,10 @@ const { getRedisClient, getRedisSubscriber } = require('../config/redis');
 const locationService = require('../services/locationService');
 const aiDecisionService = require('../services/aiDecisionService');
 const behaviorService = require('../services/behaviorAnalyticsService');
-const aiAssistantService = require('../services/aiAssistantService');
-const poiService = require('../services/poiService');
 const blackSpotService = require('../services/blackSpotService');
+const mapTileService = require('../services/mapTileService');
+const { nextOverspeed, pickRoad } = require('../utils/speedLimit');
+const { pickZone, shouldAnnounceZone, newZoneState } = require('../utils/zones');
 const { evaluateCrash } = require('../utils/crashDetector');
 const RiskEvent = require('../models/RiskEvent');
 const Incident = require('../models/Incident');
@@ -68,9 +69,11 @@ function initializeSocket(httpServer) {
       socket.join(`user:${userId}`);
       socket.vehicleId = vehicleId;
       socket.userId = userId;
-      // New tracking session: reset zone dedupe so warnings re-fire every time
-      socket.lastZoneType = null;
+      // New tracking session: warnings may be given again
+      socket.zoneState = newZoneState();
       socket.alertedBlackSpots = new Set();
+      socket.overspeed = null;
+      socket.roadId = null;
       logger.debug(`Vehicle ${vehicleId} joined tracking room`);
     });
 
@@ -157,11 +160,6 @@ async function handleLocationUpdate(socket, data) {
     }
   }
 
-  if (behaviorService.detectOverspeed(speed, roadType)) {
-    await behaviorService.recordEvent(userId, 'overspeed');
-    socket.emit('alert:behavior', { type: 'overspeed', message: 'Speed limit exceeded' });
-  }
-
   // 2b. Crash detection from the phone's motion sensor. Runs on every update and
   //     before the nearby-vehicle lookup, so a crash into a tree, a wall or a
   //     vehicle without the app is detected too.
@@ -198,8 +196,18 @@ async function handleLocationUpdate(socket, data) {
     }
   }
 
-  // 3. Map + GPS: detect nearby zone (school, hospital, junction) for driving-friendly alerts
-  const { zoneType, zoneLabel } = await poiService.getNearbyZone(latitude, longitude, 150);
+  // 2d. Speed limit of this road
+  const { tile, status: mapStatus } = mapTileService.getTile({ latitude, longitude, heading, speed });
+  await handleSpeedLimit(socket, { tile, mapStatus, userId, latitude, longitude, speed, heading });
+
+  // 3. School, hospital or junction here
+  const zone = tile ? pickZone(tile.zones || [], { latitude, longitude, speed }) : null;
+  const zoneType = zone?.zoneType || null;
+  const zoneLabel = zone?.zoneLabel || null;
+  if (!socket.zoneState) socket.zoneState = newZoneState();
+  if (shouldAnnounceZone(socket.zoneState, zone, Date.now())) {
+    socket.emit('alert:zone', { ...zone, timestamp: Date.now() });
+  }
 
   // 4. Find nearby vehicles
   const nearby = await locationService.getNearbyVehicles(
@@ -215,30 +223,9 @@ async function handleLocationUpdate(socket, data) {
   const filteredNearby = nearby.filter((v) => !userVehicleIds.has(v.vehicleId.toString()));
 
   if (filteredNearby.length === 0) {
-    socket.emit('risk:clear', { timestamp: Date.now(), zoneType: null, zoneLabel: null }); // keep zone in clear for client
-    if (zoneType) {
-      socket.emit('risk:update', { zoneType, zoneLabel, nearbyVehicles: [], finalRisk: 0, riskLevel: 'low', timestamp: Date.now() });
-    }
-    // Zone-only alert when entering school/hospital/junction (no other vehicle nearby)
-    if (zoneType && zoneLabel && socket.lastZoneType !== zoneType) {
-      socket.lastZoneType = zoneType;
-      try {
-        const aiZoneMessage = await aiAssistantService.getZoneAlertMessage({
-          zoneType, zoneLabel, speed, roadType: roadType || 'unknown', trafficDensity: trafficDensity || 'unknown',
-        });
-        socket.emit('alert:zone', { zoneType, zoneLabel, aiRecommendation: aiZoneMessage, playSound: true });
-      } catch (_) {
-        socket.emit('alert:zone', {
-          zoneType, zoneLabel,
-          aiRecommendation: `${zoneLabel} — Reduce speed and drive carefully.`,
-          playSound: true,
-        });
-      }
-    } else if (!zoneType) socket.lastZoneType = null;
+    socket.emit('risk:clear', { timestamp: Date.now() });
     return;
   }
-
-  if (!zoneType) socket.lastZoneType = null;
 
   // 5. AI decision pipeline
   const ownVehicle = { latitude, longitude, speed, heading, acceleration: acceleration || 0 };
@@ -319,23 +306,6 @@ async function handleLocationUpdate(socket, data) {
     });
   }
 
-  // Zone-only: entering school/hospital/junction (when no vehicle-nearby popup is shown)
-  if (!withinAlertRange && zoneType && zoneLabel && socket.lastZoneType !== zoneType) {
-    socket.lastZoneType = zoneType;
-    try {
-      const aiZoneMessage = await aiAssistantService.getZoneAlertMessage({
-        zoneType, zoneLabel, speed, roadType: roadType || 'unknown', trafficDensity: trafficDensity || 'unknown',
-      });
-      socket.emit('alert:zone', { zoneType, zoneLabel, aiRecommendation: aiZoneMessage, playSound: true });
-    } catch (_) {
-      socket.emit('alert:zone', {
-        zoneType, zoneLabel,
-        aiRecommendation: `${zoneLabel} — Reduce speed and drive carefully.`,
-        playSound: true,
-      });
-    }
-  } else if (!zoneType) socket.lastZoneType = null;
-
   // 7. Persist high-risk events
   if (decision.riskLevel === 'high') {
     const highestAssessment = decision.assessments[0];
@@ -386,6 +356,34 @@ async function handleLocationUpdate(socket, data) {
       heading,
       distance: nearbyVehicle.distance,
     });
+  }
+}
+
+/** Tell the driver the limit of the current road, and warn when it is exceeded. */
+async function handleSpeedLimit(socket, { tile, mapStatus, userId, latitude, longitude, speed, heading }) {
+  const road = tile && pickRoad(tile.ways, {
+    latitude, longitude, heading, speed, previousId: socket.roadId,
+  });
+  if (!road) {
+    socket.emit('speed:limit', { status: tile ? 'none' : mapStatus });
+    return;
+  }
+  socket.roadId = road.roadId;
+
+  const { limit, estimated, roadName } = road;
+  const result = nextOverspeed(socket.overspeed, { speed, limit, estimated, now: Date.now() });
+  socket.overspeed = result.state;
+  socket.emit('speed:limit', {
+    status: 'ok', limit, estimated, roadName, over: result.over, warnedAt: result.state.warnedAt,
+  });
+
+  if (result.started) {
+    socket.emit('alert:behavior', {
+      type: 'overspeed',
+      message: `Speed limit ${estimated ? `(estimated) ${limit}` : limit} km/h exceeded`,
+    });
+    // An estimated limit may be wrong, so it never lowers the driver's score.
+    if (!estimated) await behaviorService.recordEvent(userId, 'overspeed');
   }
 }
 
