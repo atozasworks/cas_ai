@@ -81,6 +81,26 @@ const schemas = {
     timestamp: Joi.date().iso().optional(),
   }),
 
+  blackSpotCreate: Joi.object({
+    name: Joi.string().min(2).max(120).required(),
+    latitude: Joi.number().min(-90).max(90).required(),
+    longitude: Joi.number().min(-180).max(180).required(),
+    reason: Joi.string().max(200).allow('').optional(),
+    severity: Joi.string().valid('medium', 'high').optional(),
+  }),
+
+  blackSpotSuggest: Joi.object({
+    name: Joi.string().trim().min(2).max(120).required(),
+    latitude: Joi.number().min(-90).max(90).required(),
+    longitude: Joi.number().min(-180).max(180).required(),
+    reason: Joi.string().trim().max(200).allow('').optional(),
+  }),
+
+  blackSpotImport: Joi.object({
+    csv: Joi.string().min(3).max(500000).required(),
+    source: Joi.string().max(120).optional(),
+  }),
+
   emergencyContact: Joi.object({
     name: Joi.string().min(2).max(100).required(),
     phone: Joi.string().pattern(/^\+?[\d\s-]{7,15}$/).required(),

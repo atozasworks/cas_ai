@@ -15,6 +15,7 @@ router.use('/auth', require('./authRoutes'));
 router.use('/vehicles', require('./vehicleRoutes'));
 router.use('/analytics', require('./analyticsRoutes'));
 router.use('/ai', require('./aiRoutes'));
+router.use('/blackspots', require('./blackSpotRoutes'));
 
 router.get('/health', (req, res) => {
   res.json({

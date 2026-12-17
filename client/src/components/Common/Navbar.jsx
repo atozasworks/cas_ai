@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../hooks/useTheme';
 import { usePwaInstall } from '../../hooks/usePwaInstall';
-import { FiShield, FiMap, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, FiChevronDown, FiCamera, FiDownload } from 'react-icons/fi';
+import { FiShield, FiMap, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, FiChevronDown, FiCamera, FiDownload, FiAlertTriangle } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import ThemeToggle from './ThemeToggle';
 
@@ -233,6 +233,7 @@ export default function Navbar() {
   const navItems = [
     { to: '/', icon: <FiMap />, label: 'Home' },
     { to: '/analytics', icon: <FiBarChart2 />, label: 'Analytics' },
+    { to: '/black-spots', icon: <FiAlertTriangle />, label: user?.role === 'admin' ? 'Black Spots' : 'Report Danger' },
   ];
 
   const avatarInitial = user?.name?.charAt(0)?.toUpperCase() || 'H';

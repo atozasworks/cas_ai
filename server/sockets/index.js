@@ -22,6 +22,7 @@ const aiDecisionService = require('../services/aiDecisionService');
 const behaviorService = require('../services/behaviorAnalyticsService');
 const aiAssistantService = require('../services/aiAssistantService');
 const poiService = require('../services/poiService');
+const blackSpotService = require('../services/blackSpotService');
 const { evaluateCrash } = require('../utils/crashDetector');
 const RiskEvent = require('../models/RiskEvent');
 const Incident = require('../models/Incident');
@@ -69,6 +70,7 @@ function initializeSocket(httpServer) {
       socket.userId = userId;
       // New tracking session: reset zone dedupe so warnings re-fire every time
       socket.lastZoneType = null;
+      socket.alertedBlackSpots = new Set();
       logger.debug(`Vehicle ${vehicleId} joined tracking room`);
     });
 
@@ -183,6 +185,16 @@ async function handleLocationUpdate(socket, data) {
       });
     } else {
       logger.debug(`Impact ignored for vehicle ${vehicleId}: ${verdict.reason}`);
+    }
+  }
+
+  // 2c. Black spot (accident-prone zone) ahead: warn once per spot per tracking session.
+  const blackSpot = await blackSpotService.getApproachingBlackSpot(latitude, longitude, speed);
+  if (blackSpot) {
+    if (!socket.alertedBlackSpots) socket.alertedBlackSpots = new Set();
+    if (!socket.alertedBlackSpots.has(blackSpot.id)) {
+      socket.alertedBlackSpots.add(blackSpot.id);
+      socket.emit('alert:blackspot', { ...blackSpot, timestamp: Date.now() });
     }
   }
 

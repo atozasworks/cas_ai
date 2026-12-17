@@ -3,6 +3,16 @@ import { MapContainer, Marker, Popup, Circle, TileLayer, useMap } from 'react-le
 import L from 'leaflet';
 import { useSocket } from '../../context/SocketContext';
 import { getRiskColor, formatDistance, formatSpeed } from '../../utils/helpers';
+import { blackSpotAPI } from '../../services/api';
+
+const BLACK_SPOT_FETCH_RADIUS_M = 25000;
+
+const blackSpotIcon = L.divIcon({
+  className: '',
+  html: '<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:#b91c1c;border:2px solid white;border-radius:50%;box-shadow:0 2px 8px rgba(185,28,28,0.6);font-size:14px;">⚠️</div>',
+  iconSize: [26, 26],
+  iconAnchor: [13, 13],
+});
 
 const nearbyIcon = (risk) => L.divIcon({
   className: '',
@@ -80,6 +90,19 @@ export default function TrackingMap({ userName, activeVehicle, vehicles = [], al
       );
     }
   }, [lastPosition]);
+
+  // Black spots around the current area. The key changes about every 5 km,
+  // so the list is refetched as the vehicle moves, not on every GPS update.
+  const [blackSpots, setBlackSpots] = useState([]);
+  const areaKey = `${(position[0] * 20).toFixed(0)}:${(position[1] * 20).toFixed(0)}`;
+  useEffect(() => {
+    let cancelled = false;
+    blackSpotAPI.near(position[0], position[1], BLACK_SPOT_FETCH_RADIUS_M)
+      .then((data) => { if (!cancelled) setBlackSpots(data.blackSpots || []); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [areaKey]);
 
   const riskLevel = riskData?.riskLevel || 'low';
   const radiusColor = getRiskColor(riskLevel);
@@ -439,6 +462,26 @@ export default function TrackingMap({ userName, activeVehicle, vehicles = [], al
               </Marker>
             );
           })}
+
+        {/* Black spots: accident-prone zones */}
+        {blackSpots.map((spot) => (
+          <React.Fragment key={`blackspot-${spot.id}`}>
+            <Circle
+              center={[spot.latitude, spot.longitude]}
+              radius={150}
+              pathOptions={{ color: '#b91c1c', fillColor: '#ef4444', fillOpacity: 0.18, weight: 1 }}
+            />
+            <Marker position={[spot.latitude, spot.longitude]} icon={blackSpotIcon}>
+              <Popup>
+                <div style={{ minWidth: 170, fontSize: 13 }}>
+                  <div style={{ fontWeight: 700, color: '#b91c1c', marginBottom: 4 }}>⚠️ Accident-prone zone</div>
+                  <div style={{ fontWeight: 600 }}>{spot.name}</div>
+                  {spot.reason && <div style={{ color: '#64748b' }}>{spot.reason}</div>}
+                </div>
+              </Popup>
+            </Marker>
+          </React.Fragment>
+        ))}
 
         {/* Show message if no vehicles registered */}
         {registeredToShow.length === 0 && (

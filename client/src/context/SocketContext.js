@@ -16,6 +16,7 @@ export function SocketProvider({ children }) {
   const [behaviorAlert, setBehaviorAlert] = useState(null);
   const [vehicleNearbyAlert, setVehicleNearbyAlert] = useState(null);
   const [zoneAlert, setZoneAlert] = useState(null);
+  const [blackSpotAlert, setBlackSpotAlert] = useState(null);
   const [activeVehicleId, setActiveVehicleId] = useState(null);
   const [lastPosition, setLastPosition] = useState(null);
   const gpsIntervalRef = useRef(null);
@@ -121,6 +122,10 @@ export function SocketProvider({ children }) {
     socket.on('alert:vehicle-nearby', (data) => {
       setVehicleNearbyAlert(data);
       setZoneAlert(null);
+    });
+
+    socket.on('alert:blackspot', (data) => {
+      setBlackSpotAlert(data);
     });
 
     socket.on('alert:zone', (data) => {
@@ -299,6 +304,7 @@ export function SocketProvider({ children }) {
     lastPositionRef.current = null;
     setVehicleNearbyAlert(null);
     setZoneAlert(null);
+    setBlackSpotAlert(null);
   }, []);
 
   // Closing the warning popup ends the tracking session so the button returns
@@ -313,6 +319,8 @@ export function SocketProvider({ children }) {
     setZoneAlert(null);
     stopTracking();
   }, [stopTracking]);
+
+  const dismissBlackSpotAlert = useCallback(() => setBlackSpotAlert(null), []);
 
   const clearEmergency = useCallback(() => setEmergency(null), []);
 
@@ -332,6 +340,8 @@ export function SocketProvider({ children }) {
       dismissVehicleNearbyAlert,
       zoneAlert,
       dismissZoneAlert,
+      blackSpotAlert,
+      dismissBlackSpotAlert,
       activeVehicleId,
       startTracking,
       stopTracking,

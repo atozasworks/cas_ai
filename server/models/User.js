@@ -54,6 +54,8 @@ const userSchema = new mongoose.Schema({
     voiceAlerts: { type: Boolean, default: true },
     darkMode: { type: Boolean, default: false },
     alertSensitivity: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
+    /** Language for spoken alerts: 'en' English, 'kn' Kannada. */
+    voiceLanguage: { type: String, enum: ['en', 'kn'], default: 'en' },
   },
 }, {
   timestamps: true,

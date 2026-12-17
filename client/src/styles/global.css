@@ -639,3 +639,66 @@ input:focus, textarea:focus, select:focus {
     padding: 0 6px;
   }
 }
+
+/* Black spot (accident-prone zone) banner */
+.blackspot-alert {
+  position: fixed;
+  top: calc(72px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9000;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(480px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #b91c1c;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  animation: fadeIn 0.3s ease;
+}
+
+.blackspot-alert__icon {
+  flex-shrink: 0;
+  font-size: 28px;
+  margin-top: 2px;
+}
+
+.blackspot-alert__body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.blackspot-alert__title {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.blackspot-alert__name {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.blackspot-alert__advice {
+  margin-top: 4px;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.blackspot-alert__close {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}

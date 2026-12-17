@@ -4,6 +4,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { FiUser, FiShield, FiBell, FiSun, FiMoon, FiVolume2, FiPhoneCall, FiTrash2, FiAlertOctagon } from 'react-icons/fi';
 import { useSocket } from '../../context/SocketContext';
 import { MAX_EMERGENCY_CONTACTS } from '../../utils/emergency';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import './SettingsPage.css';
 
@@ -271,6 +272,26 @@ export default function SettingsPage() {
 
         <div className="settings-item settings-item--select">
           <div className="settings-item__content">
+            <div className="settings-item__title"><FiVolume2 /> Black Spot Voice Language</div>
+            <div className="settings-item__description">
+              Language for accident-prone zone warnings. Kannada needs a Kannada voice on
+              your phone; otherwise English is spoken. The black spot list is not complete,
+              so drive carefully everywhere.
+            </div>
+          </div>
+          <select
+            value={prefs.voiceLanguage || 'en'}
+            onChange={(e) => setPrefs({ ...prefs, voiceLanguage: e.target.value })}
+            className="settings-select"
+            aria-label="Black spot voice language"
+          >
+            <option value="en">English</option>
+            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+          </select>
+        </div>
+
+        <div className="settings-item settings-item--select">
+          <div className="settings-item__content">
             <div className="settings-item__title"><FiShield /> Alert Sensitivity</div>
             <div className="settings-item__description">Controls warning threshold</div>
           </div>
@@ -366,6 +387,24 @@ export default function SettingsPage() {
           <button type="button" onClick={handleTestCrashAlert} className="settings-btn settings-btn--ghost">
             Run Test
           </button>
+        </div>
+      </section>
+
+      <section className="settings-panel card">
+        <div className="settings-item">
+          <div className="settings-item__content">
+            <div className="settings-item__title">
+              <FiAlertOctagon /> {user?.role === 'admin' ? 'Black Spots (Admin)' : 'ಅಪಾಯದ ಜಾಗ ತಿಳಿಸಿ · Report a dangerous place'}
+            </div>
+            <div className="settings-item__description">
+              {user?.role === 'admin'
+                ? 'Review suggestions, and add, import or delete accident-prone places.'
+                : 'Suggest a place where accidents happen often. An admin reviews it first.'}
+            </div>
+          </div>
+          <Link to="/black-spots" className="settings-btn settings-btn--primary">
+            {user?.role === 'admin' ? 'Manage' : 'Report'}
+          </Link>
         </div>
       </section>
 

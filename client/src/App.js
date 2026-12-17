@@ -13,6 +13,9 @@ import AnalyticsPage from './components/Analytics/AnalyticsPage';
 import SettingsPage from './components/Dashboard/SettingsPage';
 import EmergencyOverlay from './components/Emergency/EmergencyOverlay';
 import VehicleNearbyPopup from './components/Dashboard/VehicleNearbyPopup';
+import BlackSpotAlert from './components/Dashboard/BlackSpotAlert';
+import BlackSpotAdmin from './components/Dashboard/BlackSpotAdmin';
+import BlackSpotSuggest from './components/Dashboard/BlackSpotSuggest';
 import MobileTrackScreen from './components/Mobile/MobileTrackScreen';
 import PwaInstallBanner from './components/Common/PwaInstallBanner';
 import { useIsMobile } from './hooks/useIsMobile';
@@ -27,6 +30,16 @@ function PrivateRoute({ children }) {
     );
   }
   return isAuthenticated ? children : <Navigate to="/login" replace />;
+}
+
+/** Admins manage black spots here; everyone else can suggest one for approval. */
+function BlackSpotsPage() {
+  const { user } = useAuth();
+  return (
+    <div className="settings-page mobile-page-padding mobile-main">
+      {user?.role === 'admin' ? <BlackSpotAdmin /> : <BlackSpotSuggest />}
+    </div>
+  );
 }
 
 function TrackRoute() {
@@ -78,6 +91,7 @@ function AppRoutes() {
       {isAuthenticated && <Navbar />}
       {isAuthenticated && <EmergencyOverlay />}
       {isAuthenticated && <VehicleNearbyPopup />}
+      {isAuthenticated && <BlackSpotAlert />}
       {isAuthenticated && <BottomNav />}
       <Routes>
         <Route path="/login" element={
@@ -95,6 +109,9 @@ function AppRoutes() {
         } />
         <Route path="/settings" element={
           <PrivateRoute><SettingsPage /></PrivateRoute>
+        } />
+        <Route path="/black-spots" element={
+          <PrivateRoute><BlackSpotsPage /></PrivateRoute>
         } />
         <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
