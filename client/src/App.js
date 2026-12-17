@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
@@ -14,8 +14,17 @@ import SettingsPage from './components/Dashboard/SettingsPage';
 import EmergencyOverlay from './components/Emergency/EmergencyOverlay';
 import VehicleNearbyPopup from './components/Dashboard/VehicleNearbyPopup';
 import BlackSpotAlert from './components/Dashboard/BlackSpotAlert';
-import BlackSpotAdmin from './components/Dashboard/BlackSpotAdmin';
 import BlackSpotSuggest from './components/Dashboard/BlackSpotSuggest';
+import { AdminAuthProvider } from './context/AdminAuthContext';
+import AdminLogin from './components/Admin/AdminLogin';
+import AdminRoute from './components/Admin/AdminRoute';
+import AdminLayout from './components/Admin/AdminLayout';
+import AdminDashboard from './components/Admin/AdminDashboard';
+import AdminUsers from './components/Admin/AdminUsers';
+import AdminAlerts from './components/Admin/AdminAlerts';
+import AdminBlackSpots from './components/Admin/AdminBlackSpots';
+import AdminEmergencyContacts from './components/Admin/AdminEmergencyContacts';
+import AdminSettings from './components/Admin/AdminSettings';
 import MobileTrackScreen from './components/Mobile/MobileTrackScreen';
 import PwaInstallBanner from './components/Common/PwaInstallBanner';
 import { useIsMobile } from './hooks/useIsMobile';
@@ -32,12 +41,11 @@ function PrivateRoute({ children }) {
   return isAuthenticated ? children : <Navigate to="/login" replace />;
 }
 
-/** Admins manage black spots here; everyone else can suggest one for approval. */
+/** Users suggest a place here; it is reviewed in the admin panel. */
 function BlackSpotsPage() {
-  const { user } = useAuth();
   return (
     <div className="settings-page mobile-page-padding mobile-main">
-      {user?.role === 'admin' ? <BlackSpotAdmin /> : <BlackSpotSuggest />}
+      <BlackSpotSuggest />
     </div>
   );
 }
@@ -63,6 +71,8 @@ function MobileLoginGate({ initialMode = 'login' }) {
 function AppRoutes() {
   const { isAuthenticated, loading } = useAuth();
   const isMobile = useIsMobile();
+  // The admin panel has its own login, header and menu.
+  const isAdminPath = /^\/home\/admin(\/|$)/.test(useLocation().pathname);
   const [showWelcomeSplash, setShowWelcomeSplash] = useState(() =>
     typeof window !== 'undefined' && window.sessionStorage.getItem('cas_show_welcome_splash') === '1'
   );
@@ -75,7 +85,7 @@ function AppRoutes() {
     );
   }
 
-  if (isAuthenticated && isMobile && showWelcomeSplash) {
+  if (isAuthenticated && isMobile && showWelcomeSplash && !isAdminPath) {
     return (
       <SplashScreen
         onFinish={() => {
@@ -88,15 +98,26 @@ function AppRoutes() {
 
   return (
     <>
-      {isAuthenticated && <Navbar />}
+      {isAuthenticated && !isAdminPath && <Navbar />}
       {isAuthenticated && <EmergencyOverlay />}
       {isAuthenticated && <VehicleNearbyPopup />}
       {isAuthenticated && <BlackSpotAlert />}
-      {isAuthenticated && <BottomNav />}
+      {isAuthenticated && !isAdminPath && <BottomNav />}
       <Routes>
         <Route path="/login" element={
           isAuthenticated ? <Navigate to="/home" replace /> : <MobileLoginGate initialMode="login" />
         } />
+        <Route path="/home/admin/login" element={<AdminLogin />} />
+        <Route path="/home/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
+          <Route index element={<Navigate to="/home/admin/panel" replace />} />
+          <Route path="panel" element={<AdminDashboard />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="alerts" element={<AdminAlerts />} />
+          <Route path="black-spots" element={<AdminBlackSpots />} />
+          <Route path="emergency-contacts" element={<AdminEmergencyContacts />} />
+          <Route path="settings" element={<AdminSettings />} />
+          <Route path="*" element={<Navigate to="/home/admin/panel" replace />} />
+        </Route>
         <Route path="/home" element={
           isAuthenticated ? <DashboardPage /> : <LandingPage />
         } />
@@ -123,6 +144,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <AdminAuthProvider>
         <SocketProvider>
           <PwaInstallBanner />
           <AppRoutes />
@@ -139,6 +161,7 @@ export default function App() {
             }}
           />
         </SocketProvider>
+        </AdminAuthProvider>
       </AuthProvider>
     </BrowserRouter>
   );

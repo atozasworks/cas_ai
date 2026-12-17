@@ -35,7 +35,7 @@ exports.createBlackSpot = asyncHandler(async (req, res) => {
     severity: severity || 'high',
     location: { type: 'Point', coordinates: [longitude, latitude] },
     source: 'manual',
-    createdBy: req.user._id,
+    createdBy: req.user?._id,
   });
   res.status(201).json({ success: true, blackSpot: blackSpotService.toPublic(spot) });
 });
@@ -57,7 +57,7 @@ exports.importBlackSpots = asyncHandler(async (req, res) => {
     severity: s.severity,
     location: { type: 'Point', coordinates: [s.longitude, s.latitude] },
     source,
-    createdBy: req.user._id,
+    createdBy: req.user?._id,
   })));
 
   res.status(201).json({ success: true, imported: spots.length, skipped: errors });
@@ -111,7 +111,7 @@ const reviewSuggestion = (status) => asyncHandler(async (req, res) => {
   // Matching on "pending" keeps two admins from deciding the same suggestion twice.
   const spot = await BlackSpot.findOneAndUpdate(
     { _id: req.params.id, status: 'pending' },
-    { status, isActive: status === 'approved', reviewedBy: req.user._id, reviewedAt: new Date() },
+    { status, isActive: status === 'approved', reviewedBy: req.user?._id, reviewedAt: new Date() },
     { new: true }
   );
   if (!spot) throw new AppError('This suggestion was not found or is already reviewed', 404);

@@ -150,6 +150,12 @@ const config = {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   },
 
+  /** Admin panel login (/home/admin). No built-in password: unset means the panel is closed. */
+  adminAuth: {
+    username: String(process.env.ADMIN_USERNAME || '').trim(),
+    password: String(process.env.ADMIN_PASSWORD || ''),
+  },
+
   ai: {
     provider: process.env.AI_PROVIDER || 'groq',
     openai: { apiKey: process.env.OPENAI_API_KEY },

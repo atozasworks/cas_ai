@@ -233,7 +233,7 @@ export default function Navbar() {
   const navItems = [
     { to: '/', icon: <FiMap />, label: 'Home' },
     { to: '/analytics', icon: <FiBarChart2 />, label: 'Analytics' },
-    { to: '/black-spots', icon: <FiAlertTriangle />, label: user?.role === 'admin' ? 'Black Spots' : 'Report Danger' },
+    { to: '/black-spots', icon: <FiAlertTriangle />, label: 'Report Danger' },
   ];
 
   const avatarInitial = user?.name?.charAt(0)?.toUpperCase() || 'H';

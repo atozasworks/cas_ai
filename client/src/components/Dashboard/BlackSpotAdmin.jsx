@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FiAlertTriangle, FiTrash2, FiMapPin, FiCheck, FiX } from 'react-icons/fi';
 import toast from 'react-hot-toast';
-import { blackSpotAPI } from '../../services/api';
+import { adminAPI } from '../../services/adminApi';
 import BlackSpotMap from './BlackSpotMap';
 
 const EMPTY_FORM = { name: '', reason: '', latitude: '', longitude: '', severity: 'high' };
@@ -35,7 +35,7 @@ export default function BlackSpotAdmin() {
     && Math.abs(pickedLat) <= 90 && Math.abs(pickedLng) <= 180;
 
   const load = useCallback(() => {
-    blackSpotAPI.list()
+    adminAPI.getBlackSpots()
       .then((data) => {
         const list = data.blackSpots || [];
         setSpots(list);
@@ -43,7 +43,7 @@ export default function BlackSpotAdmin() {
         if (list.length > 0) setMapCenter((prev) => prev || [list[0].latitude, list[0].longitude]);
       })
       .catch((err) => toast.error(err?.message || 'Failed to load black spots'));
-    blackSpotAPI.pending()
+    adminAPI.getPendingBlackSpots()
       .then((data) => setPending(data.blackSpots || []))
       .catch((err) => toast.error(err?.message || 'Failed to load suggestions'));
   }, []);
@@ -92,7 +92,7 @@ export default function BlackSpotAdmin() {
 
     setBusy(true);
     try {
-      await blackSpotAPI.create({
+      await adminAPI.createBlackSpot({
         name, latitude, longitude, reason: form.reason.trim(), severity: form.severity,
       });
       setForm(EMPTY_FORM);
@@ -112,7 +112,7 @@ export default function BlackSpotAdmin() {
     }
     setBusy(true);
     try {
-      const data = await blackSpotAPI.importCsv(csv);
+      const data = await adminAPI.importBlackSpots(csv);
       const skipped = data.skipped?.length || 0;
       toast.success(`Imported ${data.imported} black spot(s)${skipped ? `, skipped ${skipped} bad line(s)` : ''}`);
       if (skipped) {
@@ -132,7 +132,7 @@ export default function BlackSpotAdmin() {
     if (!approve && !window.confirm(`Reject the suggestion "${spot.name}"?`)) return;
     setBusy(true);
     try {
-      await (approve ? blackSpotAPI.approve(spot.id) : blackSpotAPI.reject(spot.id));
+      await (approve ? adminAPI.approveBlackSpot(spot.id) : adminAPI.rejectBlackSpot(spot.id));
       toast.success(approve ? 'Approved. Drivers will now be warned here.' : 'Suggestion rejected');
     } catch (err) {
       toast.error(err?.message || 'Failed to save the decision');
@@ -151,7 +151,7 @@ export default function BlackSpotAdmin() {
     if (!window.confirm(`Delete black spot "${spot.name}"?`)) return;
     setBusy(true);
     try {
-      await blackSpotAPI.remove(spot.id);
+      await adminAPI.deleteBlackSpot(spot.id);
       toast.success('Black spot deleted');
       load();
     } catch (err) {

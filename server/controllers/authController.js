@@ -283,6 +283,10 @@ exports.login = asyncHandler(async (req, res, next) => {
     return next(new AppError('Invalid or expired OTP', 401));
   }
 
+  if (user.isActive === false) {
+    return next(new AppError('This account has been blocked', 403));
+  }
+
   user.loginOtpHash = undefined;
   user.loginOtpExpiresAt = undefined;
   user.lastLogin = new Date();
@@ -381,6 +385,9 @@ exports.googleAuth = asyncHandler(async (req, res, next) => {
   }
 
   const user = await findOrCreateGoogleUser(payload);
+  if (user.isActive === false) {
+    return next(new AppError('This account has been blocked', 403));
+  }
   return sendTokenResponse(user, 200, res);
 });
 
@@ -441,6 +448,7 @@ exports.googleCallback = asyncHandler(async (req, res) => {
     const payload = ticket.getPayload();
     if (!payload?.email || payload.email_verified === false) return fail();
     const user = await findOrCreateGoogleUser(payload);
+    if (user.isActive === false) return fail();
     const token = signToken(user._id);
     return res.redirect(`${loginUrl}#token=${encodeURIComponent(token)}`);
   } catch (err) {

@@ -394,16 +394,14 @@ export default function SettingsPage() {
         <div className="settings-item">
           <div className="settings-item__content">
             <div className="settings-item__title">
-              <FiAlertOctagon /> {user?.role === 'admin' ? 'Black Spots (Admin)' : 'ಅಪಾಯದ ಜಾಗ ತಿಳಿಸಿ · Report a dangerous place'}
+              <FiAlertOctagon /> ಅಪಾಯದ ಜಾಗ ತಿಳಿಸಿ · Report a dangerous place
             </div>
             <div className="settings-item__description">
-              {user?.role === 'admin'
-                ? 'Review suggestions, and add, import or delete accident-prone places.'
-                : 'Suggest a place where accidents happen often. An admin reviews it first.'}
+              Suggest a place where accidents happen often. An admin reviews it first.
             </div>
           </div>
           <Link to="/black-spots" className="settings-btn settings-btn--primary">
-            {user?.role === 'admin' ? 'Manage' : 'Report'}
+            Report
           </Link>
         </div>
       </section>

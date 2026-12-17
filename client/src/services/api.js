@@ -105,14 +105,8 @@ export const analyticsAPI = {
 export const blackSpotAPI = {
   list: () => api.get('/blackspots'),
   near: (lat, lng, radius) => api.get('/blackspots', { params: { lat, lng, radius } }),
-  create: (data) => api.post('/blackspots', data),
-  importCsv: (csv) => api.post('/blackspots/import', { csv }),
-  remove: (id) => api.delete(`/blackspots/${id}`),
   suggest: (data) => api.post('/blackspots/suggest', data),
   mine: () => api.get('/blackspots/mine'),
-  pending: () => api.get('/blackspots/pending'),
-  approve: (id) => api.post(`/blackspots/${id}/approve`),
-  reject: (id) => api.post(`/blackspots/${id}/reject`),
 };
 
 export const aiAPI = {
