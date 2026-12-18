@@ -21,6 +21,7 @@ import ReportDanger from './components/Dashboard/ReportDanger';
 import { TripProvider, useTrip } from './context/TripContext';
 import SafeReachPage from './components/Trip/SafeReachPage';
 import LiveTripPage from './components/Trip/LiveTripPage';
+import AccidentHelpPage from './components/Help/AccidentHelpPage';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import AdminLogin from './components/Admin/AdminLogin';
 import AdminRoute from './components/Admin/AdminRoute';
@@ -66,9 +67,11 @@ function QuickActions({ pathname }) {
   return (
     <div className="quick-actions">
       <Link to="/safe-reach" className={`quick-action is-trip${sharing ? ' is-sharing' : ''}`}>
-        {sharing ? '🟢 Live ಜಾಗ ಹಂಚುತ್ತಿದೆ · Sharing' : '🛡️ ಸುರಕ್ಷಿತ ಪ್ರಯಾಣ · Safe Reach'}
+        {sharing ? '🟢 Live ಜಾಗ ಹಂಚುತ್ತಿದೆ' : '🛡️ ಸುರಕ್ಷಿತ ಪ್ರಯಾಣ'}
+        <span className="quick-action__en"> · {sharing ? 'Sharing' : 'Safe Reach'}</span>
       </Link>
-      {driving && <Link to="/black-spots" className="quick-action is-hazard">⚠️ ಅಪಾಯ ತಿಳಿಸಿ · Report</Link>}
+      {driving && <Link to="/accident-help" className="quick-action is-help">🚑 ಅಪಘಾತ ನೋಡಿದಿರಾ?<span className="quick-action__en"> · Accident help</span></Link>}
+      {driving && <Link to="/black-spots" className="quick-action is-hazard">⚠️ ಅಪಾಯ ತಿಳಿಸಿ<span className="quick-action__en"> · Report</span></Link>}
     </div>
   );
 }
@@ -163,6 +166,7 @@ function AppRoutes() {
         <Route path="/safe-reach" element={
           <PrivateRoute><SafeReachPage /></PrivateRoute>
         } />
+        <Route path="/accident-help" element={<AccidentHelpPage standalone={!isAuthenticated} />} />
         <Route path="/black-spots" element={
           <PrivateRoute><ReportDangerPage /></PrivateRoute>
         } />
@@ -176,6 +180,9 @@ export default function App() {
   // A family member opening a trip link is a guest: no login, no sockets, no sign-in redirect.
   const sharedTrip = window.location.pathname.match(/^\/trip\/([\w-]+)\/?$/);
   if (sharedTrip) return <LiveTripPage token={sharedTrip[1]} />;
+
+  // Opened directly, accident help must not wait for the server or a login.
+  if (/^\/accident-help\/?$/.test(window.location.pathname)) return <AccidentHelpPage standalone />;
 
   return (
     <BrowserRouter>

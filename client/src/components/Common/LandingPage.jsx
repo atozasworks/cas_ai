@@ -93,6 +93,9 @@ export default function LandingPage() {
               <FiShield />
               Join us in shaping the future of road safety
             </p>
+            <Link to="/accident-help" className="help-call">
+              🚑 ಅಪಘಾತ ನೋಡಿದಿರಾ?<small>Seen an accident? Get help steps</small>
+            </Link>
           </div>
 
           <div className="landing-page__hero-visual">

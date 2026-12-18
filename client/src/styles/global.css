@@ -917,9 +917,25 @@ input:focus, textarea:focus, select:focus {
 .quick-action.is-trip.is-sharing { background: #15803d; }
 
 @media (max-width: 768px) {
+  /* One row on a phone, so the map and speed stay visible. */
   .quick-actions {
+    left: 16px;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 8px;
     bottom: calc(148px + env(safe-area-inset-bottom, 0px));
   }
+
+  .quick-action {
+    flex: 0 1 33%;
+    padding: 10px 6px;
+    border-radius: 14px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .quick-action__en { display: none; }
 }
 
 /* Safe Reach: shared trips */
@@ -1051,3 +1067,106 @@ input:focus, textarea:focus, select:focus {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   font-size: 20px;
 }
+
+/* Accident help: first aid and rights for a bystander */
+.help-page {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.help-page h1 { margin: 0; font-size: 24px; }
+.help-page h2 { margin: 0; font-size: 19px; }
+.help-page p { margin: 0; }
+.help-page a:not([class]) { color: var(--accent-blue, #2563eb); }
+
+.help-page small,
+.help-call small,
+.first-aid small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.help-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-secondary);
+}
+
+.help-card.is-warning { border-left: 5px solid #dc2626; }
+
+.help-call {
+  display: block;
+  padding: 14px;
+  border-radius: 12px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+.help-call:hover { color: #fff; }
+
+.help-btn {
+  display: inline-block;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.help-btn.is-primary,
+.help-btn.is-primary:hover {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+}
+
+.help-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.help-place { display: grid; gap: 4px; }
+.help-place__numbers { font-size: 20px; font-weight: 800; }
+.help-note { font-size: 13px; }
+
+.first-aid {
+  display: grid;
+  padding-top: 8px;
+  gap: 14px;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.first-aid__title { display: flex; align-items: center; gap: 12px; }
+.first-aid__title > span { font-size: 40px; line-height: 1; }
+.first-aid__title h3 { margin: 0; font-size: 18px; }
+.first-aid__choices { display: grid; gap: 8px; }
+.first-aid__nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.first-aid__nav .help-btn { flex: 1; }
+.quick-action.is-help { background: #b91c1c; }
+
+.landing-page .help-call { margin-top: 16px; }

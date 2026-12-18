@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../hooks/useTheme';
 import { usePwaInstall } from '../../hooks/usePwaInstall';
-import { FiShield, FiMap, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, FiChevronDown, FiCamera, FiDownload, FiAlertTriangle } from 'react-icons/fi';
+import { FiShield, FiMap, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, FiChevronDown, FiCamera, FiDownload, FiAlertTriangle, FiHeart } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import ThemeToggle from './ThemeToggle';
 
@@ -235,6 +235,7 @@ export default function Navbar() {
     { to: '/analytics', icon: <FiBarChart2 />, label: 'Analytics' },
     { to: '/black-spots', icon: <FiAlertTriangle />, label: 'Report Danger' },
     { to: '/safe-reach', icon: <FiShield />, label: 'Safe Reach' },
+    { to: '/accident-help', icon: <FiHeart />, label: 'Accident Help' },
   ];
 
   const avatarInitial = user?.name?.charAt(0)?.toUpperCase() || 'H';

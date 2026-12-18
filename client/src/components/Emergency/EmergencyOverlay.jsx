@@ -3,6 +3,7 @@ import { confirmSafe, reportEmergency } from '../../services/socket';
 import { useSocket } from '../../context/SocketContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTrip } from '../../context/TripContext';
+import FirstAidSteps from '../Help/FirstAidSteps';
 import { FiAlertOctagon, FiPhoneCall, FiShield, FiMessageSquare } from 'react-icons/fi';
 import {
   EMERGENCY_NUMBERS, buildEmergencyMessage, smsLink, whatsappLink, telLink,
@@ -154,6 +155,13 @@ export default function EmergencyOverlay() {
           </button>
         </div>
 
+        {escalated && (
+          <details style={styles.firstAid}>
+            <summary style={styles.firstAidTitle}>🚑 ಸಹಾಯ ಮಾಡುತ್ತಿದ್ದೀರಾ? First-aid ಹಂತಗಳು · First-aid steps</summary>
+            <FirstAidSteps />
+          </details>
+        )}
+
         <div style={styles.contacts}>
           <div style={styles.contactsTitle}>
             <FiMessageSquare /> Message emergency contacts
@@ -217,6 +225,18 @@ const styles = {
     fontSize: 13,
     fontWeight: 800,
     letterSpacing: 1,
+  },
+  firstAid: {
+    width: '100%',
+    padding: 14,
+    borderRadius: 12,
+    background: 'var(--bg-secondary)',
+    color: 'var(--text-primary)',
+    textAlign: 'left',
+  },
+  firstAidTitle: {
+    fontWeight: 800,
+    cursor: 'pointer',
   },
   contacts: {
     display: 'flex',
