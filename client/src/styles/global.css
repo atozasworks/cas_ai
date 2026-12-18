@@ -1207,6 +1207,7 @@ input:focus, textarea:focus, select:focus {
 .ride__speed strong { font-size: 112px; line-height: 1; }
 .ride__speed.is-over { background: #b91c1c; color: #fff; }
 .ride__notes { font-size: 14px; }
+.ride__notes small { display: block; }
 
 /* Ambulance: give way */
 .blackspot-alert.is-ambulance {
@@ -1257,3 +1258,58 @@ input:focus, textarea:focus, select:focus {
   z-index: 8990;
   background: #1d4ed8;
 }
+
+/* Safety score, badges and the card to share */
+.help-btn.score-link { display: block; margin-bottom: 16px; }
+.score-share .help-btn,
+.settings-panel > .help-btn { display: block; width: 100%; margin-top: 8px; }
+
+.score-value {
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.score-value small { font-size: 22px; color: var(--text-muted); }
+.score-center { margin: 8px 0 14px; text-align: center; }
+.score-progress { width: 100%; height: 14px; }
+
+.score-part {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.score-share {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+  margin: 12px auto 0;
+}
+
+.score-share img { width: 100%; border-radius: 14px; }
+
+.score-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.score-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.score-badge > span { font-size: 36px; filter: grayscale(1); opacity: 0.45; }
+.score-badge.is-earned { border-color: #22c55e; }
+.score-badge.is-earned > span { filter: none; opacity: 1; }

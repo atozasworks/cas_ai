@@ -27,6 +27,7 @@ import RoadUserAlert from './components/Ride/RoadUserAlert';
 import BreakReminder from './components/Dashboard/BreakReminder';
 import AmbulanceAlert from './components/Ambulance/AmbulanceAlert';
 import SirenButton from './components/Ambulance/SirenButton';
+import ScorePage from './components/Score/ScorePage';
 import AccidentHelpPage from './components/Help/AccidentHelpPage';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import AdminLogin from './components/Admin/AdminLogin';
@@ -181,6 +182,9 @@ function AppRoutes() {
         } />
         <Route path="/settings" element={
           <PrivateRoute><SettingsPage /></PrivateRoute>
+        } />
+        <Route path="/my-score" element={
+          <PrivateRoute><ScorePage /></PrivateRoute>
         } />
         <Route path="/ride" element={
           <PrivateRoute><RidePage /></PrivateRoute>

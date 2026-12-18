@@ -133,6 +133,8 @@ export default function SettingsPage() {
         <p className="settings-page__subtitle">Manage your profile and in-app alert preferences.</p>
       </header>
 
+      <Link to="/my-score" className="help-btn score-link">🏅 ನನ್ನ Safety Score ಮತ್ತು badges<small>My safety score, badges and sharing</small></Link>
+
       <section className="settings-panel card">
         <div className="settings-panel__header">
           <h3 className="settings-section-title">

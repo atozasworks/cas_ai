@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { analyticsAPI } from '../../services/api';
 import { useSocket } from '../../context/SocketContext';
 import { formatDate, formatDuration, getRiskBadgeClass, getScoreGrade } from '../../utils/helpers';
@@ -91,7 +91,7 @@ function clampChange(value) {
 }
 
 function isFiniteNumber(value) {
-  return Number.isFinite(Number(value));
+  return value != null && Number.isFinite(Number(value));
 }
 
 function toPercentChange(current, previous) {
@@ -371,7 +371,6 @@ export default function AnalyticsPage() {
       { name: 'Speed', value: components.speedScore },
       { name: 'Turning', value: components.turningScore },
       { name: 'Proximity', value: components.proximityScore },
-      { name: 'Consistency', value: components.consistencyScore },
     ]
       .filter((item) => isFiniteNumber(item.value))
       .map((item) => ({ ...item, value: Number(item.value) }));
@@ -564,7 +563,7 @@ export default function AnalyticsPage() {
       key: 'trend',
       label: 'Trend',
       value: dashboard?.trend ? titleCase(dashboard.trend) : '--',
-      subValue: 'Last 24h',
+      subValue: 'Last 7 days',
       icon: dashboard?.trend === 'declining' ? <FiTrendingDown /> : dashboard?.trend === 'improving' ? <FiTrendingUp /> : <FiMinus />,
       accent: dashboard?.trend === 'declining' ? 'red' : dashboard?.trend === 'improving' ? 'green' : 'blue',
       change: trendDelta,
@@ -619,6 +618,7 @@ export default function AnalyticsPage() {
 
   return (
     <div className="analytics-page mobile-page-padding mobile-main fade-in">
+      <Link to="/my-score" className="help-btn score-link">🏅 ನನ್ನ Safety Score ಮತ್ತು badges<small>My safety score, badges and sharing</small></Link>
       <div className="analytics-header">
         <div>
           <h2 className="analytics-title">Driving Analytics</h2>
@@ -715,7 +715,7 @@ export default function AnalyticsPage() {
             <EmptyState
               icon={<FiBarChart2 />}
               title="No score data available yet"
-              message="Start a trip to generate score breakdown analytics."
+              message="Drive 50 km with Track on to get your score."
               actionLabel="Start Trip"
               onAction={handleStartTrip}
               compact
@@ -791,7 +791,7 @@ export default function AnalyticsPage() {
                   <EmptyState
                     icon={<FiAward />}
                     title="No safety score yet"
-                    message="Complete a trip to compute overall safety score."
+                    message="Drive 50 km with Track on to get your score."
                     compact
                   />
                 )}

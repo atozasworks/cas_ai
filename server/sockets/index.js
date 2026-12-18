@@ -27,6 +27,8 @@ const { nextOverspeed, pickRoad } = require('../utils/speedLimit');
 const { pickZone, shouldAnnounceZone, newZoneState } = require('../utils/zones');
 const roadUserService = require('../services/roadUserService');
 const { shouldWarnDriver } = require('../utils/roadUser');
+const { drivenKm } = require('../utils/safetyScore');
+const { haversineDistance } = require('../utils/riskEngine');
 const { nextHazardAlert, newHazardState } = require('../utils/hazard');
 const { evaluateCrash } = require('../utils/crashDetector');
 const RiskEvent = require('../models/RiskEvent');
@@ -123,6 +125,7 @@ function initializeSocket(httpServer) {
 
     socket.on('disconnect', async () => {
       logger.info(`Socket disconnected: ${socket.id}`);
+      saveDistance(socket);
       if (socket.vehicleId) {
         await locationService.removeVehicleFromCache(socket.vehicleId);
       }
@@ -137,6 +140,39 @@ function initializeSocket(httpServer) {
 // LOCATION UPDATE PIPELINE
 // ───────────────────────────────────────────
 
+/** Written about every 200 m instead of with every position. */
+const SAVE_EVERY_KM = 0.2;
+/** One mistake lasts longer than one position, but counts once. */
+const SAME_EVENT_MS = 10000;
+
+function saveDistance(socket) {
+  const { userId, unsavedKm } = socket;
+  if (!userId || !unsavedKm) return;
+  socket.unsavedKm = 0;
+  behaviorService.recordDistance(userId, unsavedKm)
+    .catch((err) => logger.error('Distance was not saved', { err: err.message }));
+}
+
+function countDistance(socket, { latitude, longitude, speed, accuracy }) {
+  const position = { latitude, longitude, speed, accuracy, at: Date.now() };
+  const previous = socket.lastPoint;
+  socket.lastPoint = position;
+  if (!previous) return;
+  const meters = haversineDistance(previous.latitude, previous.longitude, latitude, longitude);
+  socket.unsavedKm = (socket.unsavedKm || 0) + drivenKm(previous, position, meters);
+  if (socket.unsavedKm >= SAVE_EVERY_KM) saveDistance(socket);
+}
+
+/** @returns {boolean} false when it is still the same mistake */
+async function recordMistake(socket, userId, type) {
+  if (!socket.mistakeAt) socket.mistakeAt = {};
+  const last = socket.mistakeAt[type] || 0;
+  socket.mistakeAt[type] = Date.now();
+  if (Date.now() - last < SAME_EVENT_MS) return false;
+  await behaviorService.recordEvent(userId, type);
+  return true;
+}
+
 async function handleLocationUpdate(socket, data) {
   const {
     vehicleId, userId, latitude, longitude,
@@ -150,6 +186,7 @@ async function handleLocationUpdate(socket, data) {
     socket.vehicleId = vehicleId;
     socket.userId = userId;
   }
+  countDistance(socket, { latitude, longitude, speed, accuracy });
 
   // 1. Store location
   await locationService.updateLocation({
@@ -160,15 +197,14 @@ async function handleLocationUpdate(socket, data) {
 
   // 2. Behavior event detection
   if (acceleration !== undefined) {
-    if (behaviorService.detectHardBrake(acceleration)) {
-      await behaviorService.recordEvent(userId, 'hard_brake');
+    if (behaviorService.detectHardBrake(acceleration) && await recordMistake(socket, userId, 'hard_brake')) {
       socket.emit('alert:behavior', { type: 'hard_brake', message: 'Hard braking detected' });
     }
   }
 
   if (previousHeading !== undefined) {
-    if (behaviorService.detectSharpTurn(previousHeading, heading)) {
-      await behaviorService.recordEvent(userId, 'sharp_turn');
+    if (behaviorService.detectSharpTurn(previousHeading, heading, speed)
+      && await recordMistake(socket, userId, 'sharp_turn')) {
       socket.emit('alert:behavior', { type: 'sharp_turn', message: 'Sharp turn detected' });
     }
   }
@@ -255,7 +291,7 @@ async function handleLocationUpdate(socket, data) {
 
   // 5. AI decision pipeline
   const ownVehicle = { latitude, longitude, speed, heading, acceleration: acceleration || 0 };
-  const driverScore = await behaviorService.getOrCreateDriverScore(userId);
+  const driverScore = await behaviorService.getScore(userId);
   const context = {
     weights: config.risk.weights,
     thresholds: {
@@ -265,7 +301,7 @@ async function handleLocationUpdate(socket, data) {
       maxSpeedKmh: 200,
       maxAcceleration: 10,
     },
-    driverBehaviorScore: driverScore.overallScore,
+    driverBehaviorScore: driverScore ?? undefined, // the engine has its own default
     trafficDensity: trafficDensity || 'unknown',
     roadType: roadType || 'unknown',
   };
@@ -363,8 +399,8 @@ async function handleLocationUpdate(socket, data) {
     await behaviorService.recordEvent(userId, 'risk_event');
 
     // Near-miss detection (TTC < 2 seconds)
-    if (highestAssessment?.components?.ttc && highestAssessment.components.ttc < 2) {
-      await behaviorService.recordEvent(userId, 'near_miss');
+    if (highestAssessment?.components?.ttc && highestAssessment.components.ttc < 2
+      && await recordMistake(socket, userId, 'near_miss')) {
       socket.emit('alert:near-miss', {
         message: 'Near-miss detected!',
         ttc: highestAssessment.components.ttc,
