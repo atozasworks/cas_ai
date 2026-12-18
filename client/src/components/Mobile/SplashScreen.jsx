@@ -1,5 +1,4 @@
 import React, { useState, useCallback, useRef } from 'react';
-import LanguageSelect from '../Common/LanguageSelect';
 import { FiHeart, FiArrowRight } from 'react-icons/fi';
 import splashImage from './asset/ChatGPT Image Mar 6, 2026, 12_24_49 PM.png';
 import driveSmartImage from './asset/ChatGPT Image Mar 6, 2026, 12_59_16 PM.png';
@@ -74,7 +73,6 @@ export default function SplashScreen({ onFinish }) {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <LanguageSelect className="splash-language" />
       <button
         type="button"
         className="splash-skip"

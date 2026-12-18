@@ -4,7 +4,6 @@ import { useAuth } from '../../context/AuthContext';
 import { FiShield, FiMail, FiLock, FiUser, FiPhone, FiArrowLeft } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { getRuntimeConfig, loadRuntimeConfig, startAtozasLogin } from '../../services/runtimeConfig';
-import LanguageSelect from './LanguageSelect';
 import './AuthPage.css';
 
 // Sign-up steps: 'details' (google + name, email, phone) -> 'otp' -> done
@@ -437,7 +436,6 @@ export default function AuthPage({ initialMode = 'login' }) {
 
   return (
     <div className="auth-page">
-      <LanguageSelect className="language-select--corner" />
       <div className="auth-page__bg" aria-hidden="true">
         <span className="auth-page__orb auth-page__orb--1" />
         <span className="auth-page__orb auth-page__orb--2" />

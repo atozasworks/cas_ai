@@ -4,7 +4,6 @@ import { FiLock, FiShield, FiUser } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import '../Common/AuthPage.css';
-import LanguageSelect from '../Common/LanguageSelect';
 
 export default function AdminLogin() {
   const { login, isAdminAuthenticated } = useAdminAuth();
@@ -32,7 +31,6 @@ export default function AdminLogin() {
 
   return (
     <div className="auth-page">
-      <LanguageSelect className="language-select--corner" />
       <div className="auth-page__bg" aria-hidden="true">
         <span className="auth-page__orb auth-page__orb--1" />
         <span className="auth-page__orb auth-page__orb--2" />

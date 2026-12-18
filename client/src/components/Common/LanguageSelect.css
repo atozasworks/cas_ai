@@ -34,7 +34,5 @@
 .language-select.is-compact { gap: 4px; padding: 0 8px; }
 .language-select.is-compact select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 
-.language-select--corner { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 5; }
-.splash-language { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); left: 14px; z-index: 5; }
 .trip-live__language { float: right; margin-top: -8px; }
 .language-select--row { display: flex; width: fit-content; margin: 0 0 12px auto; }
