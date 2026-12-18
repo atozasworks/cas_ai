@@ -633,8 +633,9 @@ input:focus, textarea:focus, select:focus {
 .blackspot-alert {
   position: fixed;
   top: calc(72px + env(safe-area-inset-top, 0px));
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  margin: 0 auto; /* centred without a transform, which the fade-in would override */
   z-index: 9000;
   display: flex;
   align-items: flex-start;
@@ -1071,6 +1072,7 @@ input:focus, textarea:focus, select:focus {
 /* Accident help: first aid and rights for a bystander */
 .help-page {
   display: grid;
+  align-content: start;
   gap: 16px;
   width: 100%;
   max-width: 680px;
@@ -1087,6 +1089,7 @@ input:focus, textarea:focus, select:focus {
 
 .help-page small,
 .help-call small,
+.help-btn small,
 .first-aid small {
   display: block;
   font-size: 13px;
@@ -1168,5 +1171,39 @@ input:focus, textarea:focus, select:focus {
 .first-aid__nav { display: flex; flex-wrap: wrap; gap: 8px; }
 .first-aid__nav .help-btn { flex: 1; }
 .quick-action.is-help { background: #b91c1c; }
+.quick-action.is-walking { background: #15803d; }
 
 .landing-page .help-call { margin-top: 16px; }
+
+/* Simple screen for motorcycle, bicycle and walking */
+.blackspot-alert.is-road-user {
+  z-index: 9010;
+  background: #7e22ce;
+}
+
+.travel-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.travel-modes .help-btn { display: block; padding: 8px 4px; }
+.travel-modes .help-btn > span { margin-right: 6px; }
+
+.ride .help-call { padding: 22px; font-size: 24px; }
+
+.ride__speed {
+  display: grid;
+  justify-items: center;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ride__speed strong { font-size: 112px; line-height: 1; }
+.ride__speed.is-over { background: #b91c1c; color: #fff; }
+.ride__notes { font-size: 14px; }

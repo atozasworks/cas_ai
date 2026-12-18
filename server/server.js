@@ -52,6 +52,8 @@ if (config.server.env === 'development') {
 app.use(rateLimit({
   windowMs: config.rateLimit.windowMs,
   max: config.rateLimit.maxRequests,
+  // Walkers send their position every few seconds; that route has a limit per person.
+  skip: (req) => req.path === '/api/v1/road-users/position',
   message: { success: false, message: 'Too many requests, please try again later' },
   standardHeaders: true,
   legacyHeaders: false,

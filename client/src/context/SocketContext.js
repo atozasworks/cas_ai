@@ -21,6 +21,7 @@ export function SocketProvider({ children }) {
   const [zoneAlert, setZoneAlert] = useState(null);
   const [blackSpotAlert, setBlackSpotAlert] = useState(null);
   const [hazardAlert, setHazardAlert] = useState(null);
+  const [roadUserAlert, setRoadUserAlert] = useState(null);
   const [speedLimit, setSpeedLimit] = useState(null);
   const [activeVehicleId, setActiveVehicleId] = useState(null);
   const [lastPosition, setLastPosition] = useState(null);
@@ -135,6 +136,8 @@ export function SocketProvider({ children }) {
     });
 
     socket.on('alert:hazard', setHazardAlert);
+
+    socket.on('alert:road-user', setRoadUserAlert);
 
     socket.on('speed:limit', setSpeedLimit);
 
@@ -318,6 +321,7 @@ export function SocketProvider({ children }) {
     setZoneAlert(null);
     setBlackSpotAlert(null);
     setHazardAlert(null);
+    setRoadUserAlert(null);
     setSpeedLimit(null);
   }, []);
 
@@ -334,6 +338,8 @@ export function SocketProvider({ children }) {
   const dismissBlackSpotAlert = useCallback(() => setBlackSpotAlert(null), []);
 
   const dismissHazardAlert = useCallback(() => setHazardAlert(null), []);
+
+  const dismissRoadUserAlert = useCallback(() => setRoadUserAlert(null), []);
 
   /** Where the vehicle was then, as [latitude, longitude], or null when that is not known. */
   const positionMinutesAgo = useCallback((minutes) => {
@@ -364,6 +370,8 @@ export function SocketProvider({ children }) {
       dismissBlackSpotAlert,
       hazardAlert,
       dismissHazardAlert,
+      roadUserAlert,
+      dismissRoadUserAlert,
       positionMinutesAgo,
       speedLimit,
       activeVehicleId,

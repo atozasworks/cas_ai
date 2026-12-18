@@ -18,6 +18,7 @@ router.use('/ai', require('./aiRoutes'));
 router.use('/blackspots', require('./blackSpotRoutes'));
 router.use('/hazards', require('./hazardRoutes'));
 router.use('/trips', require('./tripRoutes'));
+router.use('/road-users', require('./roadUserRoutes'));
 router.use('/admin', require('./adminRoutes'));
 
 router.get('/health', (req, res) => {

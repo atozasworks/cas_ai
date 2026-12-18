@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../hooks/useTheme';
 import { usePwaInstall } from '../../hooks/usePwaInstall';
-import { FiShield, FiMap, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, FiChevronDown, FiCamera, FiDownload, FiAlertTriangle, FiHeart } from 'react-icons/fi';
+import { FiShield, FiMap, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, FiChevronDown, FiCamera, FiDownload, FiAlertTriangle, FiHeart, FiNavigation } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import ThemeToggle from './ThemeToggle';
 
@@ -234,6 +234,7 @@ export default function Navbar() {
     { to: '/', icon: <FiMap />, label: 'Home' },
     { to: '/analytics', icon: <FiBarChart2 />, label: 'Analytics' },
     { to: '/black-spots', icon: <FiAlertTriangle />, label: 'Report Danger' },
+    { to: '/ride', icon: <FiNavigation />, label: 'Bike / Walk' },
     { to: '/safe-reach', icon: <FiShield />, label: 'Safe Reach' },
     { to: '/accident-help', icon: <FiHeart />, label: 'Accident Help' },
   ];

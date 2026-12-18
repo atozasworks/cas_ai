@@ -89,6 +89,7 @@ async function getNearbyVehicles(vehicleId, latitude, longitude, radiusMeters = 
             speed: parsed.speed,
             heading: parsed.heading,
             acceleration: parsed.acceleration || 0,
+            at: parsed.timestamp,
           });
         }
       }
@@ -126,6 +127,7 @@ async function getNearbyVehicles(vehicleId, latitude, longitude, radiusMeters = 
       speed: d.speed,
       heading: d.heading,
       acceleration: d.acceleration || 0,
+      at: new Date(d.timestamp).getTime(),
     }));
 }
 

@@ -21,8 +21,8 @@ const TEXT = {
   },
 };
 
-/** Speed limit of the current road while tracking; turns red and speaks when exceeded. */
-export default function SpeedLimitSign() {
+/** Speed limit of the current road while tracking; turns red and speaks when exceeded. `hidden` only speaks. */
+export default function SpeedLimitSign({ hidden = false }) {
   const { activeVehicleId, lastPosition, speedLimit } = useSocket();
   const { user } = useAuth();
 
@@ -45,7 +45,7 @@ export default function SpeedLimitSign() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [warnedAt]);
 
-  if (!activeVehicleId) return null;
+  if (!activeVehicleId || hidden) return null;
 
   const known = speedLimit?.status === 'ok';
   const over = known && speedLimit.over;

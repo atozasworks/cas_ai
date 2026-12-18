@@ -122,6 +122,11 @@ export const tripAPI = {
   end: (id, arrived) => api.post(`/trips/${id}/end`, { arrived }),
 };
 
+export const roadUserAPI = {
+  position: (data) => api.post('/road-users/position', data),
+  stop: () => api.post('/road-users/stop'),
+};
+
 /** For the family's page: no account, so nothing about this browser's login is sent. */
 export const getSharedTrip = async (token) => {
   const { apiUrl } = await loadRuntimeConfig();

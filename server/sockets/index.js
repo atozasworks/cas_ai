@@ -25,6 +25,8 @@ const hazardService = require('../services/hazardService');
 const mapTileService = require('../services/mapTileService');
 const { nextOverspeed, pickRoad } = require('../utils/speedLimit');
 const { pickZone, shouldAnnounceZone, newZoneState } = require('../utils/zones');
+const roadUserService = require('../services/roadUserService');
+const { shouldWarnDriver } = require('../utils/roadUser');
 const { nextHazardAlert, newHazardState } = require('../utils/hazard');
 const { evaluateCrash } = require('../utils/crashDetector');
 const RiskEvent = require('../models/RiskEvent');
@@ -75,6 +77,7 @@ function initializeSocket(httpServer) {
       socket.zoneState = newZoneState();
       socket.alertedBlackSpots = new Set();
       socket.hazardState = newHazardState();
+      socket.warnedPeople = new Map();
       socket.overspeed = null;
       socket.roadId = null;
       logger.debug(`Vehicle ${vehicleId} joined tracking room`);
@@ -205,7 +208,14 @@ async function handleLocationUpdate(socket, data) {
   const hazard = nextHazardAlert(socket.hazardState, hazards, { latitude, longitude, speed, heading }, Date.now());
   if (hazard) socket.emit('alert:hazard', { ...hazard, timestamp: Date.now() });
 
-  // 2e. Speed limit of this road
+  // 2e. Someone on foot or on a bicycle ahead. Nothing tells the driver who it is.
+  const person = await roadUserService.findAhead(userId, { latitude, longitude, speed, heading });
+  if (!socket.warnedPeople) socket.warnedPeople = new Map();
+  if (person && shouldWarnDriver(socket.warnedPeople, person.id, Date.now())) {
+    socket.emit('alert:road-user', { kind: person.kind, distance: person.distance, timestamp: Date.now() });
+  }
+
+  // 2f. Speed limit of this road
   const { tile, status: mapStatus } = mapTileService.getTile({ latitude, longitude, heading, speed });
   await handleSpeedLimit(socket, { tile, mapStatus, userId, latitude, longitude, speed, heading });
 

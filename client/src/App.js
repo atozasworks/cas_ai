@@ -21,6 +21,9 @@ import ReportDanger from './components/Dashboard/ReportDanger';
 import { TripProvider, useTrip } from './context/TripContext';
 import SafeReachPage from './components/Trip/SafeReachPage';
 import LiveTripPage from './components/Trip/LiveTripPage';
+import { WalkProvider, useWalk } from './context/WalkContext';
+import RidePage from './components/Ride/RidePage';
+import RoadUserAlert from './components/Ride/RoadUserAlert';
 import AccidentHelpPage from './components/Help/AccidentHelpPage';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import AdminLogin from './components/Admin/AdminLogin';
@@ -61,11 +64,18 @@ function ReportDangerPage() {
 /** Quick buttons on the driving screens. A running shared trip stays visible on every page. */
 function QuickActions({ pathname }) {
   const { trip } = useTrip();
+  const { walkKind } = useWalk();
   const sharing = trip?.status === 'active';
   const driving = ['/home', '/track'].includes(pathname);
-  if (pathname === '/safe-reach' || (!driving && !sharing)) return null;
+  const walking = walkKind && pathname !== '/ride';
+  if (pathname === '/safe-reach' || (!driving && !sharing && !walking)) return null;
   return (
     <div className="quick-actions">
+      {walking && (
+        <Link to="/ride" className="quick-action is-walking">
+          {walkKind === 'cycle' ? '🚲 ಸೈಕಲ್ ಆನ್ ಇದೆ' : '🚶 ನಡಿಗೆ ಆನ್ ಇದೆ'}<span className="quick-action__en"> · Running</span>
+        </Link>
+      )}
       <Link to="/safe-reach" className={`quick-action is-trip${sharing ? ' is-sharing' : ''}`}>
         {sharing ? '🟢 Live ಜಾಗ ಹಂಚುತ್ತಿದೆ' : '🛡️ ಸುರಕ್ಷಿತ ಪ್ರಯಾಣ'}
         <span className="quick-action__en"> · {sharing ? 'Sharing' : 'Safe Reach'}</span>
@@ -131,7 +141,8 @@ function AppRoutes() {
       {isAuthenticated && <BlackSpotAlert />}
       {isAuthenticated && <HazardAlert />}
       {isAuthenticated && <ZoneAlert />}
-      {isAuthenticated && !isAdminPath && <SpeedLimitSign />}
+      {isAuthenticated && <RoadUserAlert />}
+      {isAuthenticated && !isAdminPath && <SpeedLimitSign hidden={pathname === '/ride'} />}
       {isAuthenticated && !isAdminPath && <BottomNav />}
       {isAuthenticated && !isAdminPath && <QuickActions pathname={pathname} />}
       <Routes>
@@ -163,6 +174,9 @@ function AppRoutes() {
         <Route path="/settings" element={
           <PrivateRoute><SettingsPage /></PrivateRoute>
         } />
+        <Route path="/ride" element={
+          <PrivateRoute><RidePage /></PrivateRoute>
+        } />
         <Route path="/safe-reach" element={
           <PrivateRoute><SafeReachPage /></PrivateRoute>
         } />
@@ -190,6 +204,7 @@ export default function App() {
         <AdminAuthProvider>
         <SocketProvider>
         <TripProvider>
+        <WalkProvider>
           <PwaInstallBanner />
           <AppRoutes />
           <Toaster
@@ -204,6 +219,7 @@ export default function App() {
               },
             }}
           />
+        </WalkProvider>
         </TripProvider>
         </SocketProvider>
         </AdminAuthProvider>

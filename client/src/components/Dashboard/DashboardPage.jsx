@@ -10,6 +10,7 @@ import EscapeArrow from './EscapeArrow';
 import AlertPanel from './AlertPanel';
 import VehicleSelector from './VehicleSelector';
 import AIAssistant from './AIAssistant';
+import { TravelModes } from '../Ride/RidePage';
 
 export default function DashboardPage() {
   const { riskData, nearbyVehicles, behaviorAlert, activeVehicleId } = useSocket();
@@ -62,6 +63,8 @@ export default function DashboardPage() {
             </div>
           )}
 
+          <TravelModes />
+
           <div className="card mobile-dashboard-map-card">
             <TrackingMap userName={user?.name} activeVehicle={activeVehicle} vehicles={vehicles} allMapVehicles={allMapVehicles} />
           </div>
@@ -106,6 +109,8 @@ export default function DashboardPage() {
           {behaviorAlert.message}
         </div>
       )}
+
+      <TravelModes />
 
       <div style={styles.mainGrid}>
         {/* Left Column: Map + Vehicles */}
