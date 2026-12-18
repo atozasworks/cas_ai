@@ -20,6 +20,7 @@
     "prebuild": "node scripts/generate-pwa-icons.js",
     "start": "cross-env PORT=7760 react-scripts start",
     "start:phone": "cross-env PORT=7760 HTTPS=true react-scripts start",
+    "test": "react-scripts test --watchAll=false",
     "build": "react-scripts build",
     "lint": "eslint src --ext .js,.jsx --fix"
   },

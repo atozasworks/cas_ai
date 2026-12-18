@@ -10,7 +10,7 @@ import './SettingsPage.css';
 
 export default function SettingsPage() {
   const { user, updatePreferences, updateProfile, addEmergencyContact, removeEmergencyContact } = useAuth();
-  const { testCrashAlert, testAmbulanceAlert } = useSocket();
+  const { testCrashAlert, testAmbulanceAlert, testBreakReminder } = useSocket();
   const contacts = user?.emergencyContacts || [];
   const [contactForm, setContactForm] = useState({ name: '', phone: '', relationship: '' });
   const [contactBusy, setContactBusy] = useState(false);
@@ -397,6 +397,18 @@ export default function SettingsPage() {
             </div>
           </div>
           <button type="button" onClick={testAmbulanceAlert} className="settings-btn settings-btn--ghost">
+            Run Test
+          </button>
+        </div>
+
+        <div className="settings-item">
+          <div className="settings-item__content">
+            <div className="settings-item__title"><FiAlertOctagon /> Test Break Reminder</div>
+            <div className="settings-item__description">
+              ವಿಶ್ರಾಂತಿ ಸೂಚನೆ ಹೇಗೆ ಕಾಣುತ್ತದೆ ಎಂದು ನೋಡಿ. While driving it comes after 2 hours without a break, or after 1 hour between midnight and 5 am.
+            </div>
+          </div>
+          <button type="button" onClick={testBreakReminder} className="settings-btn settings-btn--ghost">
             Run Test
           </button>
         </div>

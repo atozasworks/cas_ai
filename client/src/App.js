@@ -24,6 +24,7 @@ import LiveTripPage from './components/Trip/LiveTripPage';
 import { WalkProvider, useWalk } from './context/WalkContext';
 import RidePage from './components/Ride/RidePage';
 import RoadUserAlert from './components/Ride/RoadUserAlert';
+import BreakReminder from './components/Dashboard/BreakReminder';
 import AmbulanceAlert from './components/Ambulance/AmbulanceAlert';
 import SirenButton from './components/Ambulance/SirenButton';
 import AccidentHelpPage from './components/Help/AccidentHelpPage';
@@ -146,6 +147,7 @@ function AppRoutes() {
       {isAuthenticated && <ZoneAlert />}
       {isAuthenticated && <RoadUserAlert />}
       {isAuthenticated && <AmbulanceAlert />}
+      {isAuthenticated && <BreakReminder />}
       {isAuthenticated && !isAdminPath && <SirenButton />}
       {isAuthenticated && !isAdminPath && <SpeedLimitSign hidden={pathname === '/ride'} />}
       {isAuthenticated && !isAdminPath && <BottomNav />}

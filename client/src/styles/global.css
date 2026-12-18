@@ -1251,3 +1251,9 @@ input:focus, textarea:focus, select:focus {
     max-width: none;
   }
 }
+
+/* Break reminder: below the warnings about dangers on the road */
+.blackspot-alert.is-break {
+  z-index: 8990;
+  background: #1d4ed8;
+}

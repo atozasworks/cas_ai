@@ -24,6 +24,7 @@ export function SocketProvider({ children }) {
   const [roadUserAlert, setRoadUserAlert] = useState(null);
   const [ambulanceAlert, setAmbulanceAlert] = useState(null);
   const [sirenOn, setSirenOn] = useState(false);
+  const [breakAlert, setBreakAlert] = useState(null);
   const [speedLimit, setSpeedLimit] = useState(null);
   const [activeVehicleId, setActiveVehicleId] = useState(null);
   const [lastPosition, setLastPosition] = useState(null);
@@ -328,6 +329,7 @@ export function SocketProvider({ children }) {
     setRoadUserAlert(null);
     setAmbulanceAlert(null);
     setSirenOn(false);
+    setBreakAlert(null);
     setSpeedLimit(null);
   }, []);
 
@@ -350,6 +352,8 @@ export function SocketProvider({ children }) {
   /** Shows the alert on this phone only; nobody else is told. */
   const testAmbulanceAlert = useCallback(() => setAmbulanceAlert({ distance: 200, test: true }), []);
   const dismissAmbulanceAlert = useCallback(() => setAmbulanceAlert(null), []);
+
+  const testBreakReminder = useCallback(() => setBreakAlert({ minutes: 120, test: true }), []);
 
   /** Where the vehicle was then, as [latitude, longitude], or null when that is not known. */
   const positionMinutesAgo = useCallback((minutes) => {
@@ -387,6 +391,9 @@ export function SocketProvider({ children }) {
       testAmbulanceAlert,
       sirenOn,
       setSirenOn,
+      breakAlert,
+      setBreakAlert,
+      testBreakReminder,
       positionMinutesAgo,
       speedLimit,
       activeVehicleId,
