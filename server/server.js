@@ -13,6 +13,7 @@ const { connectRedis, disconnectRedis } = require('./config/redis');
 const { initializeSocket } = require('./sockets');
 const routes = require('./routes');
 const { notFoundHandler, globalErrorHandler } = require('./middleware/errorHandler');
+const { isPositionRoute } = require('./middleware/positionLimit');
 const logger = require('./middleware/logger');
 const { isAtozasSsoEnabled, attachAtozasSession, ATOZAS_ROUTE_PREFIXES } = require('./middleware/atozasSession');
 
@@ -52,8 +53,7 @@ if (config.server.env === 'development') {
 app.use(rateLimit({
   windowMs: config.rateLimit.windowMs,
   max: config.rateLimit.maxRequests,
-  // Walkers send their position every few seconds; that route has a limit per person.
-  skip: (req) => req.path === '/api/v1/road-users/position',
+  skip: (req) => isPositionRoute(req.path),
   message: { success: false, message: 'Too many requests, please try again later' },
   standardHeaders: true,
   legacyHeaders: false,

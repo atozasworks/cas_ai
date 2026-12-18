@@ -118,10 +118,15 @@ function buildSuggestion(direction) {
 
 export default function VehicleNearbyPopup() {
   const {
-    vehicleNearbyAlert,
+    vehicleNearbyAlert: nearbyAlert,
+    ambulanceAlert,
+    sirenOn,
     dismissVehicleNearbyAlert,
     riskData,
   } = useSocket();
+
+  // Giving way to an ambulance comes first, and an ambulance with its siren on is always close to others.
+  const vehicleNearbyAlert = ambulanceAlert || sirenOn ? null : nearbyAlert;
 
   const hasPlayedSound = useRef(false);
   const voiceIntervalRef = useRef(null);

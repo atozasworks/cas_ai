@@ -144,6 +144,13 @@ async function handleLocationUpdate(socket, data) {
     previousHeading, roadType, trafficDensity,
   } = data;
 
+  // A phone that lost its connection comes back as a new socket, which must get this vehicle's alerts too.
+  if (socket.vehicleId !== vehicleId) {
+    socket.join(`vehicle:${vehicleId}`);
+    socket.vehicleId = vehicleId;
+    socket.userId = userId;
+  }
+
   // 1. Store location
   await locationService.updateLocation({
     vehicleId, userId, latitude, longitude,

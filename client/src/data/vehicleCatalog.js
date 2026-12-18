@@ -4,6 +4,7 @@ export const VEHICLE_TYPES = [
   { label: 'Motorcycle', value: 'motorcycle' },
   { label: 'Bus', value: 'bus' },
   { label: 'Bicycle', value: 'bicycle' },
+  { label: 'Ambulance', value: 'emergency' },
 ];
 
 export const VEHICLE_TYPE_LABELS = VEHICLE_TYPES.map((t) => t.label);
@@ -73,6 +74,7 @@ export const VEHICLE_MAKES_BY_TYPE = {
     'Giant',
     'Trek',
   ],
+  emergency: ['Force', 'Tata', 'Maruti Suzuki', 'Mahindra', 'Other'],
 };
 
 export const VEHICLE_MODELS_BY_TYPE_AND_MAKE = {
@@ -131,6 +133,13 @@ export const VEHICLE_MODELS_BY_TYPE_AND_MAKE = {
     Avon: ['Avon Rider'],
     Giant: ['Giant Escape 3'],
     Trek: ['Trek Marlin 5'],
+  },
+  emergency: {
+    Force: ['Traveller Ambulance', 'Trax Ambulance'],
+    Tata: ['Winger Ambulance', 'Magic Ambulance'],
+    'Maruti Suzuki': ['Eeco Ambulance'],
+    Mahindra: ['Bolero Ambulance', 'Supro Ambulance'],
+    Other: ['Ambulance'],
   },
 };
 

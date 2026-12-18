@@ -137,6 +137,17 @@ const schemas = {
     heading: Joi.number().min(0).max(360).allow(null).default(null),
   }),
 
+  siren: Joi.object({
+    latitude: Joi.number().min(-90).max(90).required(),
+    longitude: Joi.number().min(-180).max(180).required(),
+    speed: Joi.number().min(0).max(500).required(),
+    heading: Joi.number().min(0).max(360).required(),
+  }),
+
+  ambulanceApproval: Joi.object({
+    approval: Joi.string().valid('approved', 'rejected').required(),
+  }),
+
   blackSpotImport: Joi.object({
     csv: Joi.string().min(3).max(500000).required(),
     source: Joi.string().max(120).optional(),

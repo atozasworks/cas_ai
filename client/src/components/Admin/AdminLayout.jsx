@@ -11,6 +11,7 @@ import {
   FiMenu,
   FiPhone,
   FiSettings,
+  FiTruck,
   FiUsers,
   FiX,
 } from 'react-icons/fi';
@@ -24,6 +25,7 @@ const navItems = [
   { to: '/home/admin/alerts', icon: FiAlertTriangle, label: 'Accident Alerts' },
   { to: '/home/admin/black-spots', icon: FiMapPin, label: 'Black Spots' },
   { to: '/home/admin/hazards', icon: FiAlertOctagon, label: 'Hazards' },
+  { to: '/home/admin/ambulances', icon: FiTruck, label: 'Ambulances' },
   { to: '/home/admin/emergency-contacts', icon: FiPhone, label: 'Emergency Contacts' },
   { to: '/home/admin/settings', icon: FiSettings, label: 'Settings' },
 ];

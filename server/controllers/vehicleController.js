@@ -1,5 +1,6 @@
 const Vehicle = require('../models/Vehicle');
 const { AppError, asyncHandler } = require('../middleware/errorHandler');
+const ambulanceService = require('../services/ambulanceService');
 
 exports.createVehicle = asyncHandler(async (req, res, next) => {
   const plateNumber = String(req.body.plateNumber || '').trim().toUpperCase().replace(/\s+/g, '');
@@ -27,6 +28,8 @@ exports.createVehicle = asyncHandler(async (req, res, next) => {
 
   const applyPayload = async (vehicle) => {
     vehicle.owner = ownerId;
+    // Entered again, maybe by someone else: an earlier approval does not count.
+    vehicle.ambulanceApproval = 'pending';
     vehicle.plateNumber = plateNumber;
     vehicle.type = payload.type ?? vehicle.type;
     vehicle.make = payload.make ?? vehicle.make;
@@ -82,10 +85,14 @@ exports.getVehicle = asyncHandler(async (req, res, next) => {
   res.json({ success: true, vehicle });
 });
 
+/** Owner, type, plate number and approval cannot be changed here. */
+const EDITABLE = ['make', 'model', 'phone', 'year', 'color', 'dimensions'];
+
 exports.updateVehicle = asyncHandler(async (req, res, next) => {
+  const changes = Object.fromEntries(EDITABLE.filter((k) => req.body[k] !== undefined).map((k) => [k, req.body[k]]));
   const vehicle = await Vehicle.findOneAndUpdate(
     { _id: req.params.id, owner: req.user._id },
-    req.body,
+    { $set: changes },
     { new: true, runValidators: true }
   );
 
@@ -94,6 +101,15 @@ exports.updateVehicle = asyncHandler(async (req, res, next) => {
   }
 
   res.json({ success: true, vehicle });
+});
+
+// POST /vehicles/:id/siren  { latitude, longitude, speed, heading } — sent again and again while the siren is on
+exports.siren = asyncHandler(async (req, res) => {
+  const vehicle = await Vehicle.findOne({
+    _id: req.params.id, owner: req.user._id, type: 'emergency', isActive: true, ambulanceApproval: 'approved',
+  }).select('_id').lean();
+  if (!vehicle) throw new AppError('Only an ambulance approved by the admin can use this', 403);
+  res.json({ success: true, warned: await ambulanceService.warnDriversAhead(vehicle._id, req.user._id, req.body) });
 });
 
 exports.deleteVehicle = asyncHandler(async (req, res, next) => {

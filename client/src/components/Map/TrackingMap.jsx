@@ -53,6 +53,7 @@ const VEHICLE_TYPE_MAP = {
   motorcycle: { emoji: '🏍️', color: '#ef4444' },
   bus:        { emoji: '🚌', color: '#22c55e' },
   bicycle:    { emoji: '🚲', color: '#06b6d4' },
+  emergency:  { emoji: '🚑', color: '#dc2626' },
 };
 
 const getVehicleIcon = (type) => {

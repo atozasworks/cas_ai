@@ -176,6 +176,11 @@ export default function VehicleSelector() {
             title="Enter a valid phone number"
             style={styles.input}
           />
+          {newVehicle.type === 'emergency' && (
+            <p style={styles.meta}>
+              Admin ಒಪ್ಪಿದ ನಂತರ ಮಾತ್ರ ambulance ಚಾಲಕರಿಂದ ದಾರಿ ಕೇಳಬಹುದು · An ambulance can ask drivers to give way only after the admin approves it.
+            </p>
+          )}
           <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '8px 0' }}>
             Save Vehicle
           </button>
@@ -198,7 +203,7 @@ export default function VehicleSelector() {
               <div>
                 <div style={styles.plate}>{v.plateNumber}</div>
                 <div style={styles.meta}>
-                  {v.type} {v.make && `| ${v.make}`} {v.model && v.model}
+                  {VEHICLE_TYPE_LABEL_BY_VALUE[v.type] || v.type} {v.make && `| ${v.make}`} {v.model && v.model}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>

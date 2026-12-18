@@ -22,6 +22,8 @@ export function SocketProvider({ children }) {
   const [blackSpotAlert, setBlackSpotAlert] = useState(null);
   const [hazardAlert, setHazardAlert] = useState(null);
   const [roadUserAlert, setRoadUserAlert] = useState(null);
+  const [ambulanceAlert, setAmbulanceAlert] = useState(null);
+  const [sirenOn, setSirenOn] = useState(false);
   const [speedLimit, setSpeedLimit] = useState(null);
   const [activeVehicleId, setActiveVehicleId] = useState(null);
   const [lastPosition, setLastPosition] = useState(null);
@@ -138,6 +140,8 @@ export function SocketProvider({ children }) {
     socket.on('alert:hazard', setHazardAlert);
 
     socket.on('alert:road-user', setRoadUserAlert);
+
+    socket.on('alert:ambulance', setAmbulanceAlert);
 
     socket.on('speed:limit', setSpeedLimit);
 
@@ -322,6 +326,8 @@ export function SocketProvider({ children }) {
     setBlackSpotAlert(null);
     setHazardAlert(null);
     setRoadUserAlert(null);
+    setAmbulanceAlert(null);
+    setSirenOn(false);
     setSpeedLimit(null);
   }, []);
 
@@ -340,6 +346,10 @@ export function SocketProvider({ children }) {
   const dismissHazardAlert = useCallback(() => setHazardAlert(null), []);
 
   const dismissRoadUserAlert = useCallback(() => setRoadUserAlert(null), []);
+
+  /** Shows the alert on this phone only; nobody else is told. */
+  const testAmbulanceAlert = useCallback(() => setAmbulanceAlert({ distance: 200, test: true }), []);
+  const dismissAmbulanceAlert = useCallback(() => setAmbulanceAlert(null), []);
 
   /** Where the vehicle was then, as [latitude, longitude], or null when that is not known. */
   const positionMinutesAgo = useCallback((minutes) => {
@@ -372,6 +382,11 @@ export function SocketProvider({ children }) {
       dismissHazardAlert,
       roadUserAlert,
       dismissRoadUserAlert,
+      ambulanceAlert,
+      dismissAmbulanceAlert,
+      testAmbulanceAlert,
+      sirenOn,
+      setSirenOn,
       positionMinutesAgo,
       speedLimit,
       activeVehicleId,

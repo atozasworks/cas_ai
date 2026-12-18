@@ -5,6 +5,7 @@ const router = express.Router();
 const adminController = require('../controllers/adminController');
 const blackSpotController = require('../controllers/blackSpotController');
 const hazardController = require('../controllers/hazardController');
+const ambulanceController = require('../controllers/ambulanceController');
 const { login, protectAdmin } = require('../middleware/adminAuth');
 const { validate, schemas } = require('../middleware/validate');
 const { AppError } = require('../middleware/errorHandler');
@@ -45,6 +46,9 @@ router.delete('/blackspots/:id', blackSpotController.deleteBlackSpot);
 
 router.get('/hazards', hazardController.listForAdmin);
 router.delete('/hazards/:id', hazardController.removeHazard);
+
+router.get('/ambulances', ambulanceController.listForAdmin);
+router.patch('/ambulances/:id', validate(schemas.ambulanceApproval), ambulanceController.setApproval);
 
 router.get('/emergency-contacts', adminController.getEmergencyContacts);
 router.post('/emergency-contacts', adminController.createEmergencyContact);

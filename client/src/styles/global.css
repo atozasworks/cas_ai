@@ -1207,3 +1207,47 @@ input:focus, textarea:focus, select:focus {
 .ride__speed strong { font-size: 112px; line-height: 1; }
 .ride__speed.is-over { background: #b91c1c; color: #fff; }
 .ride__notes { font-size: 14px; }
+
+/* Ambulance: give way */
+.blackspot-alert.is-ambulance {
+  z-index: 9020;
+  border: 3px solid #fff;
+  background: #dc2626;
+}
+
+.blackspot-alert.is-ambulance .blackspot-alert__title { font-size: 19px; }
+
+.siren {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 900;
+  max-width: 340px;
+  padding: 14px 18px;
+  border: 2px solid #dc2626;
+  border-radius: 14px;
+  background: #fff;
+  color: #991b1b;
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.siren small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.siren.is-on { background: #dc2626; color: #fff; }
+.siren.is-waiting { padding: 10px 14px; font-size: 13px; }
+
+@media (max-width: 768px) {
+  /* Above the row of quick buttons */
+  .siren {
+    right: 16px;
+    bottom: calc(222px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+  }
+}

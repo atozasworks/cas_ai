@@ -20,6 +20,17 @@ function roadUserStatus({ kind, accuracy = 0, speed = 0 }) {
   return speed > MAX_KMH[kind] ? 'in-vehicle' : 'ok';
 }
 
+/** How far `target` is ahead of and beside the line on which `from` is heading, in metres. */
+function relative(from, target) {
+  const heading = rad(from.heading || 0);
+  const north = (target.latitude - from.latitude) * 111320;
+  const east = (target.longitude - from.longitude) * 111320 * Math.cos(rad(from.latitude));
+  return {
+    ahead: north * Math.cos(heading) + east * Math.sin(heading),
+    sideways: Math.abs(north * Math.sin(heading) - east * Math.cos(heading)),
+  };
+}
+
 /**
  * Is the vehicle about to reach this person? Both need { latitude, longitude, speed, heading }
  * and the time `at` (ms) of their position.
@@ -27,22 +38,17 @@ function roadUserStatus({ kind, accuracy = 0, speed = 0 }) {
  */
 function approach(vehicle, person, now) {
   if (now - vehicle.at > FRESH_MS || now - person.at > FRESH_MS) return null;
-  const heading = rad(vehicle.heading || 0);
-  const direction = { north: Math.cos(heading), east: Math.sin(heading) };
-  const north = (person.latitude - vehicle.latitude) * 111320;
-  const east = (person.longitude - vehicle.longitude) * 111320 * Math.cos(rad(vehicle.latitude));
-
-  const sideways = Math.abs(north * direction.east - east * direction.north);
-  if (sideways > SIDE_METERS) return null;
+  const place = relative(vehicle, person);
+  if (place.sideways > SIDE_METERS) return null;
 
   // A cyclist going the same way is reached later than one who stands still.
   const sameWay = Number.isFinite(person.heading)
-    ? (person.speed || 0) * Math.cos(rad(person.heading) - heading) : 0;
+    ? (person.speed || 0) * Math.cos(rad(person.heading - (vehicle.heading || 0))) : 0;
   const closingKmh = vehicle.speed - sameWay;
   if (!(closingKmh >= MIN_CLOSING_KMH)) return null;
 
   const travelled = ((now - vehicle.at) / 3600) * vehicle.speed;
-  const ahead = north * direction.north + east * direction.east - travelled;
+  const ahead = place.ahead - travelled;
   const seconds = (ahead * 3.6) / closingKmh;
   if (ahead < 0 || seconds > WARN_SECONDS) return null;
   return { distance: Math.round(ahead / 10) * 10, seconds: Math.round(seconds) };
@@ -65,5 +71,5 @@ function shouldWarnDriver(warned, id, now) {
 }
 
 module.exports = {
-  FRESH_MS, SEARCH_METERS, roadUserStatus, approach, nearestApproach, shouldWarnDriver,
+  FRESH_MS, SEARCH_METERS, relative, roadUserStatus, approach, nearestApproach, shouldWarnDriver,
 };

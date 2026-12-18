@@ -92,6 +92,7 @@ export const vehicleAPI = {
   getById: (id) => api.get(`/vehicles/${id}`),
   update: (id, data) => api.patch(`/vehicles/${id}`, data),
   remove: (id) => api.delete(`/vehicles/${id}`),
+  siren: (id, position) => api.post(`/vehicles/${id}/siren`, position),
 };
 
 export const analyticsAPI = {

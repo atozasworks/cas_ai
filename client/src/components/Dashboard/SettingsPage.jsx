@@ -10,7 +10,7 @@ import './SettingsPage.css';
 
 export default function SettingsPage() {
   const { user, updatePreferences, updateProfile, addEmergencyContact, removeEmergencyContact } = useAuth();
-  const { testCrashAlert } = useSocket();
+  const { testCrashAlert, testAmbulanceAlert } = useSocket();
   const contacts = user?.emergencyContacts || [];
   const [contactForm, setContactForm] = useState({ name: '', phone: '', relationship: '' });
   const [contactBusy, setContactBusy] = useState(false);
@@ -385,6 +385,18 @@ export default function SettingsPage() {
             </div>
           </div>
           <button type="button" onClick={handleTestCrashAlert} className="settings-btn settings-btn--ghost">
+            Run Test
+          </button>
+        </div>
+
+        <div className="settings-item">
+          <div className="settings-item__content">
+            <div className="settings-item__title"><FiAlertOctagon /> Test Ambulance Alert</div>
+            <div className="settings-item__description">
+              Ambulance ಎಚ್ಚರಿಕೆ ಹೇಗೆ ಕಾಣುತ್ತದೆ ಎಂದು ನೋಡಿ. Shows it on this phone only; nobody else is told.
+            </div>
+          </div>
+          <button type="button" onClick={testAmbulanceAlert} className="settings-btn settings-btn--ghost">
             Run Test
           </button>
         </div>

@@ -19,6 +19,8 @@ const vehicleSchema = new mongoose.Schema({
     enum: ['car', 'truck', 'motorcycle', 'bus', 'emergency', 'bicycle'],
     required: true,
   },
+  /** Only for type 'emergency': the admin must approve it before its siren warns drivers. */
+  ambulanceApproval: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
   make: { type: String, trim: true },
   model: { type: String, trim: true },
   phone: { type: String, trim: true, required: [true, 'Phone number is required'] },

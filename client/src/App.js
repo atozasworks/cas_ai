@@ -24,6 +24,8 @@ import LiveTripPage from './components/Trip/LiveTripPage';
 import { WalkProvider, useWalk } from './context/WalkContext';
 import RidePage from './components/Ride/RidePage';
 import RoadUserAlert from './components/Ride/RoadUserAlert';
+import AmbulanceAlert from './components/Ambulance/AmbulanceAlert';
+import SirenButton from './components/Ambulance/SirenButton';
 import AccidentHelpPage from './components/Help/AccidentHelpPage';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import AdminLogin from './components/Admin/AdminLogin';
@@ -34,6 +36,7 @@ import AdminUsers from './components/Admin/AdminUsers';
 import AdminAlerts from './components/Admin/AdminAlerts';
 import AdminBlackSpots from './components/Admin/AdminBlackSpots';
 import AdminHazards from './components/Admin/AdminHazards';
+import AdminAmbulances from './components/Admin/AdminAmbulances';
 import AdminEmergencyContacts from './components/Admin/AdminEmergencyContacts';
 import AdminSettings from './components/Admin/AdminSettings';
 import MobileTrackScreen from './components/Mobile/MobileTrackScreen';
@@ -142,6 +145,8 @@ function AppRoutes() {
       {isAuthenticated && <HazardAlert />}
       {isAuthenticated && <ZoneAlert />}
       {isAuthenticated && <RoadUserAlert />}
+      {isAuthenticated && <AmbulanceAlert />}
+      {isAuthenticated && !isAdminPath && <SirenButton />}
       {isAuthenticated && !isAdminPath && <SpeedLimitSign hidden={pathname === '/ride'} />}
       {isAuthenticated && !isAdminPath && <BottomNav />}
       {isAuthenticated && !isAdminPath && <QuickActions pathname={pathname} />}
@@ -157,6 +162,7 @@ function AppRoutes() {
           <Route path="alerts" element={<AdminAlerts />} />
           <Route path="black-spots" element={<AdminBlackSpots />} />
           <Route path="hazards" element={<AdminHazards />} />
+          <Route path="ambulances" element={<AdminAmbulances />} />
           <Route path="emergency-contacts" element={<AdminEmergencyContacts />} />
           <Route path="settings" element={<AdminSettings />} />
           <Route path="*" element={<Navigate to="/home/admin/panel" replace />} />
