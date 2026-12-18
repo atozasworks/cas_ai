@@ -3,7 +3,8 @@ import { getRiskColor } from '../../utils/helpers';
 
 export default function RiskMeter({ riskScore = 0, riskLevel = 'low' }) {
   const color = getRiskColor(riskLevel);
-  const angle = (riskScore / 100) * 180 - 90;
+  // 0 points to the left end of the arc, 100 to the right end.
+  const angle = (Math.min(100, Math.max(0, riskScore)) / 100) * 180 - 180;
 
   return (
     <div style={styles.container}>
@@ -43,13 +44,9 @@ export default function RiskMeter({ riskScore = 0, riskLevel = 'low' }) {
         />
         <circle cx="100" cy="110" r="6" fill={color} />
       </svg>
-      <div style={styles.scoreRow}>
-        <span style={{ ...styles.score, color }}>{riskScore}</span>
-        <span style={styles.maxScore}>/100</span>
-      </div>
-      <div style={{ ...styles.label, color }}>
-        {riskLevel.toUpperCase()} RISK
-      </div>
+      <div style={styles.title}>Risk level</div>
+      <div style={{ ...styles.level, color }}>{riskLevel}</div>
+      <div style={styles.detail}>{riskScore}/100</div>
     </div>
   );
 }
@@ -61,25 +58,7 @@ const styles = {
     alignItems: 'center',
     padding: '8px 0',
   },
-  scoreRow: {
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 2,
-    marginTop: -10,
-  },
-  score: {
-    fontSize: 36,
-    fontWeight: 800,
-  },
-  maxScore: {
-    fontSize: 16,
-    color: 'var(--text-muted)',
-    fontWeight: 500,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: 700,
-    letterSpacing: 2,
-    marginTop: 4,
-  },
+  title: { marginTop: 6, fontSize: 14, fontWeight: 600, color: 'var(--text-secondary)' },
+  level: { fontSize: 28, fontWeight: 800, lineHeight: 1.4, textTransform: 'capitalize' },
+  detail: { fontSize: 13, color: 'var(--text-muted)' },
 };

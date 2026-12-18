@@ -8,16 +8,9 @@ import { beep } from '../../utils/beep';
 const SHOW_FOR_MS = 15000;
 
 const TEXT = {
-  en: {
-    title: 'Accident-prone zone',
-    advice: 'Reduce speed and stay alert.',
-    ahead: (m) => (m ? `${m} m ahead` : 'ahead'),
-  },
-  kn: {
-    title: 'ಅಪಘಾತ ವಲಯ',
-    advice: 'ವೇಗ ಕಡಿಮೆ ಮಾಡಿ, ಎಚ್ಚರಿಕೆಯಿಂದ ಚಲಾಯಿಸಿ.',
-    ahead: (m) => (m ? `${m} ಮೀ ಮುಂದೆ` : 'ಮುಂದೆ'),
-  },
+  title: 'Accident-prone zone',
+  advice: 'Reduce speed and stay alert.',
+  ahead: (m) => (m ? `${m} m ahead` : 'ahead'),
 };
 
 /** Distance rounded to the nearest 50 m: easier to hear and read at a glance. */
@@ -62,7 +55,7 @@ export default function BlackSpotAlert() {
   }, [alertKey]);
 
   if (!blackSpotAlert) return null;
-  const t = TEXT[language];
+  const t = TEXT;
 
   return (
     <div className="blackspot-alert" role="alert">

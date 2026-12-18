@@ -4,7 +4,7 @@ import { FiHome, FiMapPin, FiAlertCircle, FiUser } from 'react-icons/fi';
 import { useIsMobile } from '../../hooks/useIsMobile';
 
 const tabs = [
-  { to: '/', icon: FiHome, label: 'Home' },
+  { to: '/home', icon: FiHome, label: 'Home' },
   { to: '/track', icon: FiMapPin, label: 'Track' },
   { to: '/analytics', icon: FiAlertCircle, label: 'Alerts' },
   { to: '/settings', icon: FiUser, label: 'Profile' },
@@ -21,7 +21,6 @@ export default function BottomNav() {
         <NavLink
           key={to}
           to={to}
-          end={to === '/'}
           className={({ isActive }) => (isActive ? 'active' : '')}
         >
           <span className="nav-icon" aria-hidden="true">

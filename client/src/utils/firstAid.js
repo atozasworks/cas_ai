@@ -98,7 +98,7 @@ export const DO_NOT = [
   { kn: 'ಚುಚ್ಚಿದ ವಸ್ತುವನ್ನು ಹೊರಗೆ ಎಳೆಯಬೇಡಿ.', en: 'Do not pull out anything stuck in a wound.' },
 ];
 
-/** Everything on one step as one sentence for the voice, in both languages. */
+/** Everything on one step as one sentence for the voice. The Kannada text is kept for a later language choice. */
 export function stepSpeech(step) {
   const join = (lang) => [step.title[lang], ...step.points.map((p) => p[lang])].join(' ');
   return { kn: join('kn'), en: join('en') };

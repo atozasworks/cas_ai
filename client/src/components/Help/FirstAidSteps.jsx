@@ -18,31 +18,31 @@ export default function FirstAidSteps() {
     <div className="first-aid" aria-live="polite">
       <div className="first-aid__title">
         <span aria-hidden>{step.icon}</span>
-        <h3>{step.title.kn}<small>{step.title.en}</small></h3>
+        <h3>{step.title.en}</h3>
       </div>
       <ul className="help-list">
-        {step.points.map((p) => <li key={p.en}>{p.kn}<small>{p.en}</small></li>)}
+        {step.points.map((p) => <li key={p.en}>{p.en}</li>)}
       </ul>
       {step.call && <a href={telLink(EMERGENCY_NUMBERS.helpline)} className="help-call">📞 112</a>}
       {step.choices && (
         <div className="first-aid__choices">
           {step.choices.map((c) => (
             <button key={c.to} type="button" onClick={() => goTo(c.to)} className="help-btn">
-              {c.kn}<small>{c.en}</small>
+              {c.en}
             </button>
           ))}
         </div>
       )}
       <div className="first-aid__nav">
         {path.length > 1 && (
-          <button type="button" onClick={() => setPath((p) => p.slice(0, -1))} className="help-btn">← ಹಿಂದೆ<small>Back</small></button>
+          <button type="button" onClick={() => setPath((p) => p.slice(0, -1))} className="help-btn">← Back</button>
         )}
-        <button type="button" onClick={() => speakAlert(stepSpeech(step), 'kn')} className="help-btn">🔊 ಕೇಳಿ<small>Listen</small></button>
+        <button type="button" onClick={() => speakAlert(stepSpeech(step), 'en')} className="help-btn">🔊 Listen</button>
         {step.again && (
-          <button type="button" onClick={() => setPath([FIRST_STEP])} className="help-btn">↺ ಮೊದಲಿಂದ<small>Start again</small></button>
+          <button type="button" onClick={() => setPath([FIRST_STEP])} className="help-btn">↺ Start again</button>
         )}
         {step.next && (
-          <button type="button" onClick={() => goTo(step.next)} className="help-btn is-primary">ಮುಂದೆ →<small>Next</small></button>
+          <button type="button" onClick={() => goTo(step.next)} className="help-btn is-primary">Next →</button>
         )}
       </div>
     </div>

@@ -9,9 +9,9 @@ import BlackSpotMap from './BlackSpotMap';
 import HazardInfo from './HazardInfo';
 
 const STATUS_LABEL = {
-  pending: 'ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ · Waiting for approval',
-  approved: 'ಒಪ್ಪಿಗೆಯಾಗಿದೆ · Approved',
-  rejected: 'ತಿರಸ್ಕರಿಸಲಾಗಿದೆ · Not accepted',
+  pending: 'Waiting for approval',
+  approved: 'Approved',
+  rejected: 'Not accepted',
 };
 const MINUTES_AGO = [1, 3, 5];
 /** A fix worse than this would put the hazard on the wrong road. */
@@ -78,9 +78,9 @@ export default function ReportDanger() {
       const here = [coords.latitude, coords.longitude];
       setMapCenter(here);
       if (coords.accuracy <= MAX_ACCURACY_M) return here;
-      toast.error('GPS ನಿಖರವಾಗಿಲ್ಲ. Map ಮೇಲೆ ಜಾಗ ಒತ್ತಿ · GPS is not accurate here. Tap the place on the map.', { duration: 7000 });
+      toast.error('GPS is not accurate here. Tap the place on the map.', { duration: 7000 });
     } catch (err) {
-      toast.error(`ಜಾಗ ಸಿಗಲಿಲ್ಲ. Map ಮೇಲೆ ಒತ್ತಿ · Location unavailable (${err.message}). Tap the place on the map.`, { duration: 7000 });
+      toast.error(`Location unavailable (${err.message}). Tap the place on the map.`, { duration: 7000 });
     }
     return null;
   };
@@ -92,8 +92,8 @@ export default function ReportDanger() {
       if (!position) return;
       const { isNew } = await hazardAPI.report({ type, latitude: position[0], longitude: position[1] });
       toast.success(isNew
-        ? `${HAZARDS[type].emoji} ವರದಿ ಕಳುಹಿಸಲಾಗಿದೆ. ಧನ್ಯವಾದ! · Reported. Thank you!`
-        : `${HAZARDS[type].emoji} ಇದು ಮೊದಲೇ ವರದಿಯಾಗಿದೆ, ಖಚಿತಪಡಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ! · Already reported. Thanks for confirming!`);
+        ? `${HAZARDS[type].emoji} Reported. Thank you!`
+        : `${HAZARDS[type].emoji} Already reported. Thanks for confirming!`);
       choose('here', null);
       reloadHazards();
     } catch (err) {
@@ -106,7 +106,7 @@ export default function ReportDanger() {
   const suggestBlackSpot = async (e) => {
     e.preventDefault();
     if (name.trim().length < 2) {
-      toast.error('ಜಾಗದ ಹೆಸರು ಬರೆಯಿರಿ · Enter a name for the place');
+      toast.error('Enter a name for the place');
       return;
     }
     setBusy(true);
@@ -116,7 +116,7 @@ export default function ReportDanger() {
       await blackSpotAPI.suggest({
         name: name.trim(), reason: reason.trim(), latitude: position[0], longitude: position[1],
       });
-      toast.success('ಧನ್ಯವಾದ! Admin ಪರಿಶೀಲಿಸುತ್ತಾರೆ · Sent for approval');
+      toast.success('Thank you! Sent for approval');
       choose('here', null);
       setName('');
       setReason('');
@@ -140,31 +140,28 @@ export default function ReportDanger() {
       <div className="settings-panel__header">
         <h3 className="settings-section-title">
           <span className="settings-section-title__icon"><FiAlertTriangle /></span>
-          <span>ಅಪಾಯ ತಿಳಿಸಿ · Report a danger</span>
+          <span>Report a danger</span>
         </h3>
       </div>
       <p className="settings-item__description settings-contacts__intro">
-        🚗 ಗಾಡಿ ಓಡಿಸುವಾಗ phone ಮುಟ್ಟಬೇಡಿ. ಪಕ್ಕದವರಿಗೆ ಹೇಳಿ, ಅಥವಾ ಗಾಡಿ ನಿಲ್ಲಿಸಿದ ಮೇಲೆ ಒತ್ತಿ.
-        <br />
-        Do not touch the phone while driving. Ask a passenger, or stop first.
+        🚗 Do not touch the phone while driving. Ask a passenger, or stop first.
       </p>
 
-      <div className="settings-item__title">1. ಎಲ್ಲಿ? · Where?</div>
+      <div className="settings-item__title">1. Where?</div>
       <div className="hazard-places">
-        {placeButton('here', '📍 ಈಗಿರುವ ಜಾಗ · Here', () => choose('here', null))}
+        {placeButton('here', '📍 Here, now', () => choose('here', null))}
         {pastPlaces.map(({ minutes, position }) => placeButton(
-          minutes, `${minutes} ನಿಮಿಷ ಹಿಂದೆ · ${minutes} min ago`, () => choose(minutes, position)
+          minutes, `${minutes} min ago`, () => choose(minutes, position)
         ))}
-        {place === 'map' && placeButton('map', '🔵 Map ಮೇಲಿನ ಜಾಗ · Place on map', () => {})}
+        {place === 'map' && placeButton('map', '🔵 Place on map', () => {})}
       </div>
 
-      <div className="settings-item__title">2. ಏನು ನೋಡಿದಿರಿ? · What did you see?</div>
+      <div className="settings-item__title">2. What did you see?</div>
       <div className="hazard-grid">
         {Object.entries(HAZARDS).map(([type, info]) => (
           <button type="button" key={type} disabled={busy} onClick={() => reportHazard(type)} className="hazard-button">
             <span className="hazard-button__emoji" aria-hidden>{info.emoji}</span>
-            <span>{info.kn}</span>
-            <small>{info.en}</small>
+            <span>{info.en}</span>
           </button>
         ))}
         <button
@@ -175,30 +172,27 @@ export default function ReportDanger() {
           className={`hazard-button${showAccidentForm ? ' is-active' : ''}`}
         >
           <span className="hazard-button__emoji" aria-hidden>⚠️</span>
-          <span>ಅಪಘಾತ ಆಗುವ ಜಾಗ</span>
-          <small>Accidents happen here</small>
+          <span>Accidents happen here</span>
         </button>
       </div>
 
       {showAccidentForm && (
         <>
           <p className="settings-item__description settings-contacts__intro">
-            ಅಪಘಾತ ಹೆಚ್ಚು ಆಗುವ ಜಾಗದ ಹೆಸರು ಬರೆಯಿರಿ. Admin ಒಪ್ಪಿದ ಮೇಲೆ ಚಾಲಕರಿಗೆ ಎಚ್ಚರಿಕೆ ಸಿಗುತ್ತದೆ.
-            <br />
             Name the place. Drivers are warned once an admin approves it.
           </p>
           <form onSubmit={suggestBlackSpot} className="settings-contacts__form">
-            <input type="text" maxLength={120} placeholder="ಜಾಗದ ಹೆಸರು · Place name" aria-label="Place name" value={name} onChange={(e) => setName(e.target.value)} className="settings-input" />
-            <input type="text" maxLength={200} placeholder="ಏಕೆ ಅಪಾಯ? · Why dangerous?" aria-label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} className="settings-input" />
+            <input type="text" maxLength={120} placeholder="Place name" aria-label="Place name" value={name} onChange={(e) => setName(e.target.value)} className="settings-input" />
+            <input type="text" maxLength={200} placeholder="Why dangerous?" aria-label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} className="settings-input" />
             <button type="submit" disabled={busy} className="settings-btn settings-btn--primary">
-              {busy ? 'Sending...' : 'ಕಳುಹಿಸಿ · Send'}
+              {busy ? 'Sending...' : 'Send'}
             </button>
           </form>
         </>
       )}
 
       <p className="settings-item__description settings-contacts__intro">
-        ಬೇರೆ ಜಾಗವಾದರೆ, ಮೊದಲು map ಮೇಲೆ ಅಲ್ಲಿ ಒತ್ತಿ · For another place, tap it on the map first. 🔴 = ಅಪಘಾತ ವಲಯ · Accident-prone
+        For another place, tap it on the map first. 🔴 = Accident-prone
       </p>
       <BlackSpotMap
         center={mapCenter}
@@ -209,9 +203,9 @@ export default function ReportDanger() {
         onHazardChange={reloadHazards}
       />
 
-      <div className="settings-item__title settings-blackspot__count">5 km ಒಳಗಿನ ವರದಿಗಳು · Reports within 5 km: {hazards.length}</div>
+      <div className="settings-item__title settings-blackspot__count">Reports within 5 km: {hazards.length}</div>
       {hazards.length === 0 ? (
-        <p className="settings-contacts__empty">ಈಗ ಯಾವ ವರದಿಯೂ ಇಲ್ಲ · No reports right now.</p>
+        <p className="settings-contacts__empty">No reports right now.</p>
       ) : (
         <ul className="settings-contacts__list settings-blackspot__list">
           {hazards.map((h) => (
@@ -223,7 +217,7 @@ export default function ReportDanger() {
       {mine.length > 0 && (
         <>
           <div className="settings-item__title settings-blackspot__count">
-            ನಾನು ತಿಳಿಸಿದ ಅಪಘಾತ ಜಾಗಗಳು · Accident-prone places I suggested
+            Accident-prone places I suggested
           </div>
           <ul className="settings-contacts__list settings-blackspot__list">
             {mine.map((s) => (

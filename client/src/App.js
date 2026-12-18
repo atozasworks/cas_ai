@@ -66,27 +66,26 @@ function ReportDangerPage() {
   );
 }
 
-/** Quick buttons on the driving screens. A running shared trip stays visible on every page. */
+/** Quick buttons on the phone's map screen; Home has them in the page. What is running stays visible on every page. */
 function QuickActions({ pathname }) {
   const { trip } = useTrip();
   const { walkKind } = useWalk();
   const sharing = trip?.status === 'active';
-  const driving = ['/home', '/track'].includes(pathname);
+  const driving = pathname === '/track';
   const walking = walkKind && pathname !== '/ride';
   if (pathname === '/safe-reach' || (!driving && !sharing && !walking)) return null;
   return (
     <div className="quick-actions">
       {walking && (
         <Link to="/ride" className="quick-action is-walking">
-          {walkKind === 'cycle' ? '🚲 ಸೈಕಲ್ ಆನ್ ಇದೆ' : '🚶 ನಡಿಗೆ ಆನ್ ಇದೆ'}<span className="quick-action__en"> · Running</span>
+          {walkKind === 'cycle' ? '🚲 Bicycle is on' : '🚶 Walking is on'}
         </Link>
       )}
-      <Link to="/safe-reach" className={`quick-action is-trip${sharing ? ' is-sharing' : ''}`}>
-        {sharing ? '🟢 Live ಜಾಗ ಹಂಚುತ್ತಿದೆ' : '🛡️ ಸುರಕ್ಷಿತ ಪ್ರಯಾಣ'}
-        <span className="quick-action__en"> · {sharing ? 'Sharing' : 'Safe Reach'}</span>
-      </Link>
-      {driving && <Link to="/accident-help" className="quick-action is-help">🚑 ಅಪಘಾತ ನೋಡಿದಿರಾ?<span className="quick-action__en"> · Accident help</span></Link>}
-      {driving && <Link to="/black-spots" className="quick-action is-hazard">⚠️ ಅಪಾಯ ತಿಳಿಸಿ<span className="quick-action__en"> · Report</span></Link>}
+      {(driving || sharing) && <Link to="/safe-reach" className={`quick-action is-trip${sharing ? ' is-sharing' : ''}`}>
+        {sharing ? '🟢 Sharing' : '🛡️ Safe Reach'}
+      </Link>}
+      {driving && <Link to="/accident-help" className="quick-action is-help">🚑 Accident help</Link>}
+      {driving && <Link to="/black-spots" className="quick-action is-hazard">⚠️ Report danger</Link>}
     </div>
   );
 }

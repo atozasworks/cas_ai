@@ -9,10 +9,10 @@ const SAMPLE = { score: 92, km: 240, badges: ['first50', 'speed100', 'helper'], 
 const FILE_NAME = 'ucasaapp-safety-score.png';
 
 const PARTS = [
-  { key: 'brakingScore', kn: 'Brake ಹಾಕುವುದು', en: 'Braking' },
-  { key: 'speedScore', kn: 'ವೇಗ', en: 'Speed' },
-  { key: 'turningScore', kn: 'ತಿರುವು', en: 'Turning' },
-  { key: 'proximityScore', kn: 'ಬೇರೆ ವಾಹನದಿಂದ ಅಂತರ', en: 'Distance to others' },
+  { key: 'brakingScore', en: 'Braking' },
+  { key: 'speedScore', en: 'Speed' },
+  { key: 'turningScore', en: 'Turning' },
+  { key: 'proximityScore', en: 'Distance to others' },
 ];
 
 /** The picture exactly as it will be sent, with the buttons to send it. */
@@ -30,7 +30,7 @@ function ShareCard({ card }) {
       if (cancelled) return;
       url = URL.createObjectURL(blob);
       setPicture({ blob, url });
-    }).catch(() => toast.error('Card ತಯಾರಾಗಲಿಲ್ಲ · The card could not be made'));
+    }).catch(() => toast.error('The card could not be made'));
     return () => {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
@@ -48,13 +48,13 @@ function ShareCard({ card }) {
     const files = [new File([picture.blob], FILE_NAME, { type: 'image/png' })];
     if (!navigator.canShare?.({ files })) {
       download();
-      toast('ಚಿತ್ರ save ಆಯಿತು. WhatsApp ನಲ್ಲಿ ಅದನ್ನು ಸೇರಿಸಿ ಕಳುಹಿಸಿ · Picture saved. Attach it in WhatsApp.', { duration: 8000 });
+      toast('Picture saved. Attach it in WhatsApp.', { duration: 8000 });
       return;
     }
     try {
-      await navigator.share({ files, text: `UCASAAPP · ಸುರಕ್ಷಿತ ಚಾಲನೆ · ${window.location.origin}` });
+      await navigator.share({ files, text: `UCASAAPP · My safe driving · ${window.location.origin}` });
     } catch (err) {
-      if (err.name !== 'AbortError') toast.error('ಹಂಚಲು ಆಗಲಿಲ್ಲ. ಚಿತ್ರವನ್ನು save ಮಾಡಿ ಕಳುಹಿಸಿ · Could not share. Save the picture and send it.');
+      if (err.name !== 'AbortError') toast.error('Could not share. Save the picture and send it.');
     }
   };
 
@@ -63,13 +63,13 @@ function ShareCard({ card }) {
       {picture && <img src={picture.url} alt="Safety score card" />}
       <label>
         <input type="checkbox" checked={showName} onChange={(e) => setShowName(e.target.checked)} />
-        {' '}ನನ್ನ ಹೆಸರು ತೋರಿಸಿ · Show my name
+        {' '}Show my name
       </label>
       <button type="button" className="help-btn is-primary" onClick={share} disabled={!picture}>
-        📤 ಹಂಚಿ (WhatsApp)<small>Share</small>
+        📤 Share (WhatsApp)
       </button>
       <button type="button" className="help-btn" onClick={download} disabled={!picture}>
-        ⬇️ ಚಿತ್ರ save ಮಾಡಿ<small>Save the picture</small>
+        ⬇️ Save the picture
       </button>
     </div>
   );
@@ -92,7 +92,7 @@ export default function ScorePage() {
   if (!data || data === 'failed') {
     return (
       <div className="settings-page mobile-page-padding mobile-main">
-        <p>{data ? 'ಸಂಪರ್ಕ ಸಿಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ · No connection. Try again later.' : 'ತೆರೆಯುತ್ತಿದೆ · Loading...'}</p>
+        <p>{data ? 'No connection. Try again later.' : 'Loading...'}</p>
       </div>
     );
   }
@@ -102,43 +102,42 @@ export default function ScorePage() {
   return (
     <div className="settings-page mobile-page-padding mobile-main">
       <header className="settings-page__header">
-        <h2 className="settings-page__title">🏅 ನನ್ನ Safety Score</h2>
-        <p className="settings-page__subtitle">My safety score and badges</p>
+        <h2 className="settings-page__title">🏅 My Safety Score</h2>
+        <p className="settings-page__subtitle">Your score, badges and sharing</p>
       </header>
 
       <section className="settings-panel card">
         {hasScore ? (
           <>
             <div className="score-value" style={{ color: scoreColor(score) }}>{score}<small> / 100</small></div>
-            <p className="score-center">ಕಳೆದ 30 ದಿನ, {recentKm} ಕಿ.ಮೀ. · Last 30 days, {recentKm} km</p>
+            <p className="score-center">Last 30 days, {recentKm} km</p>
             {PARTS.map((p) => (
               <div key={p.key} className="score-part">
-                <span>{p.kn} · {p.en}</span><strong>{components[p.key]}</strong>
+                <span>{p.en}</span><strong>{components[p.key]}</strong>
               </div>
             ))}
           </>
         ) : (
           <>
             <p className="score-center">
-              <strong>Score ಬರಲು ಕಳೆದ 30 ದಿನಗಳಲ್ಲಿ {minKm} ಕಿ.ಮೀ. ಓಡಿಸಿ</strong>
-              <br />Drive {minKm} km within 30 days to get a score
+              <strong>Drive {minKm} km within 30 days to get a score</strong>
             </p>
             <progress className="score-progress" max={minKm} value={recentKm} />
             <p className="score-center">{recentKm} / {minKm} km</p>
-            <Link to="/home" className="help-btn is-primary">Track ಆನ್ ಮಾಡಿ<small>Start tracking</small></Link>
+            <Link to="/home" className="help-btn is-primary">Start tracking</Link>
           </>
         )}
       </section>
 
       <section className="settings-panel card">
-        <h3 className="settings-section-title">ಹಂಚಿ · Share</h3>
+        <h3 className="settings-section-title">Share</h3>
         {hasScore && (
           <ShareCard card={{ name: user?.name, score, km: recentKm, badges: badges.filter((b) => b.earned).map((b) => b.id) }} />
         )}
         {!hasScore && showSample && <ShareCard card={{ name: user?.name, ...SAMPLE }} />}
         {!hasScore && !showSample && (
           <button type="button" className="help-btn" onClick={() => setShowSample(true)}>
-            👀 ಮಾದರಿ card ನೋಡಿ<small>See a sample card</small>
+            👀 See a sample card
           </button>
         )}
       </section>
@@ -151,9 +150,8 @@ export default function ScorePage() {
             return (
               <div key={b.id} className={`score-badge${b.earned ? ' is-earned' : ''}`}>
                 <span aria-hidden>{info.emoji}</span>
-                <strong>{info.kn}</strong>
-                <small>{info.en}</small>
-                <small>{b.earned ? '✅ ಸಿಕ್ಕಿದೆ · Earned' : `${b.have} / ${b.need} ${info.unit}`}</small>
+                <strong>{info.en}</strong>
+                <small>{b.earned ? '✅ Earned' : `${b.have} / ${b.need} ${info.unit}`}</small>
               </div>
             );
           })}
@@ -162,12 +160,10 @@ export default function ScorePage() {
 
       <ul className="help-list ride__notes">
         <li>
-          Track ಆನ್ ಇದ್ದು, app ಪರದೆಯಲ್ಲಿ ತೆರೆದಿದ್ದಾಗ ಓಡಿಸಿದ್ದು ಮಾತ್ರ ಲೆಕ್ಕ.
-          <small>Only driving with Track on and the app open on the screen counts.</small>
+          Only driving with Track on and the app open on the screen counts.
         </li>
         <li>
-          ವೇಗ ಮಿತಿ ಗೊತ್ತಿರುವ ರಸ್ತೆಗಳಲ್ಲಿ ಮಾತ್ರ ವೇಗದ ತಪ್ಪು ಎಣಿಸುತ್ತದೆ.
-          <small>Speeding counts only on roads whose speed limit is known.</small>
+          Speeding counts only on roads whose speed limit is known.
         </li>
       </ul>
     </div>

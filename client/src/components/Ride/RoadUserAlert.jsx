@@ -52,14 +52,14 @@ export default function RoadUserAlert() {
   }, [alertKey]);
 
   if (!alertKey) return null;
-  const [title, advice] = text[language];
+  const [title, advice] = text.en;
   const meters = Math.max(10, alert.distance);
 
   return (
     <div className="blackspot-alert is-road-user" role="alert">
       <span className="blackspot-alert__icon" aria-hidden>{text.emoji}</span>
       <div className="blackspot-alert__body">
-        <div className="blackspot-alert__title">{title} · {meters} {language === 'kn' ? 'ಮೀ' : 'm'}</div>
+        <div className="blackspot-alert__title">{title} · {meters} m</div>
         <div className="blackspot-alert__advice">{advice}</div>
       </div>
       <button type="button" className="blackspot-alert__close" onClick={dismiss} aria-label="Close">

@@ -231,7 +231,7 @@ export default function Navbar() {
   };
 
   const navItems = [
-    { to: '/', icon: <FiMap />, label: 'Home' },
+    { to: '/home', icon: <FiMap />, label: 'Home' },
     { to: '/analytics', icon: <FiBarChart2 />, label: 'Analytics' },
     { to: '/black-spots', icon: <FiAlertTriangle />, label: 'Report Danger' },
     { to: '/ride', icon: <FiNavigation />, label: 'Bike / Walk' },
@@ -248,7 +248,7 @@ export default function Navbar() {
         <div style={styles.left}>
           <Link to="/" style={styles.brand}>
             <FiShield style={{ color: '#3b82f6', fontSize: 24 }} />
-            <span style={styles.brandText}>UCASAAPP</span>
+            <span className="navbar-brand-text" style={styles.brandText}>UCASAAPP</span>
           </Link>
           <div className="navbar-desktop-links" style={styles.links}>
             {navItems.map((item) => (

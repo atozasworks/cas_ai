@@ -5,20 +5,11 @@ import { speakAlert } from '../../utils/voice';
 import { beep } from '../../utils/beep';
 
 const TEXT = {
-  en: {
-    speed: 'Your speed',
-    slow: 'Slow down',
-    estimated: 'Estimated limit',
-    loading: 'Finding the limit…',
-    unknown: 'Limit not known here',
-  },
-  kn: {
-    speed: 'ನಿಮ್ಮ ವೇಗ',
-    slow: 'ವೇಗ ಕಡಿಮೆ ಮಾಡಿ',
-    estimated: 'ಅಂದಾಜು ಮಿತಿ',
-    loading: 'ಮಿತಿ ಹುಡುಕುತ್ತಿದೆ…',
-    unknown: 'ಇಲ್ಲಿನ ಮಿತಿ ಗೊತ್ತಿಲ್ಲ',
-  },
+  speed: 'Your speed',
+  slow: 'Slow down',
+  estimated: 'Estimated limit',
+  loading: 'Finding the limit…',
+  unknown: 'Limit not known here',
 };
 
 /** Speed limit of the current road while tracking; turns red and speaks when exceeded. `hidden` only speaks. */
@@ -28,7 +19,7 @@ export default function SpeedLimitSign({ hidden = false }) {
 
   const prefs = user?.preferences || {};
   const language = prefs.voiceLanguage === 'kn' ? 'kn' : 'en';
-  const t = TEXT[language];
+  const t = TEXT;
   const warnedAt = speedLimit?.warnedAt || null;
 
   useEffect(() => {

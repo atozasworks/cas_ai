@@ -10,10 +10,10 @@ const SOURCES = {
 };
 
 const RIGHTS = [
-  { kn: 'Police ಗೆ ತಿಳಿಸಿದ ಅಥವಾ ಆಸ್ಪತ್ರೆಗೆ ಸೇರಿಸಿದ ನಂತರ ನೀವು ತಕ್ಷಣ ಹೊರಡಬಹುದು.', en: 'After telling the police or reaching the hospital, you may leave at once.' },
-  { kn: 'ನೀವಾಗಿ ಸಾಕ್ಷಿಯಾಗಲು ಒಪ್ಪದಿದ್ದರೆ, ಹೆಸರು ಅಥವಾ ವಿಳಾಸ ಕೊಡಬೇಕಾಗಿಲ್ಲ.', en: 'You need not give your name or address unless you choose to be a witness.' },
-  { kn: 'ಸಾಕ್ಷಿಯಾಗುವುದು ನಿಮ್ಮ ಇಷ್ಟ, ಕಡ್ಡಾಯ ಅಲ್ಲ.', en: 'Being a witness is your choice.' },
-  { kn: 'ಪ್ರತಿಫಲ ಬಯಸದೆ ಒಳ್ಳೆಯ ಉದ್ದೇಶದಿಂದ ಸಹಾಯ ಮಾಡಿದವರಿಗೆ ಕಾನೂನು ರಕ್ಷಣೆ ಇದೆ (Motor Vehicles Act, Section 134A).', en: 'The law protects people who help in good faith without expecting a reward (Section 134A).' },
+  'After telling the police or reaching the hospital, you may leave at once.',
+  'You need not give your name or address unless you choose to be a witness.',
+  'Being a witness is your choice.',
+  'The law protects people who help in good faith without expecting a reward (Section 134A).',
 ];
 
 /** A fresh position, so the caller can read it out to 112. GPS itself needs no internet. */
@@ -52,81 +52,77 @@ export default function AccidentHelpPage({ standalone = false }) {
 
   return (
     <div className={standalone ? 'help-page' : 'help-page mobile-page-padding mobile-main'}>
-      <h1>🚑 ಅಪಘಾತ ನೋಡಿದಿರಾ?<small>Seen an accident? How to help</small></h1>
+      <h1>🚑 Seen an accident? How to help</h1>
 
       <section className="help-card">
         <a href={telLink(EMERGENCY_NUMBERS.helpline)} className="help-call">
-          📞 112 ಗೆ ಕರೆ ಮಾಡಿ<small>Call 112: ambulance, police, fire</small>
+          📞 Call 112: ambulance, police, fire
         </a>
         <div className="help-place" role="status">
-          <strong>📍 ನೀವಿರುವ ಜಾಗ · Your location</strong>
-          {place.status === 'waiting' && <span>ಹುಡುಕುತ್ತಿದೆ · Finding it...</span>}
+          <strong>📍 Your location</strong>
+          {place.status === 'waiting' && <span>Finding it...</span>}
           {place.status === 'found' && (
             <>
               <span className="help-place__numbers">{place.latitude.toFixed(5)}, {place.longitude.toFixed(5)}</span>
-              <small>ಸುಮಾರು {place.accuracy} m ಒಳಗೆ · within about {place.accuracy} m</small>
+              <small>Within about {place.accuracy} m</small>
             </>
           )}
           {place.status === 'failed' && (
             <span>
-              ಸಿಗಲಿಲ್ಲ. Location ಆನ್ ಮಾಡಿ ಅನುಮತಿ ಕೊಡಿ. · Not found. Turn on location and allow it.{' '}
-              <button type="button" onClick={findPlace} className="help-btn">ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ · Try again</button>
+              Not found. Turn on location and allow it.{' '}
+              <button type="button" onClick={findPlace} className="help-btn">Try again</button>
             </span>
           )}
-          <small>ರಸ್ತೆಯ ಹೆಸರು, ಹತ್ತಿರದ ಊರು ಮತ್ತು km ಕಲ್ಲಿನ ಸಂಖ್ಯೆಯನ್ನೂ ಹೇಳಿ · Also say the road, nearest town and km stone number</small>
+          <small>Also say the road, nearest town and km stone number</small>
         </div>
       </section>
 
       <section className="help-card">
-        <h2>ಏನು ಮಾಡಬೇಕು?<small>First aid, step by step</small></h2>
+        <h2>First aid, step by step</h2>
         <FirstAidSteps />
       </section>
 
       <section className="help-card is-warning">
-        <h2>🚫 ಇವು ಮಾಡಬೇಡಿ<small>Do not</small></h2>
+        <h2>🚫 Do not</h2>
         <ul className="help-list">
-          {DO_NOT.map((p) => <li key={p.en}>{p.kn}<small>{p.en}</small></li>)}
+          {DO_NOT.map((p) => <li key={p.en}>{p.en}</li>)}
         </ul>
       </section>
 
       <section className="help-card">
-        <h2>🏥 ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆ<small>Nearest hospital</small></h2>
+        <h2>🏥 Nearest hospital</h2>
         <p>
-          ಯಾವ ಆಸ್ಪತ್ರೆಗೆ ಹೋಗಬೇಕು ಎಂದು 112 ಗೆ ಕೇಳಿ; trauma ಮತ್ತು cashless ಚಿಕಿತ್ಸೆ ಎಲ್ಲಿದೆ ಎಂದು ಈ app ಗೆ ಗೊತ್ತಿಲ್ಲ.
-          <small>Ask 112 which hospital to use. This app does not know which ones offer trauma or cashless care.</small>
+          Ask 112 which hospital to use. This app does not know which ones offer trauma or cashless care.
         </p>
         <a href={hospitalLink(place)} target="_blank" rel="noreferrer" className="help-btn is-primary">
-          Google Maps ನಲ್ಲಿ ನೋಡಿ<small>Open in Google Maps (needs internet)</small>
+          Open in Google Maps (needs internet)
         </a>
       </section>
 
       <section className="help-card">
-        <h2>⚖️ ಹೆದರಬೇಡಿ, ಕಾನೂನು ನಿಮ್ಮ ಜೊತೆಗಿದೆ<small>Your rights as a helper</small></h2>
+        <h2>⚖️ Your rights as a helper</h2>
         <ul className="help-list">
-          {RIGHTS.map((p) => <li key={p.en}>{p.kn}<small>{p.en}</small></li>)}
+          {RIGHTS.map((p) => <li key={p}>{p}</li>)}
         </ul>
-        <a href={SOURCES.helpers} target="_blank" rel="noreferrer">ಅಧಿಕೃತ ಮಾಹಿತಿ · Official information</a>
+        <a href={SOURCES.helpers} target="_blank" rel="noreferrer">Official information</a>
       </section>
 
       <section className="help-card">
-        <h2>🇮🇳 ಸರ್ಕಾರದ ಯೋಜನೆಗಳು<small>Government schemes</small></h2>
+        <h2>🇮🇳 Government schemes</h2>
         <p>
-          <strong>PM RAHAT:</strong> ಅರ್ಹ ಗಾಯಾಳುವಿಗೆ ನಿಗದಿತ ಆಸ್ಪತ್ರೆಗಳಲ್ಲಿ 7 ದಿನಗಳವರೆಗೆ ₹1.5 ಲಕ್ಷದ ತನಕ cashless ಚಿಕಿತ್ಸೆ.
-          <small>Cashless treatment up to ₹1.5 lakh for 7 days for eligible victims at designated hospitals.</small>
-          <a href={SOURCES.pmRahat} target="_blank" rel="noreferrer">ಅಧಿಕೃತ ಮಾಹಿತಿ · Official information</a>
+          <strong>PM RAHAT:</strong> Cashless treatment up to ₹1.5 lakh for 7 days for eligible victims at designated hospitals.<br />
+          <a href={SOURCES.pmRahat} target="_blank" rel="noreferrer">Official information</a>
         </p>
         <p>
-          <strong>Rah-Veer:</strong> ಗಂಭೀರ ಗಾಯಾಳುವನ್ನು ಮೊದಲ ಒಂದು ಗಂಟೆಯೊಳಗೆ ಆಸ್ಪತ್ರೆಗೆ ಸೇರಿಸಿ ಜೀವ ಉಳಿಸಿದವರಿಗೆ ₹25,000 ಬಹುಮಾನ ಸಿಗಬಹುದು. ಇದಕ್ಕೆ ಹೆಸರು ಕೊಡಬೇಕು, ಅಧಿಕಾರಿಗಳು ಒಪ್ಪಬೇಕು.
-          <small>A possible ₹25,000 award for saving a life by reaching a hospital within the first hour. You must give your name and officials must approve it.</small>
-          <a href={SOURCES.helpers} target="_blank" rel="noreferrer">ಅಧಿಕೃತ ಮಾಹಿತಿ · Official information</a>
+          <strong>Rah-Veer:</strong> A possible ₹25,000 award for saving a life by reaching a hospital within the first hour. You must give your name and officials must approve it.<br />
+          <a href={SOURCES.helpers} target="_blank" rel="noreferrer">Official information</a>
         </p>
       </section>
 
       <p className="help-note">
-        ಇದು ಸರ್ಕಾರಿ app ಅಲ್ಲ. ಇದು ಸಾಮಾನ್ಯ ಮಾಹಿತಿ; 112 ಅಥವಾ ವೈದ್ಯರು ಹೇಳುವುದನ್ನೇ ಅನುಸರಿಸಿ. ಯೋಜನೆಗಳ ನಿಯಮ ಬದಲಾಗಬಹುದು.
-        <small>This is not a government app. This is general information; follow 112 or a doctor. Scheme rules can change.</small>
+        This is not a government app. This is general information; follow 112 or a doctor. Scheme rules can change.
       </p>
-      {standalone && <a href="/home" className="help-btn">← App ತೆರೆಯಿರಿ<small>Open the app</small></a>}
+      {standalone && <a href="/home" className="help-btn">← Open the app</a>}
     </div>
   );
 }

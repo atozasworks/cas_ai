@@ -42,7 +42,7 @@ function SendButtons({ message }) {
         </a>
       ))}
       <a href={whatsappLink('', message)} target="_blank" rel="noreferrer" className="settings-btn trip-whatsapp">
-        <FiMessageSquare /> {contacts.length ? 'ಬೇರೆಯವರಿಗೆ · Someone else' : 'WhatsApp ನಲ್ಲಿ ಕಳುಹಿಸಿ · Send on WhatsApp'}
+        <FiMessageSquare /> {contacts.length ? 'Someone else' : 'Send on WhatsApp'}
       </a>
     </div>
   );
@@ -84,11 +84,11 @@ function StartTrip() {
   const handleStart = async (e) => {
     e.preventDefault();
     if (!picked) {
-      toast.error('Map ಮೇಲೆ ತಲುಪುವ ಜಾಗ ಒತ್ತಿ · Tap your destination on the map');
+      toast.error('Tap your destination on the map');
       return;
     }
     if (!name.trim()) {
-      toast.error('ಜಾಗದ ಹೆಸರು ಬರೆಯಿರಿ · Enter the name of the place');
+      toast.error('Enter the name of the place');
       return;
     }
     const destination = { name: name.trim(), latitude: picked[0], longitude: picked[1] };
@@ -107,12 +107,10 @@ function StartTrip() {
   return (
     <form onSubmit={handleStart}>
       <p className="settings-item__description settings-contacts__intro">
-        ಮನೆಯವರಿಗೆ ಒಂದು link ಕಳುಹಿಸಿ. ನೀವು ಎಲ್ಲಿದ್ದೀರಿ, ತಲುಪಿದಿರಾ ಎಂದು ಅವರು ನೋಡಬಹುದು. ಅವರಿಗೆ app ಬೇಕಿಲ್ಲ.
-        <br />
         Send your family one link. They can see where you are and when you arrive, without the app.
       </p>
 
-      <div className="settings-item__title">1. ಎಲ್ಲಿಗೆ? Map ಮೇಲೆ ಒತ್ತಿ · Where to? Tap the map</div>
+      <div className="settings-item__title">1. Where to? Tap the map</div>
       {recent.length > 0 && (
         <div className="hazard-places">
           {recent.map((place) => (
@@ -122,19 +120,19 @@ function StartTrip() {
       )}
       <BlackSpotMap center={mapCenter} onPick={(lat, lng) => setPicked([lat, lng])} picked={picked} />
 
-      <div className="settings-item__title">2. ಹೆಸರು ಬರೆದು ಆರಂಭಿಸಿ · Name it and start</div>
+      <div className="settings-item__title">2. Name it and start</div>
       <div className="settings-contacts__form">
-        <input type="text" maxLength={80} placeholder="ಉದಾ: ಮನೆ · e.g. Home" aria-label="Destination name" value={name} onChange={(e) => setName(e.target.value)} className="settings-input" />
+        <input type="text" maxLength={80} placeholder="e.g. Home" aria-label="Destination name" value={name} onChange={(e) => setName(e.target.value)} className="settings-input" />
         {!activeVehicleId && vehicles.length > 0 && (
           <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} aria-label="Vehicle" className="settings-select">
             {vehicles.map((v) => (
               <option key={v._id || v.id} value={v._id || v.id}>{v.plateNumber} (crash detection on)</option>
             ))}
-            <option value="">ನನ್ನ ವಾಹನ ಅಲ್ಲ, bus / train · Not my vehicle</option>
+            <option value="">Not my vehicle (bus, train)</option>
           </select>
         )}
         <button type="submit" disabled={busy} className="settings-btn settings-btn--primary">
-          {busy ? 'Starting...' : 'ಪ್ರಯಾಣ ಆರಂಭಿಸಿ · Start trip'}
+          {busy ? 'Starting...' : 'Start trip'}
         </button>
       </div>
     </form>
@@ -145,10 +143,10 @@ function RunningTrip() {
   const { trip, lastSentAt, endTrip, setTripEmergency } = useTrip();
   const [busy, setBusy] = useState(false);
   const link = `${window.location.origin}/trip/${trip.token}`;
-  const message = `ನಾನು ಹೊರಟೆ: ${trip.destination.name}. ನನ್ನ ಪ್ರಯಾಣ ಇಲ್ಲಿ live ನೋಡಿ. Follow my trip live: ${link}`;
+  const message = `I have left for ${trip.destination.name}. Follow my trip live: ${link}`;
 
   const finish = async (arrived) => {
-    if (!arrived && !window.confirm('ಹಂಚುವುದು ನಿಲ್ಲಿಸಬೇಕೇ? Stop sharing your location?')) return;
+    if (!arrived && !window.confirm('Stop sharing your location?')) return;
     setBusy(true);
     try {
       await endTrip(arrived);
@@ -173,36 +171,36 @@ function RunningTrip() {
         <strong>🟢 {trip.destination.name}</strong>
         <span>
           {lastSentAt
-            ? `ಜಾಗ ಕಳುಹಿಸಲಾಗಿದೆ · Location sent: ${clock(lastSentAt)}`
-            : 'GPS ಗಾಗಿ ಕಾಯುತ್ತಿದೆ · Waiting for GPS...'}
+            ? `Location sent: ${clock(lastSentAt)}`
+            : 'Waiting for GPS...'}
         </span>
-        <span>{clock(trip.expiresAt)} ಕ್ಕೆ ತಾನಾಗಿ ನಿಲ್ಲುತ್ತದೆ · Stops by itself then</span>
+        <span>Stops by itself at {clock(trip.expiresAt)}</span>
       </div>
 
       {trip.emergency && (
         <div className="trip-status is-emergency">
-          <strong>🚨 ಮನೆಯವರಿಗೆ ಅಪಘಾತದ ಎಚ್ಚರಿಕೆ ಕಾಣುತ್ತಿದೆ · Your family sees a crash warning</strong>
-          <button type="button" onClick={() => setTripEmergency(false)} className="settings-btn">ನಾನು ಕ್ಷೇಮ · I am safe</button>
+          <strong>🚨 Your family sees a crash warning</strong>
+          <button type="button" onClick={() => setTripEmergency(false)} className="settings-btn">I am safe</button>
         </div>
       )}
 
-      <div className="settings-item__title">ಮನೆಯವರಿಗೆ link ಕಳುಹಿಸಿ · Send the link to your family</div>
+      <div className="settings-item__title">Send the link to your family</div>
       <SendButtons message={message} />
       <div className="trip-link">
         <code>{link}</code>
         <button type="button" onClick={copy} className="settings-btn settings-btn--ghost"><FiCopy /> Copy</button>
       </div>
       <p className="settings-item__description settings-contacts__intro">
-        ⚠️ ಈ link ಇರುವ ಯಾರೇ ಆದರೂ ನಿಮ್ಮ ಜಾಗ ನೋಡಬಹುದು. ನಂಬಿಕೆಯವರಿಗೆ ಮಾತ್ರ ಕಳುಹಿಸಿ. Anyone with this link can see where you are.
+        ⚠️ Anyone with this link can see where you are. Send it only to people you trust.
         <br />
-        📱 ಈ app ತೆರೆದೇ ಇರಲಿ. Phone lock ಆದರೆ ಅಥವಾ ಬೇರೆ app ಗೆ ಹೋದರೆ ಜಾಗ ಕಳುಹಿಸುವುದು ನಿಲ್ಲಬಹುದು. Keep this app open.
+        📱 Keep this app open. Sharing can stop when the phone is locked or you switch to another app.
         <br />
-        <Link to="/settings">ಮನೆಯವರ ಸಂಖ್ಯೆ ಸೇರಿಸಲು Settings · Add family numbers in Settings</Link>
+        <Link to="/settings">Add family numbers in Settings</Link>
       </p>
 
       <div className="trip-send">
-        <button type="button" disabled={busy} onClick={() => finish(true)} className="settings-btn settings-btn--primary">✅ ತಲುಪಿದೆ · I have arrived</button>
-        <button type="button" disabled={busy} onClick={() => finish(false)} className="settings-btn settings-btn--ghost">ಹಂಚುವುದು ನಿಲ್ಲಿಸಿ · Stop sharing</button>
+        <button type="button" disabled={busy} onClick={() => finish(true)} className="settings-btn settings-btn--primary">✅ I have arrived</button>
+        <button type="button" disabled={busy} onClick={() => finish(false)} className="settings-btn settings-btn--ghost">Stop sharing</button>
       </div>
     </>
   );
@@ -214,16 +212,16 @@ function FinishedTrip() {
   return (
     <>
       <div className={`trip-status${arrived ? ' is-active' : ''}`}>
-        <strong>{arrived ? `✅ ತಲುಪಿದಿರಿ: ${trip.destination.name} · You have arrived` : 'ಹಂಚುವುದು ನಿಂತಿದೆ · Sharing has stopped'}</strong>
-        <span>ಈಗ ನಿಮ್ಮ ಜಾಗ ಯಾರಿಗೂ ಕಾಣುವುದಿಲ್ಲ · Nobody can see your location now</span>
+        <strong>{arrived ? `✅ You have arrived: ${trip.destination.name}` : 'Sharing has stopped'}</strong>
+        <span>Nobody can see your location now</span>
       </div>
       {arrived && (
         <>
-          <div className="settings-item__title">ಮನೆಯವರಿಗೆ ತಿಳಿಸಿ · Tell your family</div>
-          <SendButtons message={`ನಾನು ಸುರಕ್ಷಿತವಾಗಿ ತಲುಪಿದೆ: ${trip.destination.name}. I have arrived safely.`} />
+          <div className="settings-item__title">Tell your family</div>
+          <SendButtons message={`I have arrived safely: ${trip.destination.name}.`} />
         </>
       )}
-      <button type="button" onClick={closeTrip} className="settings-btn settings-btn--ghost">ಹೊಸ ಪ್ರಯಾಣ · New trip</button>
+      <button type="button" onClick={closeTrip} className="settings-btn settings-btn--ghost">New trip</button>
     </>
   );
 }
@@ -239,7 +237,7 @@ export default function SafeReachPage() {
         <div className="settings-panel__header">
           <h3 className="settings-section-title">
             <span className="settings-section-title__icon"><FiShield /></span>
-            <span>ಸುರಕ್ಷಿತ ಪ್ರಯಾಣ · Safe Reach</span>
+            <span>Safe Reach</span>
           </h3>
         </div>
         {content}

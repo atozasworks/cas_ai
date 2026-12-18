@@ -51,7 +51,7 @@ export default function ZoneAlert() {
 
   // All banners use the same place, and the other two matter more.
   if (!alertKey || blackSpotAlert || hazardAlert) return null;
-  const [title, advice] = text[language];
+  const [title, advice] = text.en;
 
   return (
     <div className="blackspot-alert is-zone" role="alert">

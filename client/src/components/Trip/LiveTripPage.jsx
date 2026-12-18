@@ -21,11 +21,11 @@ const destinationIcon = emojiIcon('🏁');
 const clock = (time) => new Date(time).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 
 function ageText(seconds) {
-  if (seconds < 60) return 'ಈಗಷ್ಟೇ · just now';
+  if (seconds < 60) return 'just now';
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} ನಿಮಿಷ ಹಿಂದೆ · ${minutes} min ago`;
+  if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.round(minutes / 60);
-  return `${hours} ಗಂಟೆ ಹಿಂದೆ · ${hours} h ago`;
+  return `${hours} h ago`;
 }
 
 /** Keeps the vehicle in view until the viewer moves the map. */
@@ -53,7 +53,7 @@ function TripMap({ position, destination }) {
         </Marker>
       </MapContainer>
       {!follow && (
-        <button type="button" onClick={() => setFollow(true)} className="trip-live__recenter">🚗 ವಾಹನ ತೋರಿಸಿ · Show vehicle</button>
+        <button type="button" onClick={() => setFollow(true)} className="trip-live__recenter">🚗 Show vehicle</button>
       )}
     </div>
   );
@@ -74,34 +74,31 @@ function RunningTrip({ trip, age }) {
     <>
       {emergency && (
         <div className="trip-status is-emergency" role="alert">
-          <strong>🚨 {driverName}: ಅಪಘಾತ ಆಗಿರಬಹುದು · Possible accident</strong>
+          <strong>🚨 {driverName}: possible accident</strong>
           <span>
-            App ಒಂದು ಜೋರಾದ ಹೊಡೆತ ಗುರುತಿಸಿದೆ. ತಕ್ಷಣ phone ಮಾಡಿ; ಉತ್ತರ ಇಲ್ಲದಿದ್ದರೆ 112 ಗೆ ಕರೆ ಮಾಡಿ.
-            {' '}The app detected a strong impact. Call them now; if there is no answer, call 112.
+            The app detected a strong impact. Call them now; if there is no answer, call 112.
           </span>
           <span className="trip-send">
             <a href={telLink(EMERGENCY_NUMBERS.helpline)} className="settings-btn">📞 112</a>
-            {position && <a href={mapLink(position)} target="_blank" rel="noreferrer" className="settings-btn">📍 ಈ ಜಾಗ · Open in Maps</a>}
+            {position && <a href={mapLink(position)} target="_blank" rel="noreferrer" className="settings-btn">📍 Open in Maps</a>}
           </span>
         </div>
       )}
       {!position ? (
-        <Message title="ಜಾಗಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ · Waiting for the first location" />
+        <Message title="Waiting for the first location" />
       ) : (
         <>
           <Message
             tone={age > STALE_SECONDS ? 'is-stale' : 'is-active'}
             title={`${driverName} → ${destination.name}`}
           >
-            ಕೊನೆಯ ಮಾಹಿತಿ · Last update: {ageText(age)}
+            Last update: {ageText(age)}
             {' · '}
             {formatDistance(haversineMeters(position.latitude, position.longitude, destination.latitude, destination.longitude))}
-            {' '}ಉಳಿದಿದೆ (ನೇರ ದೂರ) · left (straight line)
+            {' '}left (straight line)
           </Message>
           {age > STALE_SECONDS && !emergency && (
             <p className="trip-live__note">
-              ಹೊಸ ಮಾಹಿತಿ ಬಂದಿಲ್ಲ. Network ಇಲ್ಲದಿರಬಹುದು ಅಥವಾ phone lock ಆಗಿರಬಹುದು; ಇದರ ಅರ್ಥ ಅಪಘಾತ ಎಂದಲ್ಲ.
-              <br />
               No new information. There may be no network or the phone may be locked. This does not mean an accident.
             </p>
           )}
@@ -141,40 +138,40 @@ export default function LiveTripPage({ token }) {
 
   let content;
   if (problem === 'gone') {
-    content = <Message title="ಈ link ಈಗ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ · This link is not valid any more" />;
+    content = <Message title="This link is not valid any more" />;
   } else if (!trip) {
-    content = <Message title={problem ? 'ಸಂಪರ್ಕ ಸಿಗುತ್ತಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ · No connection, trying again' : 'ತೆರೆಯುತ್ತಿದೆ · Loading...'} />;
+    content = <Message title={problem ? 'No connection, trying again' : 'Loading...'} />;
   } else if (trip.status === 'active') {
     const age = trip.position ? trip.position.ageSeconds + (Date.now() - fetchedAt) / 1000 : 0;
     content = (
       <>
-        {problem === 'offline' && <Message tone="is-stale" title="ನಿಮ್ಮ internet ಪರೀಕ್ಷಿಸಿ · Check your own internet connection" />}
+        {problem === 'offline' && <Message tone="is-stale" title="Check your own internet connection" />}
         <RunningTrip trip={trip} age={age} />
       </>
     );
   } else if (trip.status === 'arrived') {
     content = (
-      <Message tone="is-active" title={`✅ ${trip.driverName} ಸುರಕ್ಷಿತವಾಗಿ ತಲುಪಿದ್ದಾರೆ · has arrived safely`}>
+      <Message tone="is-active" title={`✅ ${trip.driverName} has arrived safely`}>
         {trip.destination.name} · {clock(trip.endedAt)}
       </Message>
     );
   } else {
     content = (
-      <Message title={`${trip.driverName} ಈಗ ಜಾಗ ಹಂಚುತ್ತಿಲ್ಲ · is no longer sharing the location`}>
+      <Message title={`${trip.driverName} is no longer sharing the location`}>
         {trip.status === 'expired'
-          ? '12 ಗಂಟೆ ಮುಗಿದಿದೆ; ತಲುಪಿದ್ದು ಖಚಿತವಾಗಿಲ್ಲ. ಒಮ್ಮೆ phone ಮಾಡಿ · 12 hours are over and the arrival was not confirmed. Please call them.'
-          : 'ಅವರೇ ನಿಲ್ಲಿಸಿದ್ದಾರೆ · They stopped it themselves.'}
+          ? '12 hours are over and the arrival was not confirmed. Please call them.'
+          : 'They stopped it themselves.'}
       </Message>
     );
   }
 
   return (
     <div className="trip-live">
-      <header className="trip-live__header">🛡️ <strong>UCASAAPP</strong> · ಸುರಕ್ಷಿತ ಪ್ರಯಾಣ · Safe Reach</header>
+      <header className="trip-live__header">🛡️ <strong>UCASAAPP</strong> · Safe Reach</header>
       {content}
       <footer className="trip-live__footer">
-        <span>ನಿಮ್ಮ ಪ್ರಯಾಣವನ್ನೂ ಮನೆಯವರಿಗೆ ತೋರಿಸಿ · Share your own trips too</span>
-        <a href="/home" className="settings-btn settings-btn--primary">ನೀವೂ ಬಳಸಿ · Try the app</a>
+        <span>Share your own trips too</span>
+        <a href="/home" className="settings-btn settings-btn--primary">Try the app</a>
       </footer>
     </div>
   );

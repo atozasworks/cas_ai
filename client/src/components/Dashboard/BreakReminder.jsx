@@ -18,7 +18,6 @@ const TEXT = {
     title: 'ವಿಶ್ರಾಂತಿ ತೆಗೆದುಕೊಳ್ಳಿ',
     driven: (h, m) => `${h ? `${h} ಗಂಟೆ ` : ''}${m ? `${m} ನಿಮಿಷ ` : ''}ಚಾಲನೆ ಆಯಿತು`,
     advice: 'ಸುರಕ್ಷಿತ ಜಾಗದಲ್ಲಿ ನಿಲ್ಲಿಸಿ, ಕನಿಷ್ಠ 15 ನಿಮಿಷ ವಿಶ್ರಾಂತಿ ಪಡೆಯಿರಿ. ನಿದ್ದೆ ಬರುತ್ತಿದ್ದರೆ ಈಗಲೇ ನಿಲ್ಲಿಸಿ.',
-    close: 'ಮುಚ್ಚಿ',
   },
 };
 
@@ -76,7 +75,7 @@ export default function BreakReminder() {
   }, [breakAlert]);
 
   if (!breakAlert) return null;
-  const t = TEXT[language];
+  const t = TEXT.en;
   return (
     <div className="blackspot-alert is-break" role="alert">
       <span className="blackspot-alert__icon" aria-hidden>☕</span>

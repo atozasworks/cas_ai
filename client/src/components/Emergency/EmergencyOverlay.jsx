@@ -157,7 +157,7 @@ export default function EmergencyOverlay() {
 
         {escalated && (
           <details style={styles.firstAid}>
-            <summary style={styles.firstAidTitle}>🚑 ಸಹಾಯ ಮಾಡುತ್ತಿದ್ದೀರಾ? First-aid ಹಂತಗಳು · First-aid steps</summary>
+            <summary style={styles.firstAidTitle}>🚑 First-aid steps</summary>
             <FirstAidSteps />
           </details>
         )}

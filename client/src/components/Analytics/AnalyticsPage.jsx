@@ -618,7 +618,7 @@ export default function AnalyticsPage() {
 
   return (
     <div className="analytics-page mobile-page-padding mobile-main fade-in">
-      <Link to="/my-score" className="help-btn score-link">🏅 ನನ್ನ Safety Score ಮತ್ತು badges<small>My safety score, badges and sharing</small></Link>
+      <Link to="/my-score" className="help-btn score-link">🏅 My safety score, badges and sharing</Link>
       <div className="analytics-header">
         <div>
           <h2 className="analytics-title">Driving Analytics</h2>

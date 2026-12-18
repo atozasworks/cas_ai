@@ -178,7 +178,7 @@ export default function VehicleSelector() {
           />
           {newVehicle.type === 'emergency' && (
             <p style={styles.meta}>
-              Admin ಒಪ್ಪಿದ ನಂತರ ಮಾತ್ರ ambulance ಚಾಲಕರಿಂದ ದಾರಿ ಕೇಳಬಹುದು · An ambulance can ask drivers to give way only after the admin approves it.
+              An ambulance can ask drivers to give way only after the admin approves it.
             </p>
           )}
           <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '8px 0' }}>

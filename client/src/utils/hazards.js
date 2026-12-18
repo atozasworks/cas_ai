@@ -31,9 +31,9 @@ export const hazardIcon = (type) => icons[type];
 /** Time since a report, e.g. "5 min". */
 export function hazardAge(reportedAt) {
   const minutes = Math.max(0, Math.round((Date.now() - new Date(reportedAt).getTime()) / 60000));
-  if (minutes < 60) return `${minutes} ನಿಮಿಷ · ${minutes} min`;
+  if (minutes < 60) return `${minutes} min`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} ಗಂಟೆ · ${hours} h`;
+  if (hours < 24) return `${hours} h`;
   const days = Math.round(hours / 24);
-  return `${days} ದಿನ · ${days} d`;
+  return `${days} d`;
 }

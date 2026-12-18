@@ -16,7 +16,7 @@ export default function HazardInfo({ hazard, onChange }) {
     setBusy(true);
     try {
       const { cleared } = await hazardAPI.vote(hazard.id, present);
-      toast.success(cleared ? 'ವರದಿ ತೆಗೆಯಲಾಗಿದೆ · Report removed' : 'ಧನ್ಯವಾದ! · Thank you!');
+      toast.success(cleared ? 'Report removed' : 'Thank you!');
     } catch (err) {
       toast.error(err?.message || 'Failed to send');
     } finally {
@@ -27,7 +27,7 @@ export default function HazardInfo({ hazard, onChange }) {
 
   return (
     <div className="hazard-info">
-      <div className="hazard-info__title">{info.emoji} {info.kn} · {info.en}</div>
+      <div className="hazard-info__title">{info.emoji} {info.en}</div>
       <div className="hazard-info__meta">
         {Number.isFinite(hazard.distance) && <>{formatDistance(hazard.distance)} · </>}
         {hazardAge(hazard.reportedAt)}
@@ -35,10 +35,10 @@ export default function HazardInfo({ hazard, onChange }) {
       </div>
       <div className="hazard-info__actions">
         {!hazard.mine && (
-          <button type="button" disabled={busy} onClick={() => vote(true)}>ಇನ್ನೂ ಇದೆ · Still there</button>
+          <button type="button" disabled={busy} onClick={() => vote(true)}>Still there</button>
         )}
         <button type="button" disabled={busy} onClick={() => vote(false)}>
-          {canTakeBack ? 'ವರದಿ ತೆಗೆಯಿರಿ · Take back' : 'ಈಗ ಇಲ್ಲ · Gone'}
+          {canTakeBack ? 'Take back' : 'Gone'}
         </button>
       </div>
     </div>

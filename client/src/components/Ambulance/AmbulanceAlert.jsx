@@ -16,7 +16,6 @@ const TEXT = {
   kn: {
     title: 'ಹಿಂದೆ ambulance ಬರುತ್ತಿದೆ. ದಾರಿ ಬಿಡಿ',
     advice: 'ಸುರಕ್ಷಿತವಾಗಿ ರಸ್ತೆ ಬದಿಗೆ ಸರಿಯಿರಿ. ಒಮ್ಮೆಲೇ brake ಹಾಕಬೇಡಿ.',
-    distance: (m) => `${m} ಮೀ ಹಿಂದೆ`,
   },
 };
 
@@ -48,7 +47,7 @@ export default function AmbulanceAlert() {
   }, [visible]);
 
   if (!visible) return null;
-  const t = TEXT[language];
+  const t = TEXT.en;
   return (
     <div className="blackspot-alert is-ambulance" role="alert">
       <span className="blackspot-alert__icon" aria-hidden>🚑</span>

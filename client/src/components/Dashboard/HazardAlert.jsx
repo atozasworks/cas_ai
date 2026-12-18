@@ -42,9 +42,9 @@ export default function HazardAlert() {
       <span className="blackspot-alert__icon" aria-hidden>{info.emoji}</span>
       <div className="blackspot-alert__body">
         <div className="blackspot-alert__title">
-          {kannada ? `${info.kn} · ${meters} ಮೀ ಮುಂದೆ` : `${info.en} · ${meters} m ahead`}
+          {info.en} · {meters} m ahead
         </div>
-        <div className="blackspot-alert__advice">{kannada ? info.adviceKn : info.adviceEn}</div>
+        <div className="blackspot-alert__advice">{info.adviceEn}</div>
       </div>
       <button type="button" className="blackspot-alert__close" onClick={dismissHazardAlert} aria-label="Close">
         <FiX />

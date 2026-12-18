@@ -33,7 +33,7 @@ export function useSiren() {
     if (!sirenOn || !activeVehicleId || !lastPosition) return;
     if (Date.now() - startedRef.current > MAX_ON_MS) {
       setSirenOn(false);
-      toast('ದಾರಿ ಕೇಳುವುದು 1 ಗಂಟೆಯ ನಂತರ ನಿಂತಿದೆ. ಬೇಕಿದ್ದರೆ ಮತ್ತೆ ಆನ್ ಮಾಡಿ · Turned off after 1 hour. Turn it on again if needed.', { duration: 15000 });
+      toast('Turned off after 1 hour. Turn it on again if needed.', { duration: 15000 });
       return;
     }
     const { latitude, longitude, speed, heading } = lastPosition;
