@@ -14,6 +14,7 @@ const { initializeSocket } = require('./sockets');
 const routes = require('./routes');
 const { notFoundHandler, globalErrorHandler } = require('./middleware/errorHandler');
 const { isPositionRoute } = require('./middleware/positionLimit');
+const { requestLimitKey } = require('./middleware/requestLimit');
 const logger = require('./middleware/logger');
 const { isAtozasSsoEnabled, attachAtozasSession, ATOZAS_ROUTE_PREFIXES } = require('./middleware/atozasSession');
 
@@ -53,7 +54,9 @@ if (config.server.env === 'development') {
 app.use(rateLimit({
   windowMs: config.rateLimit.windowMs,
   max: config.rateLimit.maxRequests,
-  skip: (req) => isPositionRoute(req.path),
+  keyGenerator: requestLimitKey,
+  // Files of the app itself cost little and are loaded together at every first visit.
+  skip: (req) => isPositionRoute(req.path) || req.path.startsWith('/static/'),
   message: { success: false, message: 'Too many requests, please try again later' },
   standardHeaders: true,
   legacyHeaders: false,

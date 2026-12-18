@@ -806,6 +806,7 @@
   "Sending...",
   "Sensitivity",
   "Sent from UCASAAPP.",
+  "Service is busy. Please retry shortly.",
   "Service is starting. Please retry shortly.",
   "Set SMTP_SERVER (or SMTP_HOST) in server/.env",
   "Settings",

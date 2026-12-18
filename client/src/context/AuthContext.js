@@ -4,11 +4,24 @@ import { getRuntimeConfig, loadRuntimeConfig, clearAtozasOptOut, markAtozasOptOu
 
 const AuthContext = createContext(null);
 
+/** Waiting times before the login is checked again after the network or server failed. */
+const RECHECK_MS = [5000, 15000, 30000, 60000];
+
+function savedUser() {
+  try {
+    const user = JSON.parse(localStorage.getItem('cas_user'));
+    return user && typeof user === 'object' ? user : null;
+  } catch {
+    return null;
+  }
+}
+
 function tokenFromHash() {
   const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
   const token = params.get('token');
   if (!token) return null;
   localStorage.setItem('cas_token', token);
+  localStorage.removeItem('cas_user'); // may be another person's
   window.history.replaceState(null, '', window.location.pathname + window.location.search);
   return token;
 }
@@ -17,6 +30,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => tokenFromHash() || localStorage.getItem('cas_token'));
   const [loading, setLoading] = useState(true);
+  const [unchecked, setUnchecked] = useState(false); // the server could not be asked yet
   const skipNextLoadUserRef = useRef(false);
 
   const applyAuthSession = (data) => {
@@ -57,15 +71,51 @@ export function AuthProvider({ children }) {
     }
     try {
       const data = await authAPI.getMe();
+      localStorage.setItem('cas_user', JSON.stringify(data.user));
       setUser(data.user);
     } catch {
-      localStorage.removeItem('cas_token');
-      localStorage.removeItem('cas_user');
-      setToken(null);
-      setUser(null);
+      if (localStorage.getItem('cas_token')) {
+        // No network or a busy server does not end a login. Only the server's 401 does; api.js then removes the token.
+        setUser(savedUser());
+        setUnchecked(true);
+      } else {
+        setToken(null);
+        setUser(null);
+      }
     }
     setLoading(false);
   }, [token]);
+
+  useEffect(() => {
+    if (!unchecked || !token) return undefined;
+    let timer;
+    let tries = 0;
+    let stopped = false;
+    const check = async () => {
+      clearTimeout(timer);
+      try {
+        const data = await authAPI.getMe();
+        if (stopped) return;
+        localStorage.setItem('cas_user', JSON.stringify(data.user));
+        setUser(data.user);
+        setUnchecked(false);
+      } catch {
+        if (!stopped) plan();
+      }
+    };
+    const plan = () => {
+      clearTimeout(timer);
+      timer = setTimeout(check, RECHECK_MS[Math.min(tries, RECHECK_MS.length - 1)]);
+      tries += 1;
+    };
+    plan();
+    window.addEventListener('online', check);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      window.removeEventListener('online', check);
+    };
+  }, [unchecked, token]);
 
   useEffect(() => {
     loadUser();

@@ -4,6 +4,7 @@ const { AppError } = require('./errorHandler');
 const User = require('../models/User');
 
 const protect = async (req, res, next) => {
+  let decoded;
   try {
     let token;
 
@@ -15,7 +16,12 @@ const protect = async (req, res, next) => {
       return next(new AppError('Not authorized — no token provided', 401));
     }
 
-    const decoded = jwt.verify(token, config.jwt.secret);
+    decoded = jwt.verify(token, config.jwt.secret);
+  } catch (err) {
+    return next(new AppError('Not authorized — token invalid', 401));
+  }
+
+  try {
     const user = await User.findById(decoded.id).select('-password');
 
     if (!user) {
@@ -29,7 +35,9 @@ const protect = async (req, res, next) => {
     req.user = user;
     next();
   } catch (err) {
-    next(new AppError('Not authorized — token invalid', 401));
+    if (err.name === 'CastError') return next(new AppError('Not authorized — token invalid', 401));
+    // The login itself is fine: a 401 here would sign the user out because the database was slow.
+    next(new AppError('Service is busy. Please retry shortly.', 503));
   }
 };
 

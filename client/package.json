@@ -21,7 +21,7 @@
     "prebuild": "node scripts/extract-ui-text.js && node scripts/generate-pwa-icons.js",
     "start": "cross-env PORT=7760 react-scripts start",
     "start:phone": "cross-env PORT=7760 HTTPS=true react-scripts start",
-    "test": "react-scripts test --watchAll=false",
+    "test": "react-scripts test --watchAll=false --runInBand",
     "build": "react-scripts build",
     "lint": "eslint src --ext .js,.jsx --fix"
   },
