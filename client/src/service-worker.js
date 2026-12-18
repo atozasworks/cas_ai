@@ -41,7 +41,9 @@ registerRoute(
 );
 
 registerRoute(
-  ({ url }) => url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/auth'),
+  ({ url }) => url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/auth')
+    // An old saved position must never look like a live one.
+    && !url.pathname.startsWith('/api/v1/trips'),
   new NetworkFirst({
     cacheName: 'cas-api',
     networkTimeoutSeconds: 10,

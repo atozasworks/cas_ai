@@ -18,6 +18,9 @@ import ZoneAlert from './components/Dashboard/ZoneAlert';
 import SpeedLimitSign from './components/Dashboard/SpeedLimitSign';
 import HazardAlert from './components/Dashboard/HazardAlert';
 import ReportDanger from './components/Dashboard/ReportDanger';
+import { TripProvider, useTrip } from './context/TripContext';
+import SafeReachPage from './components/Trip/SafeReachPage';
+import LiveTripPage from './components/Trip/LiveTripPage';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import AdminLogin from './components/Admin/AdminLogin';
 import AdminRoute from './components/Admin/AdminRoute';
@@ -50,6 +53,22 @@ function ReportDangerPage() {
   return (
     <div className="settings-page mobile-page-padding mobile-main">
       <ReportDanger />
+    </div>
+  );
+}
+
+/** Quick buttons on the driving screens. A running shared trip stays visible on every page. */
+function QuickActions({ pathname }) {
+  const { trip } = useTrip();
+  const sharing = trip?.status === 'active';
+  const driving = ['/home', '/track'].includes(pathname);
+  if (pathname === '/safe-reach' || (!driving && !sharing)) return null;
+  return (
+    <div className="quick-actions">
+      <Link to="/safe-reach" className={`quick-action is-trip${sharing ? ' is-sharing' : ''}`}>
+        {sharing ? '🟢 Live ಜಾಗ ಹಂಚುತ್ತಿದೆ · Sharing' : '🛡️ ಸುರಕ್ಷಿತ ಪ್ರಯಾಣ · Safe Reach'}
+      </Link>
+      {driving && <Link to="/black-spots" className="quick-action is-hazard">⚠️ ಅಪಾಯ ತಿಳಿಸಿ · Report</Link>}
     </div>
   );
 }
@@ -111,9 +130,7 @@ function AppRoutes() {
       {isAuthenticated && <ZoneAlert />}
       {isAuthenticated && !isAdminPath && <SpeedLimitSign />}
       {isAuthenticated && !isAdminPath && <BottomNav />}
-      {isAuthenticated && ['/home', '/track'].includes(pathname) && (
-        <Link to="/black-spots" className="hazard-fab">⚠️ ಅಪಾಯ ತಿಳಿಸಿ · Report</Link>
-      )}
+      {isAuthenticated && !isAdminPath && <QuickActions pathname={pathname} />}
       <Routes>
         <Route path="/login" element={
           isAuthenticated ? <Navigate to="/home" replace /> : <MobileLoginGate initialMode="login" />
@@ -143,6 +160,9 @@ function AppRoutes() {
         <Route path="/settings" element={
           <PrivateRoute><SettingsPage /></PrivateRoute>
         } />
+        <Route path="/safe-reach" element={
+          <PrivateRoute><SafeReachPage /></PrivateRoute>
+        } />
         <Route path="/black-spots" element={
           <PrivateRoute><ReportDangerPage /></PrivateRoute>
         } />
@@ -153,11 +173,16 @@ function AppRoutes() {
 }
 
 export default function App() {
+  // A family member opening a trip link is a guest: no login, no sockets, no sign-in redirect.
+  const sharedTrip = window.location.pathname.match(/^\/trip\/([\w-]+)\/?$/);
+  if (sharedTrip) return <LiveTripPage token={sharedTrip[1]} />;
+
   return (
     <BrowserRouter>
       <AuthProvider>
         <AdminAuthProvider>
         <SocketProvider>
+        <TripProvider>
           <PwaInstallBanner />
           <AppRoutes />
           <Toaster
@@ -172,6 +197,7 @@ export default function App() {
               },
             }}
           />
+        </TripProvider>
         </SocketProvider>
         </AdminAuthProvider>
       </AuthProvider>

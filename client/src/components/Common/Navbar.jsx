@@ -234,6 +234,7 @@ export default function Navbar() {
     { to: '/', icon: <FiMap />, label: 'Home' },
     { to: '/analytics', icon: <FiBarChart2 />, label: 'Analytics' },
     { to: '/black-spots', icon: <FiAlertTriangle />, label: 'Report Danger' },
+    { to: '/safe-reach', icon: <FiShield />, label: 'Safe Reach' },
   ];
 
   const avatarInitial = user?.name?.charAt(0)?.toUpperCase() || 'H';

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { confirmSafe, reportEmergency } from '../../services/socket';
 import { useSocket } from '../../context/SocketContext';
 import { useAuth } from '../../context/AuthContext';
+import { useTrip } from '../../context/TripContext';
 import { FiAlertOctagon, FiPhoneCall, FiShield, FiMessageSquare } from 'react-icons/fi';
 import {
   EMERGENCY_NUMBERS, buildEmergencyMessage, smsLink, whatsappLink, telLink,
@@ -34,6 +35,7 @@ function alarmPulse() {
 export default function EmergencyOverlay() {
   const { emergency, clearEmergency, activeVehicleId, lastPosition } = useSocket();
   const { user } = useAuth();
+  const { setTripEmergency } = useTrip();
   const [countdown, setCountdown] = useState(30);
   const [escalated, setEscalated] = useState(false);
   const reportedRef = useRef(false);
@@ -45,6 +47,7 @@ export default function EmergencyOverlay() {
   // Record the emergency on the server (once). Skipped for a drill.
   const recordEmergency = useCallback((description) => {
     if (isTest || reportedRef.current) return;
+    setTripEmergency(true); // the family page of a shared trip shows it too
     if (!activeVehicleId || !lastPosition) return;
     reportedRef.current = true;
     reportEmergency({
@@ -56,7 +59,7 @@ export default function EmergencyOverlay() {
       incidentType: 'crash_detected',
       description,
     });
-  }, [isTest, activeVehicleId, lastPosition, emergency]);
+  }, [isTest, activeVehicleId, lastPosition, emergency, setTripEmergency]);
 
   const recordRef = useRef(recordEmergency);
   recordRef.current = recordEmergency;
@@ -96,6 +99,7 @@ export default function EmergencyOverlay() {
 
   const handleSafe = () => {
     if (emergency?.incidentId) confirmSafe(emergency.incidentId);
+    if (!isTest) setTripEmergency(false);
     // A drill, or an incident already escalated, gets no 'resolved' echo: close locally.
     clearEmergency();
   };

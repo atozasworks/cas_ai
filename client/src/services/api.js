@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getRuntimeConfig } from './runtimeConfig';
+import { getRuntimeConfig, loadRuntimeConfig } from './runtimeConfig';
 
 const initialRuntimeConfig = getRuntimeConfig();
 
@@ -113,6 +113,21 @@ export const hazardAPI = {
   near: (lat, lng, radius) => api.get('/hazards', { params: { lat, lng, radius } }),
   report: (data) => api.post('/hazards', data),
   vote: (id, present) => api.post(`/hazards/${id}/vote`, { present }),
+};
+
+export const tripAPI = {
+  start: (destination) => api.post('/trips', { destination }),
+  active: () => api.get('/trips/active'),
+  update: (id, data) => api.post(`/trips/${id}/update`, data),
+  end: (id, arrived) => api.post(`/trips/${id}/end`, { arrived }),
+};
+
+/** For the family's page: no account, so nothing about this browser's login is sent. */
+export const getSharedTrip = async (token) => {
+  const { apiUrl } = await loadRuntimeConfig();
+  return parseSameOriginJson(await fetch(`${apiUrl}/trips/shared/${encodeURIComponent(token)}`, {
+    cache: 'no-store', credentials: 'omit',
+  }));
 };
 
 export const aiAPI = {

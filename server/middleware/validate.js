@@ -107,6 +107,27 @@ const schemas = {
     present: Joi.boolean().required(),
   }),
 
+  tripStart: Joi.object({
+    destination: Joi.object({
+      name: Joi.string().trim().min(1).max(80).required(),
+      latitude: Joi.number().min(-90).max(90).required(),
+      longitude: Joi.number().min(-180).max(180).required(),
+    }).required(),
+  }),
+
+  // The position is missing when GPS fails; an emergency must still get through.
+  tripUpdate: Joi.object({
+    latitude: Joi.number().min(-90).max(90),
+    longitude: Joi.number().min(-180).max(180),
+    accuracy: Joi.number().min(0).default(0),
+    speed: Joi.number().min(0).default(0),
+    emergency: Joi.boolean().default(false),
+  }).and('latitude', 'longitude'),
+
+  tripEnd: Joi.object({
+    arrived: Joi.boolean().required(),
+  }),
+
   blackSpotImport: Joi.object({
     csv: Joi.string().min(3).max(500000).required(),
     source: Joi.string().max(120).optional(),
