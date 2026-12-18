@@ -4,6 +4,7 @@ const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const adminController = require('../controllers/adminController');
 const blackSpotController = require('../controllers/blackSpotController');
+const hazardController = require('../controllers/hazardController');
 const { login, protectAdmin } = require('../middleware/adminAuth');
 const { validate, schemas } = require('../middleware/validate');
 const { AppError } = require('../middleware/errorHandler');
@@ -41,6 +42,9 @@ router.post('/blackspots/import', validate(schemas.blackSpotImport), blackSpotCo
 router.post('/blackspots/:id/approve', blackSpotController.approveSuggestion);
 router.post('/blackspots/:id/reject', blackSpotController.rejectSuggestion);
 router.delete('/blackspots/:id', blackSpotController.deleteBlackSpot);
+
+router.get('/hazards', hazardController.listForAdmin);
+router.delete('/hazards/:id', hazardController.removeHazard);
 
 router.get('/emergency-contacts', adminController.getEmergencyContacts);
 router.post('/emergency-contacts', adminController.createEmergencyContact);

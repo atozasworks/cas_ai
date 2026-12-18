@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
@@ -16,7 +16,8 @@ import VehicleNearbyPopup from './components/Dashboard/VehicleNearbyPopup';
 import BlackSpotAlert from './components/Dashboard/BlackSpotAlert';
 import ZoneAlert from './components/Dashboard/ZoneAlert';
 import SpeedLimitSign from './components/Dashboard/SpeedLimitSign';
-import BlackSpotSuggest from './components/Dashboard/BlackSpotSuggest';
+import HazardAlert from './components/Dashboard/HazardAlert';
+import ReportDanger from './components/Dashboard/ReportDanger';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import AdminLogin from './components/Admin/AdminLogin';
 import AdminRoute from './components/Admin/AdminRoute';
@@ -25,6 +26,7 @@ import AdminDashboard from './components/Admin/AdminDashboard';
 import AdminUsers from './components/Admin/AdminUsers';
 import AdminAlerts from './components/Admin/AdminAlerts';
 import AdminBlackSpots from './components/Admin/AdminBlackSpots';
+import AdminHazards from './components/Admin/AdminHazards';
 import AdminEmergencyContacts from './components/Admin/AdminEmergencyContacts';
 import AdminSettings from './components/Admin/AdminSettings';
 import MobileTrackScreen from './components/Mobile/MobileTrackScreen';
@@ -43,11 +45,11 @@ function PrivateRoute({ children }) {
   return isAuthenticated ? children : <Navigate to="/login" replace />;
 }
 
-/** Users suggest a place here; it is reviewed in the admin panel. */
-function BlackSpotsPage() {
+/** Hazards and accident-prone places are reported here. */
+function ReportDangerPage() {
   return (
     <div className="settings-page mobile-page-padding mobile-main">
-      <BlackSpotSuggest />
+      <ReportDanger />
     </div>
   );
 }
@@ -74,7 +76,8 @@ function AppRoutes() {
   const { isAuthenticated, loading } = useAuth();
   const isMobile = useIsMobile();
   // The admin panel has its own login, header and menu.
-  const isAdminPath = /^\/home\/admin(\/|$)/.test(useLocation().pathname);
+  const { pathname } = useLocation();
+  const isAdminPath = /^\/home\/admin(\/|$)/.test(pathname);
   const [showWelcomeSplash, setShowWelcomeSplash] = useState(() =>
     typeof window !== 'undefined' && window.sessionStorage.getItem('cas_show_welcome_splash') === '1'
   );
@@ -104,9 +107,13 @@ function AppRoutes() {
       {isAuthenticated && <EmergencyOverlay />}
       {isAuthenticated && <VehicleNearbyPopup />}
       {isAuthenticated && <BlackSpotAlert />}
+      {isAuthenticated && <HazardAlert />}
       {isAuthenticated && <ZoneAlert />}
       {isAuthenticated && !isAdminPath && <SpeedLimitSign />}
       {isAuthenticated && !isAdminPath && <BottomNav />}
+      {isAuthenticated && ['/home', '/track'].includes(pathname) && (
+        <Link to="/black-spots" className="hazard-fab">⚠️ ಅಪಾಯ ತಿಳಿಸಿ · Report</Link>
+      )}
       <Routes>
         <Route path="/login" element={
           isAuthenticated ? <Navigate to="/home" replace /> : <MobileLoginGate initialMode="login" />
@@ -118,6 +125,7 @@ function AppRoutes() {
           <Route path="users" element={<AdminUsers />} />
           <Route path="alerts" element={<AdminAlerts />} />
           <Route path="black-spots" element={<AdminBlackSpots />} />
+          <Route path="hazards" element={<AdminHazards />} />
           <Route path="emergency-contacts" element={<AdminEmergencyContacts />} />
           <Route path="settings" element={<AdminSettings />} />
           <Route path="*" element={<Navigate to="/home/admin/panel" replace />} />
@@ -136,7 +144,7 @@ function AppRoutes() {
           <PrivateRoute><SettingsPage /></PrivateRoute>
         } />
         <Route path="/black-spots" element={
-          <PrivateRoute><BlackSpotsPage /></PrivateRoute>
+          <PrivateRoute><ReportDangerPage /></PrivateRoute>
         } />
         <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>

@@ -4,6 +4,9 @@ import L from 'leaflet';
 import { useSocket } from '../../context/SocketContext';
 import { getRiskColor, formatDistance, formatSpeed } from '../../utils/helpers';
 import { blackSpotAPI } from '../../services/api';
+import { useNearbyHazards } from '../../hooks/useNearbyHazards';
+import { hazardIcon } from '../../utils/hazards';
+import HazardInfo from '../Dashboard/HazardInfo';
 
 const BLACK_SPOT_FETCH_RADIUS_M = 25000;
 
@@ -103,6 +106,8 @@ export default function TrackingMap({ userName, activeVehicle, vehicles = [], al
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [areaKey]);
+
+  const { hazards, reload: reloadHazards } = useNearbyHazards(position[0], position[1]);
 
   const riskLevel = riskData?.riskLevel || 'low';
   const radiusColor = getRiskColor(riskLevel);
@@ -236,6 +241,12 @@ export default function TrackingMap({ userName, activeVehicle, vehicles = [], al
             weight: 2,
           }}
         />
+
+        {hazards.map((h) => (
+          <Marker key={h.id} position={[h.latitude, h.longitude]} icon={hazardIcon(h.type)}>
+            <Popup><HazardInfo hazard={h} onChange={reloadHazards} /></Popup>
+          </Marker>
+        ))}
 
         {filteredNearbyVehicles.map((v, i) => {
           const nType = VEHICLE_TYPE_MAP[v.type] || VEHICLE_TYPE_MAP.car;

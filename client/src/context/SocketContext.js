@@ -7,6 +7,9 @@ import { useAuth } from './AuthContext';
 
 const SocketContext = createContext(null);
 
+/** How long the driven path is remembered (on this phone only) for "a few minutes ago" reports. */
+const PATH_MEMORY_MS = 6 * 60 * 1000;
+
 export function SocketProvider({ children }) {
   const { user, isAuthenticated } = useAuth();
   const [connected, setConnected] = useState(false);
@@ -17,6 +20,7 @@ export function SocketProvider({ children }) {
   const [vehicleNearbyAlert, setVehicleNearbyAlert] = useState(null);
   const [zoneAlert, setZoneAlert] = useState(null);
   const [blackSpotAlert, setBlackSpotAlert] = useState(null);
+  const [hazardAlert, setHazardAlert] = useState(null);
   const [speedLimit, setSpeedLimit] = useState(null);
   const [activeVehicleId, setActiveVehicleId] = useState(null);
   const [lastPosition, setLastPosition] = useState(null);
@@ -28,6 +32,7 @@ export function SocketProvider({ children }) {
   const recentSpeedsRef = useRef([]);      // last few GPS speeds (km/h), newest last
   const lastFixRef = useRef(null);         // { speedKmh, at } of the last fix with a real speed
   const impactTimerRef = useRef(null);
+  const pathRef = useRef([]);              // { latitude, longitude, at } of the last minutes, oldest first
   const wakeLockRef = useRef(null);
 
   // Device compass (works even when stationary, e.g. phones on a desk during testing).
@@ -129,6 +134,8 @@ export function SocketProvider({ children }) {
       setBlackSpotAlert(data);
     });
 
+    socket.on('alert:hazard', setHazardAlert);
+
     socket.on('speed:limit', setSpeedLimit);
 
     socket.on('alert:zone', setZoneAlert);
@@ -136,6 +143,7 @@ export function SocketProvider({ children }) {
     return () => {
       disconnectSocket();
       setConnected(false);
+      pathRef.current = [];
     };
   }, [isAuthenticated]);
 
@@ -245,6 +253,10 @@ export function SocketProvider({ children }) {
           };
           lastPositionRef.current = locationData;
           setLastPosition(locationData);
+          pathRef.current = [
+            ...pathRef.current.filter((p) => now - p.at < PATH_MEMORY_MS),
+            { latitude: locationData.latitude, longitude: locationData.longitude, at: now },
+          ];
           sendLocationUpdate(locationData);
         },
         (err) => {
@@ -305,6 +317,7 @@ export function SocketProvider({ children }) {
     setVehicleNearbyAlert(null);
     setZoneAlert(null);
     setBlackSpotAlert(null);
+    setHazardAlert(null);
     setSpeedLimit(null);
   }, []);
 
@@ -319,6 +332,15 @@ export function SocketProvider({ children }) {
   const dismissZoneAlert = useCallback(() => setZoneAlert(null), []);
 
   const dismissBlackSpotAlert = useCallback(() => setBlackSpotAlert(null), []);
+
+  const dismissHazardAlert = useCallback(() => setHazardAlert(null), []);
+
+  /** Where the vehicle was then, as [latitude, longitude], or null when that is not known. */
+  const positionMinutesAgo = useCallback((minutes) => {
+    const then = Date.now() - minutes * 60000;
+    const point = pathRef.current.find((p) => Math.abs(p.at - then) < 15000);
+    return point ? [point.latitude, point.longitude] : null;
+  }, []);
 
   const clearEmergency = useCallback(() => setEmergency(null), []);
 
@@ -340,6 +362,9 @@ export function SocketProvider({ children }) {
       dismissZoneAlert,
       blackSpotAlert,
       dismissBlackSpotAlert,
+      hazardAlert,
+      dismissHazardAlert,
+      positionMinutesAgo,
       speedLimit,
       activeVehicleId,
       startTracking,

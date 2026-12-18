@@ -274,7 +274,7 @@ export default function SettingsPage() {
           <div className="settings-item__content">
             <div className="settings-item__title"><FiVolume2 /> Voice Alert Language</div>
             <div className="settings-item__description">
-              Language for speed limit, school, hospital and accident-prone zone warnings. Kannada needs a Kannada voice on
+              Language for speed limit, road hazard, school, hospital and accident-prone zone warnings. Kannada needs a Kannada voice on
               your phone; otherwise English is spoken. The black spot list is not complete,
               so drive carefully everywhere.
             </div>
@@ -394,10 +394,10 @@ export default function SettingsPage() {
         <div className="settings-item">
           <div className="settings-item__content">
             <div className="settings-item__title">
-              <FiAlertOctagon /> ಅಪಾಯದ ಜಾಗ ತಿಳಿಸಿ · Report a dangerous place
+              <FiAlertOctagon /> ಅಪಾಯ ತಿಳಿಸಿ · Report a danger
             </div>
             <div className="settings-item__description">
-              Suggest a place where accidents happen often. An admin reviews it first.
+              Potholes, cattle, water on the road, or a place where accidents happen often.
             </div>
           </div>
           <Link to="/black-spots" className="settings-btn settings-btn--primary">

@@ -27,7 +27,7 @@ const TEXT = {
  * tracking. Junctions are shown without sound: in a city they come too often.
  */
 export default function ZoneAlert() {
-  const { zoneAlert, dismissZoneAlert, blackSpotAlert } = useSocket();
+  const { zoneAlert, dismissZoneAlert, blackSpotAlert, hazardAlert } = useSocket();
   const { user } = useAuth();
 
   const prefs = user?.preferences || {};
@@ -49,8 +49,8 @@ export default function ZoneAlert() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alertKey]);
 
-  // Both banners use the same place, and a black spot matters more.
-  if (!alertKey || blackSpotAlert) return null;
+  // All banners use the same place, and the other two matter more.
+  if (!alertKey || blackSpotAlert || hazardAlert) return null;
   const [title, advice] = text[language];
 
   return (

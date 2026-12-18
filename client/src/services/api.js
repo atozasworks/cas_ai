@@ -109,6 +109,12 @@ export const blackSpotAPI = {
   mine: () => api.get('/blackspots/mine'),
 };
 
+export const hazardAPI = {
+  near: (lat, lng, radius) => api.get('/hazards', { params: { lat, lng, radius } }),
+  report: (data) => api.post('/hazards', data),
+  vote: (id, present) => api.post(`/hazards/${id}/vote`, { present }),
+};
+
 export const aiAPI = {
   chat: (message, drivingContext) => api.post('/ai/chat', { message, drivingContext }),
 };

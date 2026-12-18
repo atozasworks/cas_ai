@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiActivity,
+  FiAlertOctagon,
   FiArrowLeft,
   FiAlertTriangle,
   FiGrid,
@@ -22,6 +23,7 @@ const navItems = [
   { to: '/home/admin/users', icon: FiUsers, label: 'Users' },
   { to: '/home/admin/alerts', icon: FiAlertTriangle, label: 'Accident Alerts' },
   { to: '/home/admin/black-spots', icon: FiMapPin, label: 'Black Spots' },
+  { to: '/home/admin/hazards', icon: FiAlertOctagon, label: 'Hazards' },
   { to: '/home/admin/emergency-contacts', icon: FiPhone, label: 'Emergency Contacts' },
   { to: '/home/admin/settings', icon: FiSettings, label: 'Settings' },
 ];

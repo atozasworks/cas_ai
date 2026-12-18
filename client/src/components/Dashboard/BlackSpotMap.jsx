@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
+import { hazardIcon } from '../../utils/hazards';
+import HazardInfo from './HazardInfo';
 
 const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
@@ -38,9 +40,9 @@ const spotMarker = (spot, icon) => (
 
 /**
  * Map for choosing a black spot. Red = approved, orange = waiting for
- * approval, blue = the place being picked now.
+ * approval, blue = the place being picked now. Hazards show their own symbol.
  */
-export default function BlackSpotMap({ center, onPick, picked, spots = [], pending = [] }) {
+export default function BlackSpotMap({ center, onPick, picked, spots = [], pending = [], hazards = [], onHazardChange }) {
   return (
     <div className="settings-blackspot__map">
       <MapContainer center={center || INDIA_CENTER} zoom={center ? 15 : 5} style={{ width: '100%', height: '100%' }}>
@@ -49,6 +51,11 @@ export default function BlackSpotMap({ center, onPick, picked, spots = [], pendi
         <MapRecenter center={center} />
         {spots.map((s) => spotMarker(s, savedSpotIcon))}
         {pending.map((s) => spotMarker(s, pendingSpotIcon))}
+        {hazards.map((h) => (
+          <Marker key={h.id} position={[h.latitude, h.longitude]} icon={hazardIcon(h.type)}>
+            <Popup><HazardInfo hazard={h} onChange={onHazardChange} /></Popup>
+          </Marker>
+        ))}
         {picked && <Marker position={picked} icon={newSpotIcon} />}
       </MapContainer>
     </div>

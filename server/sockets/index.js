@@ -21,9 +21,11 @@ const locationService = require('../services/locationService');
 const aiDecisionService = require('../services/aiDecisionService');
 const behaviorService = require('../services/behaviorAnalyticsService');
 const blackSpotService = require('../services/blackSpotService');
+const hazardService = require('../services/hazardService');
 const mapTileService = require('../services/mapTileService');
 const { nextOverspeed, pickRoad } = require('../utils/speedLimit');
 const { pickZone, shouldAnnounceZone, newZoneState } = require('../utils/zones');
+const { nextHazardAlert, newHazardState } = require('../utils/hazard');
 const { evaluateCrash } = require('../utils/crashDetector');
 const RiskEvent = require('../models/RiskEvent');
 const Incident = require('../models/Incident');
@@ -72,6 +74,7 @@ function initializeSocket(httpServer) {
       // New tracking session: warnings may be given again
       socket.zoneState = newZoneState();
       socket.alertedBlackSpots = new Set();
+      socket.hazardState = newHazardState();
       socket.overspeed = null;
       socket.roadId = null;
       logger.debug(`Vehicle ${vehicleId} joined tracking room`);
@@ -196,7 +199,13 @@ async function handleLocationUpdate(socket, data) {
     }
   }
 
-  // 2d. Speed limit of this road
+  // 2d. Hazard ahead reported by another driver (pothole, cattle, ...)
+  const hazards = await hazardService.findForDriver(latitude, longitude, speed, userId);
+  if (!socket.hazardState) socket.hazardState = newHazardState();
+  const hazard = nextHazardAlert(socket.hazardState, hazards, { latitude, longitude, speed, heading }, Date.now());
+  if (hazard) socket.emit('alert:hazard', { ...hazard, timestamp: Date.now() });
+
+  // 2e. Speed limit of this road
   const { tile, status: mapStatus } = mapTileService.getTile({ latitude, longitude, heading, speed });
   await handleSpeedLimit(socket, { tile, mapStatus, userId, latitude, longitude, speed, heading });
 

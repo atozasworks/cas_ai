@@ -1,3 +1,4 @@
+const { HAZARD_TYPES } = require('../utils/hazard');
 const Joi = require('joi');
 const { AppError } = require('./errorHandler');
 
@@ -94,6 +95,16 @@ const schemas = {
     latitude: Joi.number().min(-90).max(90).required(),
     longitude: Joi.number().min(-180).max(180).required(),
     reason: Joi.string().trim().max(200).allow('').optional(),
+  }),
+
+  hazardReport: Joi.object({
+    type: Joi.string().valid(...HAZARD_TYPES).required(),
+    latitude: Joi.number().min(-90).max(90).required(),
+    longitude: Joi.number().min(-180).max(180).required(),
+  }),
+
+  hazardVote: Joi.object({
+    present: Joi.boolean().required(),
   }),
 
   blackSpotImport: Joi.object({

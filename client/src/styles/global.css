@@ -767,3 +767,150 @@ input:focus, textarea:focus, select:focus {
 .blackspot-alert.is-zone {
   background: #b45309;
 }
+
+/* Hazards reported by drivers */
+.blackspot-alert.is-hazard {
+  background: #c2410c;
+}
+
+.hazard-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 18px;
+}
+
+.hazard-place {
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hazard-place.is-active {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.hazard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 18px;
+}
+
+.hazard-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 116px;
+  padding: 12px 8px;
+  border: 2px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.hazard-button:hover,
+.hazard-button.is-active {
+  border-color: #f59e0b;
+}
+
+.hazard-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.hazard-button small {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.hazard-button__emoji {
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.hazard-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #c2410c;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  font-size: 16px;
+}
+
+.hazard-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.hazard-info__title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hazard-info__meta {
+  margin: 2px 0 8px;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.hazard-info__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hazard-info__actions button {
+  padding: 8px 12px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hazard-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 900;
+  padding: 14px 18px;
+  border-radius: 999px;
+  background: #c2410c;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.hazard-fab:hover {
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .hazard-fab {
+    bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+  }
+}
