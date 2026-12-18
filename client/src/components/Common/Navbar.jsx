@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../hooks/useTheme';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import { usePwaInstall } from '../../hooks/usePwaInstall';
 import { FiShield, FiMap, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, FiChevronDown, FiCamera, FiDownload, FiAlertTriangle, FiHeart, FiNavigation } from 'react-icons/fi';
 import toast from 'react-hot-toast';
@@ -16,6 +17,7 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const { connected } = useSocket();
   const { theme, toggleTheme } = useTheme();
+  const isMobile = useIsMobile();
   const location = useLocation();
   const navigate = useNavigate();
   const [showDropdown, setShowDropdown] = useState(false);
@@ -371,6 +373,18 @@ export default function Navbar() {
           </div>
         </div>
       </nav>
+
+      {/* Phones: the same menu as on a laptop, in a row under the header. Home is in the bottom bar. */}
+      {isMobile && location.pathname !== '/track' && (
+        <nav className="phone-menu" aria-label="Menu">
+          {navItems.filter((item) => item.to !== '/home').map((item) => (
+            <Link key={item.to} to={item.to} className={location.pathname === item.to ? 'is-active' : ''}>
+              {item.icon}
+              <span>{item.label}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
 
       {avatarModalOpen && (
         <div style={styles.avatarModalOverlay} onClick={handleAvatarModalCancel}>

@@ -959,10 +959,16 @@
 
   .analytics-summary-grid,
   .analytics-loading-grid,
-  .analytics-lifetime-grid,
   .analytics-incident-legend {
     grid-template-columns: 1fr;
   }
+
+  .analytics-lifetime-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analytics-main-grid,
+  .analytics-secondary-grid,
+  .analytics-highlight-grid { grid-template-columns: minmax(0, 1fr); }
+  .analytics-section-title-wrap { flex-wrap: wrap; }
+  .analytics-chip { white-space: normal; }
 
   .analytics-summary-value {
     font-size: 24px;

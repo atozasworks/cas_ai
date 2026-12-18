@@ -150,8 +150,8 @@ export default function RidePage() {
   );
 }
 
-/** Choice of the way to travel; also shown on top of Home. */
-export function TravelModes() {
+/** Choice of the way to travel. */
+function TravelModes() {
   const { activeVehicleId, stopTracking } = useSocket();
   if (activeVehicleId) {
     return (

@@ -336,9 +336,9 @@
 }
 
 @media (max-width: 720px) {
-  .settings-head { flex-wrap: wrap; }
-  .settings-head__text { flex-basis: calc(100% - 48px); }
-  .settings-head > .settings-btn,
+  .settings-head:has(> .settings-btn-group) { flex-wrap: wrap; }
+  .settings-head:has(> .settings-btn-group) .settings-head__text { flex-basis: calc(100% - 48px); }
+  .settings-head > .settings-btn { flex: 0 0 auto; }
   .settings-head > .settings-btn-group { width: 100%; }
 
   .settings-page {
@@ -365,20 +365,16 @@
   }
 
   .settings-info-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 7px;
+    gap: 12px;
     padding: 11px 0;
   }
 
   .settings-value-wrap {
-    width: 100%;
-    justify-content: flex-start;
+    flex: 1;
+    min-width: 0;
   }
 
-  .settings-value {
-    text-align: left;
-  }
+  .settings-value { overflow-wrap: anywhere; }
 
   .settings-input {
     width: 100%;
@@ -386,13 +382,15 @@
 
   .settings-item {
     min-height: unset;
-    flex-wrap: wrap;
     padding: 12px 0;
   }
 
-  .settings-item--select .settings-select {
-    width: 100%;
-  }
+  .settings-item__content { flex: 1; min-width: 0; }
+  .settings-item > .settings-btn { flex: 0 0 auto; max-width: 45%; }
+
+  .settings-item--select { flex-wrap: wrap; }
+  .settings-item--select .settings-item__content { flex-basis: 100%; }
+  .settings-item--select .settings-select { width: 100%; }
 }
 
 /* Emergency contacts */

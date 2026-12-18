@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useSocket } from '../../context/SocketContext';
 import { useAuth } from '../../context/AuthContext';
 import { vehicleAPI } from '../../services/api';
@@ -11,21 +10,6 @@ import EscapeArrow from './EscapeArrow';
 import AlertPanel from './AlertPanel';
 import VehicleSelector from './VehicleSelector';
 import AIAssistant from './AIAssistant';
-import { TravelModes } from '../Ride/RidePage';
-
-/** Phones only: the top menu has these links on wider screens. In the page, not floating, so that no warning is covered. */
-function HomeActions() {
-  return (
-    <div className="home-actions">
-      <TravelModes />
-      <nav className="home-shortcuts" aria-label="Shortcuts">
-        <Link to="/safe-reach" className="help-btn is-trip"><span aria-hidden>🛡️</span>Safe Reach</Link>
-        <Link to="/accident-help" className="help-btn is-help"><span aria-hidden>🚑</span>Accident help</Link>
-        <Link to="/black-spots" className="help-btn is-hazard"><span aria-hidden>⚠️</span>Report danger</Link>
-      </nav>
-    </div>
-  );
-}
 
 export default function DashboardPage() {
   const { riskData, nearbyVehicles, behaviorAlert, activeVehicleId } = useSocket();
@@ -77,8 +61,6 @@ export default function DashboardPage() {
               {behaviorAlert.message}
             </div>
           )}
-
-          <HomeActions />
 
           <div className="card mobile-dashboard-map-card">
             <TrackingMap userName={user?.name} activeVehicle={activeVehicle} vehicles={vehicles} allMapVehicles={allMapVehicles} />

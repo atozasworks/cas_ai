@@ -9,7 +9,7 @@ const SLIDES = [
     id: 'app',
     image: splashImage,
     title: '',
-    subtitle: 'Collision Avoidance System haseeeeeeeena',
+    subtitle: 'Collision Avoidance System',
     text: 'AI-enhanced real-time safety. Track your vehicle, get risk alerts, and drive with confidence.',
     accent: 'var(--accent-blue)',
   },

@@ -1187,11 +1187,9 @@ input:focus, textarea:focus, select:focus {
   margin-bottom: 12px;
 }
 
-.travel-modes .help-btn,
-.home-shortcuts .help-btn { display: block; padding: 8px 4px; background: var(--bg-secondary); }
+.travel-modes .help-btn { display: block; padding: 8px 4px; background: var(--bg-secondary); }
 
-.travel-modes .help-btn > span,
-.home-shortcuts .help-btn > span { margin-right: 8px; font-size: 24px; line-height: 1; vertical-align: middle; }
+.travel-modes .help-btn > span { margin-right: 8px; font-size: 24px; line-height: 1; vertical-align: middle; }
 
 .travel-running {
   display: flex;
@@ -1209,18 +1207,6 @@ input:focus, textarea:focus, select:focus {
 .travel-running small { display: block; font-size: 13px; font-weight: 500; }
 .travel-running .help-btn { border-color: #b91c1c; background: #b91c1c; color: #fff; }
 .travel-running .help-btn small { color: #fff; }
-
-.home-actions { display: grid; gap: 8px; margin-bottom: 12px; }
-.home-actions .travel-modes,
-.home-actions .travel-running { margin-bottom: 0; }
-
-.home-shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.home-shortcuts .is-trip { border-color: #1d4ed8; }
-.home-shortcuts .is-hazard { border-color: #c2410c; }
-
-.home-shortcuts .is-help,
-.home-shortcuts .is-help:hover,
-.home-shortcuts .is-help small { border-color: #b91c1c; background: #b91c1c; color: #fff; }
 
 /* Other languages have longer words: the menu shrinks and wraps instead of pushing the profile off the screen. */
 .navbar > div:first-child, .navbar-desktop-links, .navbar-desktop-links a { min-width: 0; }
@@ -1248,10 +1234,7 @@ input:focus, textarea:focus, select:focus {
   .navbar-status-text { display: none; }
   .navbar-right { gap: 6px !important; }
   .navbar .language-select > svg { display: none; }
-  .home-actions { margin-bottom: 0; }
-  .travel-modes .help-btn > span,
-  .home-shortcuts .help-btn > span { display: block; margin: 0 0 4px; }
-  .home-shortcuts .help-btn { font-size: 14px; }
+  .travel-modes .help-btn > span { display: block; margin: 0 0 4px; }
   .travel-modes .help-btn { padding: 8px 2px; font-size: 13px; }
 }
 

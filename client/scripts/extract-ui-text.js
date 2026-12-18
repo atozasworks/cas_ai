@@ -23,6 +23,7 @@ const KANNADA = {
   Home: 'ಮುಖಪುಟ',
   'Safe Reach': 'ಸುರಕ್ಷಿತ ಪ್ರಯಾಣ',
   Walking: 'ನಡಿಗೆ',
+  'Report Danger': 'ಅಪಾಯ ವರದಿ',
   'Test Alerts': 'ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪರೀಕ್ಷಿಸಿ',
   'Run Test': 'ಪರೀಕ್ಷಿಸಿ',
   Track: 'ಟ್ರ್ಯಾಕ್',
