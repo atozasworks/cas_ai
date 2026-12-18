@@ -15,6 +15,7 @@ import {
 } from 'react-icons/fi';
 import { useTheme } from '../../hooks/useTheme';
 import ThemeToggle from './ThemeToggle';
+import LanguageSelect from './LanguageSelect';
 import './LandingPage.css';
 
 const DEFAULT_GITHUB_REPO_URL = 'https://github.com/atozasworks/cas_ai';
@@ -65,6 +66,7 @@ export default function LandingPage() {
           </div>
         </div>
         <div className="landing-page__nav-actions">
+          <LanguageSelect compact />
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <button
             type="button"

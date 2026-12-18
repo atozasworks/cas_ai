@@ -8,6 +8,7 @@ import { useSocket } from '../../context/SocketContext';
 import { useTrip } from '../../context/TripContext';
 import { whatsappLink } from '../../utils/emergency';
 import BlackSpotMap from '../Dashboard/BlackSpotMap';
+import { tr } from '../../i18n';
 
 const MAX_RECENT = 4;
 const recentKey = (user) => `cas_recent_places_${user?._id || user?.id}`;
@@ -146,7 +147,7 @@ function RunningTrip() {
   const message = `I have left for ${trip.destination.name}. Follow my trip live: ${link}`;
 
   const finish = async (arrived) => {
-    if (!arrived && !window.confirm('Stop sharing your location?')) return;
+    if (!arrived && !window.confirm(tr('Stop sharing your location?'))) return;
     setBusy(true);
     try {
       await endTrip(arrived);
@@ -161,7 +162,7 @@ function RunningTrip() {
       await navigator.clipboard.writeText(link);
       toast.success('Link copied');
     } catch (_) {
-      window.prompt('Copy this link', link);
+      window.prompt(tr('Copy this link'), link);
     }
   };
 

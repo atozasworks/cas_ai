@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import LanguageSelect from '../Common/LanguageSelect';
 import FirstAidSteps from './FirstAidSteps';
 import { DO_NOT } from '../../utils/firstAid';
 import { EMERGENCY_NUMBERS, telLink } from '../../utils/emergency';
@@ -52,6 +53,7 @@ export default function AccidentHelpPage({ standalone = false }) {
 
   return (
     <div className={standalone ? 'help-page' : 'help-page mobile-page-padding mobile-main'}>
+      {standalone && <LanguageSelect className="language-select--row" />}
       <h1>🚑 Seen an accident? How to help</h1>
 
       <section className="help-card">

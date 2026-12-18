@@ -3,6 +3,7 @@ import { FiSearch, FiX } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { adminAPI } from '../../services/adminApi';
 import { formatDate } from '../../utils/helpers';
+import { tr } from '../../i18n';
 
 export default function AdminUsers() {
   const [users, setUsers] = useState([]);
@@ -62,8 +63,7 @@ export default function AdminUsers() {
 
   const toggleBlock = async (user) => {
     const blocked = user.isActive !== false;
-    const label = blocked ? 'block' : 'unblock';
-    if (!window.confirm(`${label[0].toUpperCase()}${label.slice(1)} ${user.name}?`)) return;
+    if (!window.confirm(tr(blocked ? `Block ${user.name}?` : `Unblock ${user.name}?`))) return;
     try {
       await adminAPI.setUserBlocked(user._id, blocked);
       toast.success(blocked ? 'User blocked' : 'User unblocked');

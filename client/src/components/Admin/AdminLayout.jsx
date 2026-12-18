@@ -18,6 +18,7 @@ import {
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useTheme } from '../../hooks/useTheme';
 import ThemeToggle from '../Common/ThemeToggle';
+import LanguageSelect from '../Common/LanguageSelect';
 
 const navItems = [
   { to: '/home/admin/panel', icon: FiGrid, label: 'Dashboard' },
@@ -126,6 +127,7 @@ export default function AdminLayout() {
           </div>
 
           <div className="admin-header-right">
+            <LanguageSelect compact />
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
             <div className="admin-profile">
               <div className="admin-avatar">{avatarInitial}</div>

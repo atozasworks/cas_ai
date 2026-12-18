@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { adminAPI } from '../../services/adminApi';
 import { HAZARDS } from '../../utils/hazards';
 import { formatDate } from '../../utils/helpers';
+import { tr } from '../../i18n';
 
 /** Hazards reported by drivers. They are live at once, so here false ones are taken down. */
 export default function AdminHazards() {
@@ -18,7 +19,7 @@ export default function AdminHazards() {
   useEffect(() => { load(); }, [load]);
 
   const run = async (question, action, done) => {
-    if (!window.confirm(question)) return;
+    if (!window.confirm(tr(question))) return;
     setBusy(true);
     try {
       await action();

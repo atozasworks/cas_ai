@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
+    "atozas-traslate": "^1.0.2",
     "axios": "^1.7.9",
     "leaflet": "^1.9.4",
     "react": "^18.3.1",
@@ -16,8 +17,8 @@
     "socket.io-client": "^4.8.1"
   },
   "scripts": {
-    "prestart": "node scripts/free-dev-port.js",
-    "prebuild": "node scripts/generate-pwa-icons.js",
+    "prestart": "node scripts/extract-ui-text.js && node scripts/free-dev-port.js",
+    "prebuild": "node scripts/extract-ui-text.js && node scripts/generate-pwa-icons.js",
     "start": "cross-env PORT=7760 react-scripts start",
     "start:phone": "cross-env PORT=7760 HTTPS=true react-scripts start",
     "test": "react-scripts test --watchAll=false",

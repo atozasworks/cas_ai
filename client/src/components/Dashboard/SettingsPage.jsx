@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../hooks/useTheme';
-import { FiUser, FiShield, FiBell, FiSun, FiMoon, FiVolume2, FiPhoneCall, FiTrash2, FiAlertOctagon, FiAward, FiAlertTriangle } from 'react-icons/fi';
+import { FiGlobe, FiUser, FiShield, FiBell, FiSun, FiMoon, FiVolume2, FiPhoneCall, FiTrash2, FiAlertOctagon, FiAward, FiAlertTriangle } from 'react-icons/fi';
 import { useSocket } from '../../context/SocketContext';
 import { MAX_EMERGENCY_CONTACTS } from '../../utils/emergency';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import LanguageSelect from '../Common/LanguageSelect';
 import './SettingsPage.css';
 
 /** Number, name and purpose of a section, so each one is recognised at a glance. */
@@ -342,6 +343,17 @@ export default function SettingsPage() {
             >
               <span className="settings-toggle__dot" />
             </button>
+          </div>
+
+          <div className="settings-item settings-item--select">
+            <div className="settings-item__content">
+              <div className="settings-item__title"><FiGlobe /> App Language</div>
+              <div className="settings-item__description">
+                Language of everything on the screen. It changes at once and is remembered on this phone.
+                The translation is automatic and can have mistakes.
+              </div>
+            </div>
+            <LanguageSelect />
           </div>
 
           <div className="settings-item settings-item--select">

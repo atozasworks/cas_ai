@@ -151,7 +151,7 @@ export default function ScorePage() {
               <div key={b.id} className={`score-badge${b.earned ? ' is-earned' : ''}`}>
                 <span aria-hidden>{info.emoji}</span>
                 <strong>{info.en}</strong>
-                <small>{b.earned ? '✅ Earned' : `${b.have} / ${b.need} ${info.unit}`}</small>
+                <small>{b.earned ? '✅ Earned' : <>{b.have} / {b.need} <i className="score-unit">{info.unit}</i></>}</small>
               </div>
             );
           })}

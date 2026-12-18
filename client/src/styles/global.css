@@ -1222,10 +1222,21 @@ input:focus, textarea:focus, select:focus {
 .home-shortcuts .is-help:hover,
 .home-shortcuts .is-help small { border-color: #b91c1c; background: #b91c1c; color: #fff; }
 
+/* Other languages have longer words: the menu shrinks and wraps instead of pushing the profile off the screen. */
+.navbar > div:first-child, .navbar-desktop-links, .navbar-desktop-links a { min-width: 0; }
+.navbar-right { flex-shrink: 0; }
+.navbar-desktop-links a { line-height: 1.15; text-align: center; }
+
+@media (max-width: 1500px) { html:not([lang='en']) .navbar-status-text { display: none; } }
+
 /* Between phone and wide screens the menu gets its labels under the icons. */
-@media (min-width: 769px) and (max-width: 1240px) {
+@media (min-width: 769px) and (max-width: 1320px) {
+  html:not([lang='en']) .navbar-user-name { display: none; }
   .navbar { padding-left: 16px !important; padding-right: 16px !important; }
-  .navbar-desktop-links a { flex-direction: column; gap: 2px !important; padding: 4px 8px !important; font-size: 12px !important; white-space: nowrap; }
+  .navbar-desktop-links a { flex-direction: column; gap: 2px !important; padding: 4px 8px !important; font-size: 12px !important; }
+  html[lang='en'] .navbar-desktop-links a { white-space: nowrap; }
+  html:not([lang='en']) .navbar-desktop-links a { padding: 2px 4px !important; font-size: 11px !important; }
+  html:not([lang='en']) .navbar-brand-text { display: none; }
 }
 
 @media (min-width: 769px) and (max-width: 960px) {
@@ -1234,6 +1245,9 @@ input:focus, textarea:focus, select:focus {
 
 @media (max-width: 768px) {
   .navbar-brand-text { font-size: 15px !important; letter-spacing: 0 !important; }
+  .navbar-status-text { display: none; }
+  .navbar-right { gap: 6px !important; }
+  .navbar .language-select > svg { display: none; }
   .home-actions { margin-bottom: 0; }
   .travel-modes .help-btn > span,
   .home-shortcuts .help-btn > span { display: block; margin: 0 0 4px; }
@@ -1363,3 +1377,4 @@ input:focus, textarea:focus, select:focus {
 .score-badge > span { font-size: 36px; filter: grayscale(1); opacity: 0.45; }
 .score-badge.is-earned { border-color: #22c55e; }
 .score-badge.is-earned > span { filter: none; opacity: 1; }
+.score-unit { font-style: normal; }

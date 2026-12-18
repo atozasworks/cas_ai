@@ -1,0 +1,40 @@
+.language-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 19px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.language-select > svg { flex: 0 0 auto; }
+
+.language-select select {
+  max-width: 120px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.language-select option,
+.language-select optgroup { background: var(--bg-secondary); color: var(--text-primary); }
+
+.language-select:focus-within { outline: 2px solid #3b82f6; outline-offset: 2px; }
+
+/* Only the code is seen; the list still opens from anywhere on it. */
+.language-select.is-compact { gap: 4px; padding: 0 8px; }
+.language-select.is-compact select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+
+.language-select--corner { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 5; }
+.splash-language { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); left: 14px; z-index: 5; }
+.trip-live__language { float: right; margin-top: -8px; }
+.language-select--row { display: flex; width: fit-content; margin: 0 0 12px auto; }

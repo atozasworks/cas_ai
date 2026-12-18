@@ -6,6 +6,7 @@ import './styles/mobile.css';
 import './styles/admin.css';
 import { getRuntimeConfig, loadRuntimeConfig } from './services/runtimeConfig';
 import { setApiBaseUrl } from './services/api';
+import { startTranslation } from './i18n';
 import * as serviceWorkerRegistration from './serviceWorkerRegistration';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
@@ -37,6 +38,7 @@ const renderApp = () => {
 if (!maybeRedirectToProductionOrigin()) {
   // Paint first. A hung /app-config used to leave #root empty, so refresh looked blank.
   renderApp();
+  startTranslation();
   serviceWorkerRegistration.register();
   Promise.race([
     loadRuntimeConfig(),

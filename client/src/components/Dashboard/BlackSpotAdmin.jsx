@@ -3,6 +3,7 @@ import { FiAlertTriangle, FiTrash2, FiMapPin, FiCheck, FiX } from 'react-icons/f
 import toast from 'react-hot-toast';
 import { adminAPI } from '../../services/adminApi';
 import BlackSpotMap from './BlackSpotMap';
+import { tr } from '../../i18n';
 
 const EMPTY_FORM = { name: '', reason: '', latitude: '', longitude: '', severity: 'high' };
 
@@ -129,7 +130,7 @@ export default function BlackSpotAdmin() {
   };
 
   const handleReview = async (spot, approve) => {
-    if (!approve && !window.confirm(`Reject the suggestion "${spot.name}"?`)) return;
+    if (!approve && !window.confirm(tr(`Reject the suggestion "${spot.name}"?`))) return;
     setBusy(true);
     try {
       await (approve ? adminAPI.approveBlackSpot(spot.id) : adminAPI.rejectBlackSpot(spot.id));
@@ -148,7 +149,7 @@ export default function BlackSpotAdmin() {
   };
 
   const handleDelete = async (spot) => {
-    if (!window.confirm(`Delete black spot "${spot.name}"?`)) return;
+    if (!window.confirm(tr(`Delete black spot "${spot.name}"?`))) return;
     setBusy(true);
     try {
       await adminAPI.deleteBlackSpot(spot.id);

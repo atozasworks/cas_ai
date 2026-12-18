@@ -4,6 +4,7 @@ import L from 'leaflet';
 import { getSharedTrip } from '../../services/api';
 import { EMERGENCY_NUMBERS, mapLink, telLink } from '../../utils/emergency';
 import { formatDistance, haversineMeters } from '../../utils/helpers';
+import LanguageSelect from '../Common/LanguageSelect';
 
 const REFRESH_MS = 10000;
 /** Older than this, the family is told that the position may be out of date. */
@@ -167,7 +168,10 @@ export default function LiveTripPage({ token }) {
 
   return (
     <div className="trip-live">
-      <header className="trip-live__header">🛡️ <strong>UCASAAPP</strong> · Safe Reach</header>
+      <header className="trip-live__header">
+        🛡️ <strong>UCASAAPP</strong> · Safe Reach
+        <LanguageSelect compact className="trip-live__language" />
+      </header>
       {content}
       <footer className="trip-live__footer">
         <span>Share your own trips too</span>

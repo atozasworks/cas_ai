@@ -56,7 +56,7 @@ export default function ProximityRadar({ nearbyVehicles = [], riskLevel = 'low' 
         <text x="16" y="94" textAnchor="middle" fill="var(--text-muted)" fontSize="9">W</text>
       </svg>
       <div style={styles.count}>
-        {nearbyVehicles.length} vehicle{nearbyVehicles.length !== 1 ? 's' : ''} detected
+        {nearbyVehicles.length === 1 ? '1 vehicle detected' : `${nearbyVehicles.length} vehicles detected`}
       </div>
     </div>
   );

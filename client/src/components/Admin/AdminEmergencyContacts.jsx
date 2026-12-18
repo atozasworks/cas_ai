@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FiEdit2, FiPlus, FiSearch, FiTrash2, FiX } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { adminAPI } from '../../services/adminApi';
+import { tr } from '../../i18n';
 
 const EMPTY_FORM = {
   name: '',
@@ -99,7 +100,7 @@ export default function AdminEmergencyContacts() {
   };
 
   const handleDelete = async (contact) => {
-    if (!window.confirm(`Delete ${contact.name} in ${contact.city}?`)) return;
+    if (!window.confirm(tr(`Delete ${contact.name} in ${contact.city}?`))) return;
     try {
       await adminAPI.deleteEmergencyContact(contact._id);
       toast.success('Contact deleted');
@@ -139,7 +140,7 @@ export default function AdminEmergencyContacts() {
             <div className="admin-card-head">
               <div>
                 <h2>{cityName}</h2>
-                <p className="admin-muted">{cityContacts.length} contact{cityContacts.length === 1 ? '' : 's'}</p>
+                <p className="admin-muted">{cityContacts.length} {cityContacts.length === 1 ? 'contact' : 'contacts'}</p>
               </div>
             </div>
             {cityContacts.map((contact) => (

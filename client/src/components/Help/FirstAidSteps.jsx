@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { FIRST_AID_STEPS, FIRST_STEP, stepSpeech } from '../../utils/firstAid';
 import { EMERGENCY_NUMBERS, telLink } from '../../utils/emergency';
 import { speakAlert } from '../../utils/voice';
+import { useLanguage } from '../../i18n';
 
 const stopSpeech = () => window.speechSynthesis?.cancel();
 
 /** One first-aid step at a time. Works without login and without internet. */
 export default function FirstAidSteps() {
+  const language = useLanguage();
   const [path, setPath] = useState([FIRST_STEP]);
   const step = FIRST_AID_STEPS[path[path.length - 1]];
 
@@ -37,7 +39,7 @@ export default function FirstAidSteps() {
         {path.length > 1 && (
           <button type="button" onClick={() => setPath((p) => p.slice(0, -1))} className="help-btn">← Back</button>
         )}
-        <button type="button" onClick={() => speakAlert(stepSpeech(step), 'en')} className="help-btn">🔊 Listen</button>
+        <button type="button" onClick={() => speakAlert(stepSpeech(step), language)} className="help-btn">🔊 Listen</button>
         {step.again && (
           <button type="button" onClick={() => setPath([FIRST_STEP])} className="help-btn">↺ Start again</button>
         )}

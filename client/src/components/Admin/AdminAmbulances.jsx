@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { adminAPI } from '../../services/adminApi';
 import { formatDate } from '../../utils/helpers';
+import { tr } from '../../i18n';
 
 const BADGE = { pending: 'is-medium', approved: 'is-active', rejected: 'is-blocked' };
 
@@ -22,7 +23,7 @@ export default function AdminAmbulances() {
     const question = approval === 'approved'
       ? `Approve ${a.plateNumber}? Drivers ahead of it will be told to give way. Approve only after checking the registration and calling the owner.`
       : `Refuse ${a.plateNumber}? It can no longer ask drivers to give way.`;
-    if (!window.confirm(question)) return;
+    if (!window.confirm(tr(question))) return;
     setBusy(true);
     try {
       await adminAPI.setAmbulanceApproval(a.id, approval);

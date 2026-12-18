@@ -7,6 +7,7 @@ import { usePwaInstall } from '../../hooks/usePwaInstall';
 import { FiShield, FiMap, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, FiChevronDown, FiCamera, FiDownload, FiAlertTriangle, FiHeart, FiNavigation } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import ThemeToggle from './ThemeToggle';
+import LanguageSelect from './LanguageSelect';
 
 const AVATAR_PREVIEW_SIZE = 220;
 const AVATAR_OUTPUT_SIZE = 256;
@@ -269,10 +270,11 @@ export default function Navbar() {
         <div className="navbar-right" style={styles.right}>
           <div style={styles.status}>
             {connected
-              ? <><FiWifi style={{ color: '#22c55e' }} /> <span style={{ color: '#22c55e', fontSize: 12 }}>Live</span></>
-              : <><FiWifiOff style={{ color: '#ef4444' }} /> <span style={{ color: '#ef4444', fontSize: 12 }}>Offline</span></>
+              ? <><FiWifi style={{ color: '#22c55e' }} /> <span style={{ color: '#22c55e', fontSize: 12 }} className="navbar-status-text">Live</span></>
+              : <><FiWifiOff style={{ color: '#ef4444' }} /> <span style={{ color: '#ef4444', fontSize: 12 }} className="navbar-status-text">Offline</span></>
             }
           </div>
+          <LanguageSelect compact />
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
 
           {/* Profile Dropdown */}

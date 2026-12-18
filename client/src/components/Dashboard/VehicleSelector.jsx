@@ -12,6 +12,7 @@ import {
   getModelsForTypeAndMake,
 } from '../../data/vehicleCatalog';
 import './VehicleSelector.css';
+import { tr } from '../../i18n';
 
 const EMPTY_VEHICLE = { plateNumber: '', type: '', make: '', model: '', phone: '' };
 
@@ -98,7 +99,7 @@ export default function VehicleSelector() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this vehicle?')) return;
+    if (!window.confirm(tr('Are you sure you want to delete this vehicle?'))) return;
     try {
       await vehicleAPI.remove(id);
       toast.success('Vehicle deleted');
