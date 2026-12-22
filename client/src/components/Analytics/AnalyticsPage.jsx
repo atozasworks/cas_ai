@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { analyticsAPI } from '../../services/api';
 import { useSocket } from '../../context/SocketContext';
+import { usePlan, PLANS_URL } from '../../context/PlanContext';
 import { formatDate, formatDuration, getRiskBadgeClass, getScoreGrade } from '../../utils/helpers';
 import {
   BarChart,
@@ -226,6 +227,11 @@ function EmptyState({ icon, title, message, actionLabel, onAction, compact = fal
 export default function AnalyticsPage() {
   const navigate = useNavigate();
   const { behaviorAlert, riskData, vehicleNearbyAlert } = useSocket();
+  // ATOZAS plans: the server already leaves out what the plan does not include; this only says why.
+  const plan = usePlan();
+  const analyticsLocked = plan.locked('detailed_analytics');
+  const historyLimited = plan.locked('full_history');
+  const handleSeePlans = useCallback(() => navigate(PLANS_URL), [navigate]);
 
   const [dashboard, setDashboard] = useState(null);
   const [riskEvents, setRiskEvents] = useState([]);
@@ -749,6 +755,15 @@ export default function AnalyticsPage() {
                       ))}
                     </div>
                   </>
+                ) : analyticsLocked ? (
+                  <EmptyState
+                    icon={<FiBarChart2 />}
+                    title={`${plan.minTierLabel('detailed_analytics') || 'Higher'} plan feature`}
+                    message="Braking, speed, turning, proximity and consistency scores, with day-by-day trends."
+                    actionLabel="See plans"
+                    onAction={handleSeePlans}
+                    compact
+                  />
                 ) : (
                   <EmptyState
                     icon={<FiBarChart2 />}
@@ -898,7 +913,13 @@ export default function AnalyticsPage() {
         <section className="card analytics-glass-card">
           <div className="analytics-section-title-wrap">
             <h3 className="analytics-card-title">Recent Trips</h3>
-            <span className="analytics-chip">Tap each trip for details</span>
+            {historyLimited ? (
+              <button type="button" className="analytics-chip" onClick={handleSeePlans}>
+                {plan.tierLabel} plan: last 7 days
+              </button>
+            ) : (
+              <span className="analytics-chip">Tap each trip for details</span>
+            )}
           </div>
 
           {recentTrips.length === 0 ? (

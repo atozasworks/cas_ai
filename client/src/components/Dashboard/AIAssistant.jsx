@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { aiAPI } from '../../services/api';
 import { useSocket } from '../../context/SocketContext';
+import { usePlan, PLANS_URL } from '../../context/PlanContext';
 import { FiSend, FiCpu } from 'react-icons/fi';
 
 export default function AIAssistant() {
@@ -10,6 +12,8 @@ export default function AIAssistant() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const { riskData, lastPosition } = useSocket();
+  const plan = usePlan();
+  const questionsLeft = plan.left('ai_assistant');
   const listRef = useRef(null);
 
   useEffect(() => {
@@ -40,10 +44,13 @@ export default function AIAssistant() {
         text: data.reply,
         provider: data.provider,
       }]);
-    } catch {
+      if (questionsLeft !== null) plan.refresh();
+    } catch (err) {
       setMessages((prev) => [...prev, {
         role: 'assistant',
-        text: 'Sorry, I could not process your request. Please try again.',
+        text: err?.code === 'ATOZAS_PLAN' && err.message
+          ? err.message
+          : 'Sorry, I could not process your request. Please try again.',
       }]);
     }
     setLoading(false);
@@ -54,6 +61,11 @@ export default function AIAssistant() {
       <div style={styles.header}>
         <FiCpu style={{ color: '#a855f7' }} />
         <h4 style={styles.title}>AI Safety Assistant</h4>
+        {questionsLeft !== null && (
+          <Link to={PLANS_URL} style={styles.left} title="See plans">
+            {questionsLeft} of {plan.limit('ai_assistant')} left today
+          </Link>
+        )}
       </div>
 
       <div ref={listRef} style={styles.messages} className="scroll-y">
@@ -107,6 +119,12 @@ const styles = {
     fontSize: 14,
     fontWeight: 600,
     color: 'var(--text-primary)',
+  },
+  left: {
+    marginLeft: 'auto',
+    fontSize: 12,
+    fontWeight: 600,
+    color: 'var(--text-muted)',
   },
   messages: {
     flex: 1,

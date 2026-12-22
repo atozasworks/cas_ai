@@ -4,7 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../hooks/useTheme';
 import { usePwaInstall } from '../../hooks/usePwaInstall';
-import { FiShield, FiMap, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, FiChevronDown, FiCamera, FiDownload } from 'react-icons/fi';
+import { usePlan, PLANS_URL } from '../../context/PlanContext';
+import { FiShield, FiMap, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, FiChevronDown, FiCamera, FiDownload, FiStar } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import ThemeToggle from './ThemeToggle';
 
@@ -27,6 +28,7 @@ export default function Navbar() {
   const [cropOffset, setCropOffset] = useState({ x: 0, y: 0 });
   const [dragState, setDragState] = useState({ active: false, x: 0, y: 0, startX: 0, startY: 0 });
   const { canInstall, isStandalone, promptInstall } = usePwaInstall();
+  const plan = usePlan();
   const dropdownRef = useRef(null);
   const avatarInputRef = useRef(null);
 
@@ -337,6 +339,16 @@ export default function Navbar() {
                   <span>Settings</span>
                 </button>
 
+                {/* ATOZAS plans: the price list, with the plan the person has now */}
+                <button
+                  onClick={() => { navigate(PLANS_URL); setShowDropdown(false); }}
+                  style={styles.dropdownItem}
+                >
+                  <FiStar style={{ fontSize: 16 }} />
+                  <span>Plans</span>
+                  {plan.me && <span style={styles.planPill}>{plan.tierLabel}</span>}
+                </button>
+
                 {!isStandalone && (
                   <button
                     onClick={handleDownloadApp}
@@ -532,6 +544,11 @@ const styles = {
     width: '100%', padding: '10px 16px', fontSize: 14, fontWeight: 500,
     color: 'var(--text-primary)', background: 'none', border: 'none',
     cursor: 'pointer', transition: 'background 0.15s',
+  },
+  planPill: {
+    marginLeft: 'auto', padding: '2px 10px', borderRadius: 999,
+    fontSize: 12, fontWeight: 600,
+    background: 'rgba(59, 130, 246, 0.14)', color: '#3b82f6',
   },
   avatarModalOverlay: {
     position: 'fixed',

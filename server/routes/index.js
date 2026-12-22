@@ -15,6 +15,8 @@ router.use('/auth', require('./authRoutes'));
 router.use('/vehicles', require('./vehicleRoutes'));
 router.use('/analytics', require('./analyticsRoutes'));
 router.use('/ai', require('./aiRoutes'));
+// ATOZAS plans: GET /billing/me (the plan and feature limits of the person; works signed out)
+router.use('/billing', require('../atozas/plans').billingRouter());
 
 router.get('/health', (req, res) => {
   res.json({
