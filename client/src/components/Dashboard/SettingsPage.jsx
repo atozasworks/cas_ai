@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../hooks/useTheme';
-import { FiUser, FiShield, FiBell, FiSun, FiMoon, FiVolume2 } from 'react-icons/fi';
+import { usePlan, PLANS_URL } from '../../context/PlanContext';
+import { FiUser, FiShield, FiBell, FiSun, FiMoon, FiVolume2, FiStar } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import './SettingsPage.css';
 
 export default function SettingsPage() {
   const { user, updatePreferences, updateProfile } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const plan = usePlan();
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileForm, setProfileForm] = useState({
     name: user?.name || '',
@@ -156,6 +159,19 @@ export default function SettingsPage() {
             <span className="settings-label">Role</span>
             <span className="settings-value settings-role-badge">{user?.role}</span>
           </div>
+        </div>
+      </section>
+
+      {/* ATOZAS plans: the plan the person has, and the way to the price list */}
+      <section className="settings-panel card">
+        <div className="settings-panel__header">
+          <h3 className="settings-section-title">
+            <span className="settings-section-title__icon"><FiStar /></span>
+            <span>Plan{plan.me ? `: ${plan.planName || plan.tierLabel}` : ''}</span>
+          </h3>
+          <Link to={PLANS_URL} className="settings-btn settings-btn--ghost" style={{ display: 'inline-flex', alignItems: 'center' }}>
+            See plans
+          </Link>
         </div>
       </section>
 

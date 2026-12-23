@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
+import { PlanProvider } from './context/PlanContext';
 import AuthPage from './components/Common/AuthPage';
 import LandingPage from './components/Common/LandingPage';
 import SplashScreen from './components/Mobile/SplashScreen';
@@ -11,6 +12,7 @@ import BottomNav from './components/Mobile/BottomNav';
 import DashboardPage from './components/Dashboard/DashboardPage';
 import AnalyticsPage from './components/Analytics/AnalyticsPage';
 import SettingsPage from './components/Dashboard/SettingsPage';
+import PlansPage from './components/Plans/PlansPage';
 import EmergencyOverlay from './components/Emergency/EmergencyOverlay';
 import VehicleNearbyPopup from './components/Dashboard/VehicleNearbyPopup';
 import MobileTrackScreen from './components/Mobile/MobileTrackScreen';
@@ -96,6 +98,7 @@ function AppRoutes() {
         <Route path="/settings" element={
           <PrivateRoute><SettingsPage /></PrivateRoute>
         } />
+        <Route path="/plans" element={<PlansPage />} />
         <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
     </>
@@ -108,7 +111,9 @@ export default function App() {
       <AuthProvider>
         <SocketProvider>
           <PwaInstallBanner />
-          <AppRoutes />
+          <PlanProvider>
+            <AppRoutes />
+          </PlanProvider>
           <Toaster
             position="top-right"
             toastOptions={{

@@ -1,0 +1,24 @@
+{
+  "app_id": "ucasaapp",
+  "features": [
+    { "key": "collision_warnings", "label": "Live collision warnings",
+      "description": "Risk meter, nearby-vehicle alerts and the safest direction while you drive. Always on, on every plan.",
+      "tiers": { "free": true } },
+    { "key": "zone_alerts", "label": "School, hospital and junction alerts", "tiers": { "free": true } },
+    { "key": "behavior_alerts", "label": "Hard-braking, sharp-turn and overspeed alerts", "tiers": { "free": true } },
+    { "key": "crash_sos", "label": "Crash detection and emergency SOS", "tiers": { "free": true } },
+    { "key": "live_map", "label": "Live map of vehicles around you", "tiers": { "free": true } },
+    { "key": "safety_score", "label": "Driver safety score and lifetime statistics", "tiers": { "free": true } },
+    { "key": "vehicles", "label": "Vehicles you can register", "unit": "vehicles", "period": "total",
+      "tiers": { "free": 2, "basic": 5, "pro": 15, "advanced": 50, "business": "unlimited" } },
+    { "key": "ai_assistant", "label": "AI safety assistant", "ai": true, "unit": "questions", "period": "day",
+      "description": "Ask about road safety or your current driving conditions.",
+      "tiers": { "free": 5, "basic": 25, "pro": 100, "advanced": 250, "business": 250 } },
+    { "key": "full_history", "label": "Full alert and trip history",
+      "description": "Free shows the last 7 days.",
+      "tiers": { "free": false, "basic": true } },
+    { "key": "detailed_analytics", "label": "Score breakdown and day-by-day trends",
+      "description": "Braking, speed, turning, proximity and consistency scores, and how your driving changes each day.",
+      "tiers": { "free": false, "basic": false, "pro": true } }
+  ]
+}

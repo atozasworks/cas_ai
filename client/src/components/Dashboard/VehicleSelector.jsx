@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { vehicleAPI } from '../../services/api';
 import { useSocket } from '../../context/SocketContext';
+import { usePlan } from '../../context/PlanContext';
 import { FiTruck, FiPlay, FiSquare, FiPlus, FiTrash2 } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import SearchableDropdown from '../Common/SearchableDropdown';
@@ -26,6 +27,8 @@ export default function VehicleSelector() {
   const [showAdd, setShowAdd] = useState(false);
   const [newVehicle, setNewVehicle] = useState(EMPTY_VEHICLE);
   const { activeVehicleId, startTracking, stopTracking } = useSocket();
+  const plan = usePlan();
+  const vehicleLimit = plan.enforce ? plan.limit('vehicles') : null;
 
   const loadVehicles = useCallback(async () => {
     try {
@@ -117,7 +120,14 @@ export default function VehicleSelector() {
   return (
     <div style={styles.container}>
       <div style={styles.header}>
-        <h4 style={styles.title}><FiTruck /> Vehicles</h4>
+        <h4 style={styles.title}>
+          <FiTruck /> Vehicles
+          {typeof vehicleLimit === 'number' && (
+            <span style={styles.limit} title={`Your ${plan.tierLabel} plan allows ${vehicleLimit} vehicles`}>
+              {vehicles.length} of {vehicleLimit}
+            </span>
+          )}
+        </h4>
         <button onClick={() => setShowAdd(!showAdd)} style={styles.addBtn}>
           <FiPlus /> Add
         </button>
@@ -238,6 +248,7 @@ const styles = {
     display: 'flex', alignItems: 'center', gap: 6,
     fontSize: 14, fontWeight: 600, color: 'var(--text-primary)',
   },
+  limit: { fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' },
   addBtn: {
     display: 'flex', alignItems: 'center', gap: 4,
     background: 'rgba(59,130,246,0.1)', color: '#3b82f6',

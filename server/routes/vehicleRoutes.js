@@ -3,10 +3,12 @@ const router = express.Router();
 const vehicleController = require('../controllers/vehicleController');
 const { protect } = require('../middleware/auth');
 const { validate, schemas } = require('../middleware/validate');
+const atozasPlans = require('../atozas/plans');
 
 router.use(protect);
 
-router.post('/', validate(schemas.vehicleCreate), vehicleController.createVehicle);
+// ATOZAS plans: the plan says how many vehicles a person can register.
+router.post('/', validate(schemas.vehicleCreate), atozasPlans.vehicleLimit, vehicleController.createVehicle);
 router.get('/', vehicleController.getMyVehicles);
 router.get('/nearby', vehicleController.getNearbyOnlineVehicles);
 router.get('/map-all', vehicleController.getAllMapVehicles);

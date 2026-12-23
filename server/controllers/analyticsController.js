@@ -4,8 +4,17 @@ const TripHistory = require('../models/TripHistory');
 const Incident = require('../models/Incident');
 const { asyncHandler } = require('../middleware/errorHandler');
 
+// ATOZAS plans (req.planLocks is set in routes/analyticsRoutes.js): without "full_history" a person
+// sees the last 7 days; without "detailed_analytics" the score breakdown and daily trends are left out.
+const FREE_HISTORY_MS = 7 * 24 * 60 * 60 * 1000;
+const historyStart = () => new Date(Date.now() - FREE_HISTORY_MS);
+
 exports.getDriverScore = asyncHandler(async (req, res) => {
   const analytics = await behaviorService.getDriverAnalytics(req.user._id);
+  if (req.planLocks?.detailed_analytics) {
+    analytics.components = null;
+    analytics.recentDays = [];
+  }
   res.json({ success: true, analytics });
 });
 
@@ -14,6 +23,7 @@ exports.getRiskEvents = asyncHandler(async (req, res) => {
   const filter = { userId: req.user._id };
   if (riskLevel) filter.riskLevel = riskLevel;
   if (vehicleId) filter.vehicleId = vehicleId;
+  if (req.planLocks?.full_history) filter.timestamp = { $gte: historyStart() };
 
   const events = await RiskEvent.find(filter)
     .sort({ timestamp: -1 })
@@ -38,6 +48,7 @@ exports.getTripHistory = asyncHandler(async (req, res) => {
   const filter = { userId: req.user._id };
   if (vehicleId) filter.vehicleId = vehicleId;
   if (status) filter.status = status;
+  if (req.planLocks?.full_history) filter.startTime = { $gte: historyStart() };
 
   const trips = await TripHistory.find(filter)
     .sort({ startTime: -1 })
@@ -99,7 +110,7 @@ exports.getDashboardSummary = asyncHandler(async (req, res) => {
       driverScore: analytics.overallScore,
       rank: analytics.rank,
       trend: analytics.trend,
-      scoreComponents: analytics.components,
+      scoreComponents: req.planLocks?.detailed_analytics ? null : analytics.components,
       recentRiskEvents: recentRisks,
       activeTrip: activeTrip || null,
       openIncidents: incidentCount,
