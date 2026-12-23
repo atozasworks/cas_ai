@@ -39,7 +39,11 @@ export const loadRuntimeConfig = async () => {
       runtimeConfig = {
         apiUrl: normalizeApiUrl(data?.apiUrl || runtimeConfig.apiUrl),
         googleClientId: String(data?.googleClientId || runtimeConfig.googleClientId || '').trim(),
-        atozasSsoEnabled: data?.atozasSsoEnabled === true || FALLBACK_ATOZAS_SSO_ENABLED,
+        // The server decides: when ATOZAS is off there, /api/auth/atozas does not exist (404),
+        // so the login buttons must use the local OTP and Google logins instead.
+        atozasSsoEnabled: typeof data?.atozasSsoEnabled === 'boolean'
+          ? data.atozasSsoEnabled
+          : FALLBACK_ATOZAS_SSO_ENABLED,
         atozasAutoRedirect: data?.atozasAutoRedirect === true,
         atozasSilent: data?.atozasSilent === true,
       };

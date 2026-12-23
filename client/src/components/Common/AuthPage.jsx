@@ -58,7 +58,7 @@ export default function AuthPage({ initialMode = 'login' }) {
   const [otpSent, setOtpSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleClientId, setGoogleClientId] = useState('');
-  const [atozasSsoEnabled, setAtozasSsoEnabled] = useState(true);
+  const [atozasSsoEnabled, setAtozasSsoEnabled] = useState(() => getRuntimeConfig().atozasSsoEnabled !== false);
   const [atozasAutoRedirect, setAtozasAutoRedirect] = useState(() => getRuntimeConfig().atozasAutoRedirect === true);
   const [signupStep, setSignupStep] = useState(SIGNUP_STEPS.DETAILS);
   const { login, requestOtp, register, googleAuth } = useAuth();
@@ -316,14 +316,16 @@ export default function AuthPage({ initialMode = 'login' }) {
         </button>
       )}
 
-      <a
-        href={`/api/auth/atozas?returnTo=%2Fhome&method=atozas&t=${Date.now()}`}
-        onClick={(e) => { e.preventDefault(); startAtozasLogin('atozas'); }}
-        className="auth-page__atozas-btn"
-      >
-        <span className="auth-page__atozas-mark" aria-hidden="true">A</span>
-        Continue with ATOZAS
-      </a>
+      {atozasSsoEnabled && (
+        <a
+          href={`/api/auth/atozas?returnTo=%2Fhome&method=atozas&t=${Date.now()}`}
+          onClick={(e) => { e.preventDefault(); startAtozasLogin('atozas'); }}
+          className="auth-page__atozas-btn"
+        >
+          <span className="auth-page__atozas-mark" aria-hidden="true">A</span>
+          Continue with ATOZAS
+        </a>
+      )}
 
       <button type="button" onClick={() => navigate('/')} className="auth-page__home-btn">
         <FiArrowLeft aria-hidden="true" />
