@@ -136,8 +136,39 @@ const sameEndpointHost = (left, right) => {
   }
 };
 
+/*
+ * ATOZAS can answer from another address with a redirect: the old address
+ * www.ucasaapp.com/atozaswebsite/sso now sends every request on to atozasindia.in/sso.
+ * Node's fetch turns a redirected POST into a GET with no body and drops the Authorization
+ * header when the host changes, so the token exchange ("Method not allowed. Use POST.") and
+ * userinfo both failed and nobody could log in. Redirects are followed here instead, with the
+ * same method, body and headers. The new address is given by the configured (trusted) one, and
+ * a request never goes from https to http.
+ */
+const MAX_REDIRECTS = 3;
+const SAME_REQUEST_REDIRECTS = new Set([301, 302, 307, 308]);
+
+const fetchKeepingRequest = async (url, options = {}) => {
+  let target = String(url);
+  for (let hop = 0; ; hop += 1) {
+    const response = await fetch(target, { ...options, redirect: 'manual' });
+    const location = SAME_REQUEST_REDIRECTS.has(response.status) ? response.headers.get('location') : '';
+    if (!location || hop >= MAX_REDIRECTS) return response;
+
+    let next;
+    try {
+      next = new URL(location, target);
+    } catch (_) {
+      return response;
+    }
+    const downgrade = target.startsWith('https:') && next.protocol !== 'https:';
+    if (downgrade || !/^https?:$/.test(next.protocol)) return response;
+    target = next.toString();
+  }
+};
+
 const fetchJson = async (url, options = {}) => {
-  const response = await fetch(url, options);
+  const response = await fetchKeepingRequest(url, options);
   const text = await response.text();
   let body = null;
   try {
