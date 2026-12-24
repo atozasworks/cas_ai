@@ -6,6 +6,7 @@ const adminController = require('../controllers/adminController');
 const blackSpotController = require('../controllers/blackSpotController');
 const hazardController = require('../controllers/hazardController');
 const ambulanceController = require('../controllers/ambulanceController');
+const legalController = require('../controllers/legalController');
 const { login, protectAdmin } = require('../middleware/adminAuth');
 const { validate, schemas } = require('../middleware/validate');
 const { AppError } = require('../middleware/errorHandler');
@@ -57,5 +58,15 @@ router.delete('/emergency-contacts/:id', adminController.deleteEmergencyContact)
 
 router.get('/settings', adminController.getSettings);
 router.put('/settings', adminController.updateSettings);
+
+// Legal & Policies: the Privacy Policy and the Terms & Conditions that users read.
+router.param('type', legalController.checkType);
+router.get('/legal', legalController.overview);
+router.get('/legal/:type', legalController.getForAdmin);
+router.put('/legal/:type/draft', legalController.saveDraft);
+router.delete('/legal/:type/draft', legalController.discardDraft);
+router.post('/legal/:type/publish', legalController.publish);
+router.get('/legal/:type/versions/:version', legalController.getVersion);
+router.post('/legal/:type/versions/:version/restore', legalController.restore);
 
 module.exports = router;

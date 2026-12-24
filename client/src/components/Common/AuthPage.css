@@ -591,3 +591,22 @@
     transform: none;
   }
 }
+
+/* Agreement line and links to the legal pages, under the login buttons. */
+.auth-page__legal {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  text-align: center;
+}
+
+.auth-page__legal-text {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+
+.auth-page__legal .legal-links-row a {
+  color: #93c5fd;
+}

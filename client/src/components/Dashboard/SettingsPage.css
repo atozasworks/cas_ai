@@ -500,3 +500,8 @@
     justify-content: flex-start;
   }
 }
+
+/* Links to the Privacy Policy and the Terms & Conditions, under the last section. */
+.settings-page__legal {
+  margin-top: 20px;
+}

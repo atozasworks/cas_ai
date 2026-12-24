@@ -1,0 +1,218 @@
+/* Admin panel > Legal & Policies. Built on the classes of styles/admin.css. */
+.admin-legal__tabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.admin-legal__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-legal__tab.is-active {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 1px #2563eb;
+}
+
+.admin-legal__tab-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.admin-legal__tab-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-legal__head {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.admin-legal__head .admin-btn {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-legal__unsaved {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #d97706;
+}
+
+.admin-legal__modes {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-primary);
+}
+
+.admin-legal__mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-legal__mode.is-active {
+  background: #2563eb;
+  color: #fff;
+}
+
+.admin-legal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-legal__form .admin-field-label,
+.admin-legal__note-field {
+  display: block;
+}
+
+.admin-legal__note-field {
+  margin-top: 14px;
+}
+
+.admin-legal__form .admin-field-label input,
+.admin-legal__form .admin-field-label textarea,
+.admin-legal__note-field input {
+  margin-top: 6px;
+}
+
+.admin-panel textarea.admin-legal__text {
+  min-height: 320px;
+  resize: vertical;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.admin-legal__help {
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-primary);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.admin-legal__help summary {
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.admin-legal__help ul {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-legal__help li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+}
+
+.admin-legal__help code {
+  flex: 0 0 auto;
+  min-width: 44px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 12px;
+  white-space: pre;
+}
+
+.admin-legal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.admin-legal__actions .admin-btn {
+  min-height: 40px;
+}
+
+.admin-legal__publish {
+  margin-left: auto;
+}
+
+/* The page as users will see it. */
+.admin-legal__preview {
+  border: 1px dashed var(--border-color);
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--bg-primary);
+}
+
+.admin-legal__preview .legal-page__card {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.admin-legal__preview--modal {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.admin-modal.admin-legal__viewer {
+  max-width: 860px;
+}
+
+.admin-legal__note {
+  max-width: 280px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .admin-legal__tabs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 639px) {
+  .admin-legal__actions .admin-btn {
+    flex: 1 1 auto;
+  }
+
+  .admin-legal__publish {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .admin-legal__preview {
+    padding: 6px;
+  }
+}

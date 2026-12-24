@@ -63,6 +63,14 @@ export const adminAPI = {
   deleteEmergencyContact: (id) => adminClient.delete(`/admin/emergency-contacts/${id}`),
   getSettings: () => adminClient.get('/admin/settings'),
   updateSettings: (data) => adminClient.put('/admin/settings', data),
+  // Legal & Policies: type is 'privacy' or 'terms'
+  getLegalOverview: () => adminClient.get('/admin/legal'),
+  getLegal: (type) => adminClient.get(`/admin/legal/${type}`),
+  saveLegalDraft: (type, text) => adminClient.put(`/admin/legal/${type}/draft`, text),
+  discardLegalDraft: (type) => adminClient.delete(`/admin/legal/${type}/draft`),
+  publishLegal: (type, text) => adminClient.post(`/admin/legal/${type}/publish`, text),
+  getLegalVersion: (type, version) => adminClient.get(`/admin/legal/${type}/versions/${version}`),
+  restoreLegalVersion: (type, version) => adminClient.post(`/admin/legal/${type}/versions/${version}/restore`),
 };
 
 export const ADMIN_STORAGE = { token: ADMIN_TOKEN_KEY, user: ADMIN_USER_KEY };

@@ -31,8 +31,11 @@ export const INDIAN_LANGUAGES = [
 ];
 export const OTHER_LANGUAGES = getAllLanguages().filter(({ code }) => !INDIAN_LANGUAGES.some((l) => l.code === code));
 
-const match = createMatcher(catalog.strings);
-const known = new Set(catalog.strings);
+// catalog.lazy: the long legal pages. Known like the rest, but translated only when they are on
+// the screen, never ahead of time (see load).
+const everyText = [...catalog.strings, ...(catalog.lazy || [])];
+const match = createMatcher(everyText);
+const known = new Set(everyText);
 const listeners = new Set();
 const memory = {}; // language -> Map(English text -> translation)
 let matches = new Map();

@@ -804,3 +804,13 @@
 [data-theme="dark"] .landing-page__modal-footer { background: #0f172a; }
 [data-theme="dark"] .landing-page__modal-divider { background: #334155; }
 [data-theme="dark"] .landing-page__code { background: #334155; color: #e2e8f0; }
+
+/* Links to the Privacy Policy and the Terms & Conditions. */
+.landing-page__footer-legal {
+  margin-top: 0.75rem;
+}
+
+.landing-page__modal-legal {
+  justify-content: flex-start;
+  margin-top: 0.25rem;
+}

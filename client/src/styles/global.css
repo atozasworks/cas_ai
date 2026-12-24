@@ -1361,3 +1361,23 @@ input:focus, textarea:focus, select:focus {
 .score-badge.is-earned { border-color: #22c55e; }
 .score-badge.is-earned > span { filter: none; opacity: 1; }
 .score-unit { font-style: normal; }
+
+/* Links to the Privacy Policy and the Terms & Conditions (login, landing and settings pages). */
+.legal-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  font-size: 0.85rem;
+}
+
+.legal-links-row a {
+  color: var(--accent-blue);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.legal-links-row a:hover,
+.legal-links-row a:focus-visible {
+  text-decoration: underline;
+}

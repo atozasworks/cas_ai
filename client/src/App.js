@@ -41,8 +41,10 @@ import AdminHazards from './components/Admin/AdminHazards';
 import AdminAmbulances from './components/Admin/AdminAmbulances';
 import AdminEmergencyContacts from './components/Admin/AdminEmergencyContacts';
 import AdminSettings from './components/Admin/AdminSettings';
+import AdminLegal from './components/Admin/AdminLegal';
 import MobileTrackScreen from './components/Mobile/MobileTrackScreen';
 import PwaInstallBanner from './components/Common/PwaInstallBanner';
+import LegalPage from './components/Legal/LegalPage';
 import { useIsMobile } from './hooks/useIsMobile';
 
 function PrivateRoute({ children }) {
@@ -166,6 +168,7 @@ function AppRoutes() {
           <Route path="hazards" element={<AdminHazards />} />
           <Route path="ambulances" element={<AdminAmbulances />} />
           <Route path="emergency-contacts" element={<AdminEmergencyContacts />} />
+          <Route path="legal" element={<AdminLegal />} />
           <Route path="settings" element={<AdminSettings />} />
           <Route path="*" element={<Navigate to="/home/admin/panel" replace />} />
         </Route>
@@ -192,6 +195,8 @@ function AppRoutes() {
           <PrivateRoute><SafeReachPage /></PrivateRoute>
         } />
         <Route path="/accident-help" element={<AccidentHelpPage standalone={!isAuthenticated} />} />
+        <Route path="/privacy" element={<LegalPage doc="privacy" />} />
+        <Route path="/terms" element={<LegalPage doc="terms" />} />
         <Route path="/black-spots" element={
           <PrivateRoute><ReportDangerPage /></PrivateRoute>
         } />

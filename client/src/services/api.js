@@ -136,6 +136,17 @@ export const getSharedTrip = async (token) => {
   }));
 };
 
+/**
+ * The published Privacy Policy ('privacy') or Terms & Conditions ('terms'). Open to everyone, so
+ * nothing about this browser's login is sent. `document` is null while nothing was published.
+ */
+export const getLegalDocument = async (type) => {
+  const { apiUrl } = await loadRuntimeConfig();
+  return parseSameOriginJson(await fetch(`${apiUrl}/legal/${encodeURIComponent(type)}`, {
+    cache: 'no-store', credentials: 'omit',
+  }));
+};
+
 export const aiAPI = {
   chat: (message, drivingContext) => api.post('/ai/chat', { message, drivingContext }),
 };

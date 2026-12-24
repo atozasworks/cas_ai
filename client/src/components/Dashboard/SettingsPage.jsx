@@ -7,6 +7,7 @@ import { MAX_EMERGENCY_CONTACTS } from '../../utils/emergency';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import LanguageSelect from '../Common/LanguageSelect';
+import LegalLinks from '../Common/LegalLinks';
 import './SettingsPage.css';
 
 /** Number, name and purpose of a section, so each one is recognised at a glance. */
@@ -456,6 +457,8 @@ export default function SettingsPage() {
           </SectionHead>
         </section>
       </div>
+
+      <LegalLinks className="settings-page__legal" />
     </div>
   );
 }

@@ -35,6 +35,14 @@ const KANNADA = {
 const strings = new Set(EXTRA);
 const kannada = {};
 
+/**
+ * The Privacy Policy and the Terms are long. Their texts go into a list of their own, which is
+ * translated only when someone opens those pages, so they never hold up the safety texts.
+ */
+const LAZY_DIR = `${path.sep}components${path.sep}Legal${path.sep}`;
+const lazy = new Set();
+let found = strings; // where the texts of the file being read go
+
 function clean(text) {
   if (typeof text !== 'string' || text.includes('\n')) return null;
   const core = splitText(text)[1];
@@ -44,13 +52,13 @@ function clean(text) {
 }
 function add(text) {
   const core = clean(text);
-  if (core) strings.add(core);
+  if (core) found.add(core);
 }
 /** Text written in code, where class names and keys are strings too. */
 function addLoose(text) {
   const core = clean(text);
   if (!core || /[=<>]|\w;\S|\w\(|^\w+[-_:]\w+$|\.(js|css|png|jpg|svg)$/.test(core)) return;
-  if ((/^[A-Z][a-z]/.test(core) || /^[A-Z{\d].* /.test(core) || /^[A-Z ]{3,}$/.test(core))) strings.add(core);
+  if ((/^[A-Z][a-z]/.test(core) || /^[A-Z{\d].* /.test(core) || /^[A-Z ]{3,}$/.test(core))) found.add(core);
 }
 
 const template = (node) => node.quasis.map((q, i) => q.value.cooked + (i < node.expressions.length ? `{${i}}` : '')).join('');
@@ -132,6 +140,7 @@ function files(dir) {
 const parse = (file) => parser.parse(fs.readFileSync(file, 'utf8'), { sourceType: 'unambiguous', plugins: ['jsx'] });
 
 files(SRC).sort().forEach((file) => {
+  found = file.includes(LAZY_DIR) ? lazy : strings;
   traverse(parse(file), {
     ImportDeclaration: (p) => p.skip(),
     CallExpression(p) {
@@ -161,6 +170,8 @@ files(SRC).sort().forEach((file) => {
   });
 });
 
+found = strings;
+
 if (fs.existsSync(SERVER)) {
   files(SERVER).sort().forEach((file) => {
     traverse(parse(file), {
@@ -182,7 +193,8 @@ if (fs.existsSync(SERVER)) {
 
 Object.entries(KANNADA).forEach(([en, kn]) => { if (strings.has(en)) kannada[en] = kn; });
 const sorted = Object.fromEntries(Object.keys(kannada).sort().map((k) => [k, kannada[k]]));
-const json = `${JSON.stringify({ strings: [...strings].sort(), kn: sorted }, null, 1)}\n`;
+const onDemand = [...lazy].filter((text) => !strings.has(text)).sort();
+const json = `${JSON.stringify({ strings: [...strings].sort(), lazy: onDemand, kn: sorted }, null, 1)}\n`;
 const before = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n') : '';
 if (before !== json) fs.writeFileSync(OUT, json);
-console.log(`[i18n] ${strings.size} texts, ${Object.keys(kannada).length} with checked Kannada`);
+console.log(`[i18n] ${strings.size} texts, ${onDemand.length} more on the legal pages, ${Object.keys(kannada).length} with checked Kannada`);

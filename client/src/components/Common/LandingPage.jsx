@@ -16,6 +16,7 @@ import {
 import { useTheme } from '../../hooks/useTheme';
 import ThemeToggle from './ThemeToggle';
 import LanguageSelect from './LanguageSelect';
+import LegalLinks from './LegalLinks';
 import './LandingPage.css';
 
 const DEFAULT_GITHUB_REPO_URL = 'https://github.com/atozasworks/cas_ai';
@@ -185,6 +186,7 @@ export default function LandingPage() {
           <div>Powered by ATOZAS</div>
           <div>Open Source — Built with care for Road Safety</div>
         </div>
+        <LegalLinks className="landing-page__footer-legal" />
       </footer>
 
       {legalOpen && (
@@ -216,8 +218,9 @@ export default function LandingPage() {
               </p>
               <h3 className="landing-page__modal-subheading">Privacy &amp; Terms</h3>
               <p className="landing-page__modal-para">
-                By using this application you agree to the applicable privacy and terms documents for this deployment.
+                By using this application you agree to our Privacy Policy and our Terms &amp; Conditions.
               </p>
+              <LegalLinks className="landing-page__modal-legal" />
             </div>
 
             <div className="landing-page__modal-divider" />

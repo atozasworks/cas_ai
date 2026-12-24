@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { FiShield, FiMail, FiLock, FiUser, FiPhone, FiArrowLeft } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { getRuntimeConfig, loadRuntimeConfig, startAtozasLogin } from '../../services/runtimeConfig';
+import LegalLinks from './LegalLinks';
 import './AuthPage.css';
 
 // Sign-up steps: 'details' (google + name, email, phone) -> 'otp' -> done
@@ -452,6 +453,11 @@ export default function AuthPage({ initialMode = 'login' }) {
         </div>
 
         {isLogin ? renderLogin() : renderSignup()}
+
+        <div className="auth-page__legal">
+          <p className="auth-page__legal-text">By continuing, you agree to our terms and our privacy policy.</p>
+          <LegalLinks />
+        </div>
 
         {process.env.NODE_ENV === 'development' && !isGoogleOriginAllowed() && (
           <p className="auth-page__origin-warn" role="alert">

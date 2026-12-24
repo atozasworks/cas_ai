@@ -5,6 +5,7 @@ import {
   FiAlertOctagon,
   FiArrowLeft,
   FiAlertTriangle,
+  FiFileText,
   FiGrid,
   FiLogOut,
   FiMapPin,
@@ -28,6 +29,7 @@ const navItems = [
   { to: '/home/admin/hazards', icon: FiAlertOctagon, label: 'Hazards' },
   { to: '/home/admin/ambulances', icon: FiTruck, label: 'Ambulances' },
   { to: '/home/admin/emergency-contacts', icon: FiPhone, label: 'Emergency Contacts' },
+  { to: '/home/admin/legal', icon: FiFileText, label: 'Legal & Policies' },
   { to: '/home/admin/settings', icon: FiSettings, label: 'Settings' },
 ];
 
