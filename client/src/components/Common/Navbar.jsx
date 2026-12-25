@@ -9,6 +9,7 @@ import { FiShield, FiMap, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, 
 import toast from 'react-hot-toast';
 import ThemeToggle from './ThemeToggle';
 import LanguageSelect from './LanguageSelect';
+import LogoutConfirm from './LogoutConfirm';
 
 const AVATAR_PREVIEW_SIZE = 220;
 const AVATAR_OUTPUT_SIZE = 256;
@@ -21,6 +22,7 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const [showDropdown, setShowDropdown] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [avatarImage, setAvatarImage] = useState('');
   const [avatarHover, setAvatarHover] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
@@ -362,7 +364,7 @@ export default function Navbar() {
 
                 {/* Logout */}
                 <button
-                  onClick={() => { logout(); setShowDropdown(false); }}
+                  onClick={() => { setShowDropdown(false); setLogoutConfirmOpen(true); }}
                   style={{ ...styles.dropdownItem, color: '#ef4444' }}
                 >
                   <FiLogOut style={{ fontSize: 16 }} />
@@ -385,6 +387,12 @@ export default function Navbar() {
           ))}
         </nav>
       )}
+
+      <LogoutConfirm
+        open={logoutConfirmOpen}
+        onCancel={() => setLogoutConfirmOpen(false)}
+        onConfirm={() => { setLogoutConfirmOpen(false); logout(); }}
+      />
 
       {avatarModalOpen && (
         <div style={styles.avatarModalOverlay} onClick={handleAvatarModalCancel}>

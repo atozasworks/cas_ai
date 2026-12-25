@@ -20,6 +20,7 @@ import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useTheme } from '../../hooks/useTheme';
 import ThemeToggle from '../Common/ThemeToggle';
 import LanguageSelect from '../Common/LanguageSelect';
+import LogoutConfirm from '../Common/LogoutConfirm';
 
 const navItems = [
   { to: '/home/admin/panel', icon: FiGrid, label: 'Dashboard' },
@@ -39,12 +40,14 @@ export default function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   useEffect(() => {
     setSidebarOpen(false);
   }, [location.pathname]);
 
   const handleLogout = () => {
+    setLogoutConfirmOpen(false);
     logout();
     navigate('/home/admin/login', { replace: true });
   };
@@ -104,7 +107,7 @@ export default function AdminLayout() {
             <FiArrowLeft size={18} />
             Back to app
           </Link>
-          <button type="button" onClick={handleLogout} className="admin-logout">
+          <button type="button" onClick={() => setLogoutConfirmOpen(true)} className="admin-logout">
             <FiLogOut size={18} />
             Logout
           </button>
@@ -145,6 +148,12 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+
+      <LogoutConfirm
+        open={logoutConfirmOpen}
+        onCancel={() => setLogoutConfirmOpen(false)}
+        onConfirm={handleLogout}
+      />
     </div>
   );
 }
