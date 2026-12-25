@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { FiShield, FiMail, FiLock, FiUser, FiPhone, FiArrowLeft } from 'react-icons/fi';
+import { FiShield, FiMail, FiLock, FiUser, FiPhone, FiArrowLeft, FiSend } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { getRuntimeConfig, loadRuntimeConfig, startAtozasLogin } from '../../services/runtimeConfig';
 import LegalLinks from './LegalLinks';
-import './AuthPage.css';
+import AccentTitle from './AccentTitle';
+import carLine from './asset/login-car-line.svg';
+// AuthPage.css stays as it was: the admin login (Admin/AdminLogin.jsx) still uses it.
+import './LoginPage.css';
 
 // Sign-up steps: 'details' (google + name, email, phone) -> 'otp' -> done
 const SIGNUP_STEPS = { DETAILS: 'details', OTP: 'otp' };
@@ -150,6 +153,7 @@ export default function AuthPage({ initialMode = 'login' }) {
           theme: 'outline',
           size: 'large',
           text: 'continue_with',
+          shape: 'pill',
           width: googleBtnRef.current.offsetWidth || 340,
         });
       }
@@ -161,6 +165,7 @@ export default function AuthPage({ initialMode = 'login' }) {
           theme: 'outline',
           size: 'large',
           text: 'continue_with',
+          shape: 'pill',
           width: loginGoogleBtnRef.current.offsetWidth || 340,
         });
       }
@@ -263,13 +268,13 @@ export default function AuthPage({ initialMode = 'login' }) {
 
   /* ───── RENDER: LOGIN ───── */
   const renderLogin = () => (
-    <div className="auth-page__form">
-      <form onSubmit={handleLogin} className="auth-page__form-inner">
-        <div className="auth-page__input-group">
-          <FiMail className="auth-page__input-icon" aria-hidden="true" />
+    <div className="login-page__form">
+      <form onSubmit={handleLogin} className="login-page__form-inner">
+        <div className="login-page__input-group">
+          <FiMail className="login-page__input-icon" aria-hidden="true" />
           <input
             type="email"
-            className="auth-page__input"
+            className="login-page__input"
             placeholder="Email Address"
             value={form.email}
             onChange={update('email')}
@@ -277,11 +282,11 @@ export default function AuthPage({ initialMode = 'login' }) {
           />
         </div>
         {otpSent && (
-          <div className="auth-page__input-group">
-            <FiLock className="auth-page__input-icon" aria-hidden="true" />
+          <div className="login-page__input-group">
+            <FiLock className="login-page__input-icon" aria-hidden="true" />
             <input
               type="text"
-              className="auth-page__input"
+              className="login-page__input"
               placeholder="Enter OTP"
               value={form.otp}
               onChange={update('otp')}
@@ -291,27 +296,28 @@ export default function AuthPage({ initialMode = 'login' }) {
             />
           </div>
         )}
-        <button type="submit" className="auth-page__submit" disabled={submitting}>
+        <button type="submit" className="login-page__submit" disabled={submitting}>
+          {!submitting && !otpSent && <FiSend className="login-page__submit-icon" aria-hidden="true" />}
           {submitting ? 'Please wait...' : otpSent ? 'Sign In' : 'Send OTP'}
         </button>
       </form>
 
-      <div className="auth-page__divider">
-        <span className="auth-page__divider-line" />
-        <span className="auth-page__divider-text">or</span>
-        <span className="auth-page__divider-line" />
+      <div className="login-page__divider">
+        <span className="login-page__divider-line" />
+        <span className="login-page__divider-text">or</span>
+        <span className="login-page__divider-line" />
       </div>
 
       {atozasSsoEnabled ? (
         // With ATOZAS on, Google logs in at ATOZAS so the login works on every AtoZ app.
-        <button type="button" onClick={() => startAtozasLogin('google')} className="auth-page__google-fallback" style={{ cursor: 'pointer', opacity: 1 }}>
+        <button type="button" onClick={() => startAtozasLogin('google')} className="login-page__google-btn">
           <GoogleIcon />
           Continue with Google
         </button>
       ) : googleClientId ? (
-        <div ref={loginGoogleBtnRef} className="auth-page__google-wrap" />
+        <div ref={loginGoogleBtnRef} className="login-page__google-wrap" />
       ) : (
-        <button type="button" disabled className="auth-page__google-fallback">
+        <button type="button" disabled className="login-page__google-btn">
           <GoogleIcon />
           Google not configured
         </button>
@@ -321,14 +327,14 @@ export default function AuthPage({ initialMode = 'login' }) {
         <a
           href={`/api/auth/atozas?returnTo=%2Fhome&method=atozas&t=${Date.now()}`}
           onClick={(e) => { e.preventDefault(); startAtozasLogin('atozas'); }}
-          className="auth-page__atozas-btn"
+          className="login-page__atozas-btn"
         >
-          <span className="auth-page__atozas-mark" aria-hidden="true">A</span>
+          <span className="login-page__atozas-mark" aria-hidden="true">A</span>
           Continue with ATOZAS
         </a>
       )}
 
-      <button type="button" onClick={() => navigate('/')} className="auth-page__home-btn">
+      <button type="button" onClick={() => navigate('/')} className="login-page__home-btn">
         <FiArrowLeft aria-hidden="true" />
         Back to home
       </button>
@@ -337,57 +343,57 @@ export default function AuthPage({ initialMode = 'login' }) {
 
   /* ───── RENDER: SIGNUP DETAILS (Google + Name, Email, Phone — all visible) ───── */
   const renderSignupDetails = () => (
-    <div className="auth-page__form">
+    <div className="login-page__form">
       {googleClientId ? (
-        <div ref={googleBtnRef} className="auth-page__google-wrap" />
+        <div ref={googleBtnRef} className="login-page__google-wrap" />
       ) : (
-        <button type="button" disabled className="auth-page__google-fallback">
+        <button type="button" disabled className="login-page__google-btn">
           <GoogleIcon />
           Google not configured
         </button>
       )}
 
-      <div className="auth-page__divider">
-        <span className="auth-page__divider-line" />
-        <span className="auth-page__divider-text">or sign up with email</span>
-        <span className="auth-page__divider-line" />
+      <div className="login-page__divider">
+        <span className="login-page__divider-line" />
+        <span className="login-page__divider-text">or sign up with email</span>
+        <span className="login-page__divider-line" />
       </div>
 
-      <form onSubmit={handleDetailsSubmit} className="auth-page__form-inner">
-        <div className="auth-page__input-group">
-          <FiUser className="auth-page__input-icon" aria-hidden="true" />
+      <form onSubmit={handleDetailsSubmit} className="login-page__form-inner">
+        <div className="login-page__input-group">
+          <FiUser className="login-page__input-icon" aria-hidden="true" />
           <input
             type="text"
-            className="auth-page__input"
+            className="login-page__input"
             placeholder="Full Name *"
             value={form.name}
             onChange={update('name')}
             required
           />
         </div>
-        <div className="auth-page__input-group">
-          <FiMail className="auth-page__input-icon" aria-hidden="true" />
+        <div className="login-page__input-group">
+          <FiMail className="login-page__input-icon" aria-hidden="true" />
           <input
             type="email"
-            className="auth-page__input"
+            className="login-page__input"
             placeholder="Email Address *"
             value={form.email}
             onChange={update('email')}
             required
           />
         </div>
-        <div className="auth-page__input-group">
-          <FiPhone className="auth-page__input-icon" aria-hidden="true" />
+        <div className="login-page__input-group">
+          <FiPhone className="login-page__input-icon" aria-hidden="true" />
           <input
             type="tel"
-            className="auth-page__input"
+            className="login-page__input"
             placeholder="Phone Number *"
             value={form.phone}
             onChange={update('phone')}
             required
           />
         </div>
-        <button type="submit" className="auth-page__submit" disabled={submitting}>
+        <button type="submit" className="login-page__submit" disabled={submitting}>
           {submitting ? 'Sending OTP...' : 'Continue — Send OTP'}
         </button>
       </form>
@@ -396,19 +402,19 @@ export default function AuthPage({ initialMode = 'login' }) {
 
   /* ───── RENDER: SIGNUP OTP (verify & create account) ───── */
   const renderSignupOtp = () => (
-    <form onSubmit={handleVerifyAndCreate} className="auth-page__form">
-      <div className="auth-page__verified-badge">
+    <form onSubmit={handleVerifyAndCreate} className="login-page__form">
+      <div className="login-page__verified-badge">
         <FiUser aria-hidden="true" />
         <span>{form.name}</span>
       </div>
-      <p className="auth-page__info-text">
+      <p className="login-page__info-text">
         A 4-digit OTP has been sent to <strong>{form.email}</strong>
       </p>
-      <div className="auth-page__input-group">
-        <FiLock className="auth-page__input-icon" aria-hidden="true" />
+      <div className="login-page__input-group">
+        <FiLock className="login-page__input-icon" aria-hidden="true" />
         <input
           type="text"
-          className="auth-page__input"
+          className="login-page__input"
           placeholder="Enter 4-digit OTP"
           value={form.otp}
           onChange={update('otp')}
@@ -417,10 +423,10 @@ export default function AuthPage({ initialMode = 'login' }) {
           maxLength={4}
         />
       </div>
-      <button type="submit" className="auth-page__submit" disabled={submitting}>
+      <button type="submit" className="login-page__submit" disabled={submitting}>
         {submitting ? 'Creating Account...' : 'Verify & Create Account'}
       </button>
-      <button type="button" onClick={() => setSignupStep(SIGNUP_STEPS.DETAILS)} className="auth-page__back-btn">
+      <button type="button" onClick={() => setSignupStep(SIGNUP_STEPS.DETAILS)} className="login-page__back-btn">
         ← Back to details
       </button>
     </form>
@@ -436,31 +442,33 @@ export default function AuthPage({ initialMode = 'login' }) {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-page__bg" aria-hidden="true">
-        <span className="auth-page__orb auth-page__orb--1" />
-        <span className="auth-page__orb auth-page__orb--2" />
-        <span className="auth-page__orb auth-page__orb--3" />
+    <div className="login-page">
+      <div className="login-page__bg" aria-hidden="true">
+        <span className="login-page__art login-page__art--wave-left" />
+        <span className="login-page__art login-page__art--car" />
+        <span className="login-page__art login-page__art--wave-right" />
+        <span className="login-page__waves" />
       </div>
 
-      <div className="auth-page__card">
-        <div className="auth-page__header">
-          <div className="auth-page__shield">
-            <FiShield className="auth-page__shield-icon" aria-hidden="true" />
+      <div className="login-page__card">
+        <div className="login-page__header">
+          <div className="login-page__emblem" aria-hidden="true">
+            <FiShield className="login-page__emblem-icon" />
           </div>
-          <h1 className="auth-page__title">Collision Avoidance System</h1>
-          <p className="auth-page__subtitle">AI-Enhanced Real-Time Safety</p>
+          <img src={carLine} alt="" className="login-page__car-line" />
+          <AccentTitle className="login-page__title" text="Collision Avoidance System" />
+          <p className="login-page__subtitle">AI-Enhanced Real-Time Safety</p>
         </div>
 
         {isLogin ? renderLogin() : renderSignup()}
 
-        <div className="auth-page__legal">
-          <p className="auth-page__legal-text">By continuing, you agree to our terms and our privacy policy.</p>
+        <div className="login-page__legal">
+          <p className="login-page__legal-text">By continuing, you agree to our terms and our privacy policy.</p>
           <LegalLinks />
         </div>
 
         {process.env.NODE_ENV === 'development' && !isGoogleOriginAllowed() && (
-          <p className="auth-page__origin-warn" role="alert">
+          <p className="login-page__origin-warn" role="alert">
             Redirecting to <strong>{DEV_GOOGLE_ORIGIN}/login</strong> for Google Sign-In…
           </p>
         )}

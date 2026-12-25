@@ -1,16 +1,18 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { FiHeart, FiArrowRight } from 'react-icons/fi';
-import splashImage from './asset/ChatGPT Image Mar 6, 2026, 12_24_49 PM.png';
-import driveSmartImage from './asset/ChatGPT Image Mar 6, 2026, 12_59_16 PM.png';
+import { FiHeart, FiArrowLeft, FiArrowRight } from 'react-icons/fi';
+import AccentTitle from '../Common/AccentTitle';
+import carsImage from './asset/splash-cars.webp';
+import driveSmartImage from './asset/splash-drive.svg';
+import './SplashScreen.css';
 
 const SLIDES = [
   {
     id: 'app',
-    image: splashImage,
-    title: '',
-    subtitle: 'Collision Avoidance System',
+    image: carsImage,
+    title: 'Collision Avoidance System',
+    stacked: true,
+    subtitle: '',
     text: 'AI-enhanced real-time safety. Track your vehicle, get risk alerts, and drive with confidence.',
-    accent: 'var(--accent-blue)',
   },
   {
     id: 'driving',
@@ -18,7 +20,6 @@ const SLIDES = [
     title: 'Drive Smart',
     subtitle: 'Driving Safety',
     text: 'Every trip matters. Stay alert, follow speed limits, and keep a safe distance. Your safety is in your hands.',
-    accent: 'var(--accent-cyan)',
   },
   {
     id: 'safety',
@@ -26,7 +27,6 @@ const SLIDES = [
     title: 'Safety First',
     subtitle: 'Motivational',
     text: 'One safe decision today can save a life tomorrow. Be the driver you want others to be.',
-    accent: 'var(--accent-green)',
   },
 ];
 
@@ -67,12 +67,30 @@ export default function SplashScreen({ onFinish }) {
 
   const goToSlide = (index) => setCurrent(index);
 
+  const dots = (
+    <div className="splash-dots" role="tablist" aria-label="Slides">
+      {SLIDES.map((_, index) => (
+        <button
+          key={index}
+          type="button"
+          role="tab"
+          aria-selected={index === current}
+          aria-label={`Slide ${index + 1}`}
+          className={`splash-dot ${index === current ? 'splash-dot-active' : ''}`}
+          onClick={() => goToSlide(index)}
+        />
+      ))}
+    </div>
+  );
+
   return (
     <div
       className="splash-screen"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
+      <span className="splash-waves" aria-hidden="true" />
+
       <button
         type="button"
         className="splash-skip"
@@ -82,88 +100,84 @@ export default function SplashScreen({ onFinish }) {
         Skip
       </button>
 
-      <div className="splash-slider-wrap">
-        <button
-          type="button"
-          className="splash-arrow-side splash-arrow-left"
-          onClick={goPrev}
-          aria-label="Previous"
-          disabled={current === 0}
+      <div className="splash-slider" role="region" aria-label="Splash slides">
+        <div
+          className="splash-track"
+          style={{ transform: `translateX(-${current * 100}%)` }}
         >
-          ‹
-        </button>
-        {!isLast && (
-          <button
-            type="button"
-            className="splash-arrow-side splash-arrow-right"
-            onClick={goNext}
-            aria-label="Next"
-          >
-            ›
-          </button>
-        )}
-        <div className="splash-slider" role="region" aria-label="Splash slides">
-          <div
-            className="splash-track"
-            style={{ transform: `translateX(-${current * 100}%)` }}
-          >
           {SLIDES.map((slide, index) => {
             const Icon = slide.icon;
             return (
-            <div
-              key={slide.id}
-              className="splash-slide"
-              aria-hidden={index !== current}
-            >
-              <div className="splash-slide-inner">
-                <div
-                  className={`splash-icon-wrap ${slide.image ? 'splash-icon-wrap--image' : ''}`}
-                  style={slide.image ? undefined : { background: `linear-gradient(135deg, ${slide.accent}22, ${slide.accent}11)` }}
-                >
-                  {slide.image ? (
-                    <img src={slide.image} alt="" className="splash-slide-image" />
-                  ) : (
-                    <Icon style={{ fontSize: 56, color: slide.accent }} />
-                  )}
+              <div
+                key={slide.id}
+                className="splash-slide"
+                aria-hidden={index !== current}
+              >
+                <div className="splash-slide-inner">
+                  <div className={`splash-hero splash-hero--${slide.id}`}>
+                    {slide.image ? (
+                      <img src={slide.image} alt="" className="splash-hero-image" />
+                    ) : (
+                      <Icon className="splash-hero-icon" />
+                    )}
+                  </div>
+                  <AccentTitle as="h2" className="splash-title" text={slide.title} stacked={slide.stacked} />
+                  {slide.subtitle ? <p className="splash-subtitle">{slide.subtitle}</p> : null}
+                  <p className="splash-text">{slide.text}</p>
                 </div>
-                {slide.title ? <h2 className="splash-title">{slide.title}</h2> : null}
-                <p className="splash-subtitle">{slide.subtitle}</p>
-                <p className="splash-text">{slide.text}</p>
               </div>
-            </div>
-          );
-        })}
-          </div>
+            );
+          })}
         </div>
       </div>
 
+      {/* On the last slide the dots move up and "Get Started" takes their place; the back arrow floats. */}
       <div className="splash-footer">
-        <div className="splash-dots" role="tablist" aria-label="Slides">
-          {SLIDES.map((_, index) => (
-            <button
-              key={index}
-              type="button"
-              role="tab"
-              aria-selected={index === current}
-              aria-label={`Slide ${index + 1}`}
-              className={`splash-dot ${index === current ? 'splash-dot-active' : ''}`}
-              onClick={() => goToSlide(index)}
-            />
-          ))}
-        </div>
-
-        <div className="splash-actions">
-          {isLast && (
-            <button
-              type="button"
-              className="splash-btn-getstarted btn btn-primary"
-              onClick={goNext}
-            >
-              Get Started <FiArrowRight style={{ marginLeft: 6 }} />
-            </button>
+        <div className="splash-nav">
+          {isLast ? dots : (
+            <>
+              <button
+                type="button"
+                className="splash-arrow splash-arrow-left"
+                onClick={goPrev}
+                aria-label="Previous"
+                disabled={current === 0}
+              >
+                <FiArrowLeft />
+              </button>
+              <button
+                type="button"
+                className="splash-arrow splash-arrow-right"
+                onClick={goNext}
+                aria-label="Next"
+              >
+                <FiArrowRight />
+              </button>
+            </>
           )}
         </div>
+
+        {isLast ? (
+          <button
+            type="button"
+            className="splash-btn-getstarted"
+            onClick={goNext}
+          >
+            Get Started <FiArrowRight />
+          </button>
+        ) : dots}
       </div>
+
+      {isLast && (
+        <button
+          type="button"
+          className="splash-arrow splash-arrow-left splash-arrow-float"
+          onClick={goPrev}
+          aria-label="Previous"
+        >
+          <FiArrowLeft />
+        </button>
+      )}
     </div>
   );
 }

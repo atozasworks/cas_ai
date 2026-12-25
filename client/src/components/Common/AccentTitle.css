@@ -1,0 +1,26 @@
+/* Title with an accent-coloured last word (AccentTitle.jsx). */
+.accent-title {
+  position: relative;
+}
+
+/* The real, translated text: read by screen readers, not seen. */
+.accent-title__source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.accent-title__accent {
+  background: linear-gradient(90deg, #a855f7 0%, #9b5cff 55%, #c56bff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #a855f7;
+}
+
+.accent-title--stacked .accent-title__accent {
+  display: block;
+}

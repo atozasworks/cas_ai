@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 226" fill="none">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f9bff"/>
+      <stop offset="1" stop-color="#1767f2"/>
+    </linearGradient>
+  </defs>
+  <!-- driver -->
+  <circle cx="100" cy="30" r="25" fill="#45adff"/>
+  <!-- wheel rim -->
+  <circle cx="100" cy="142" r="68" stroke="url(#g)" stroke-width="20"/>
+  <!-- hands at ten and two -->
+  <path d="M38.4 113.3 A68 68 0 0 1 61 86.3" stroke="#5fc4ff" stroke-width="22"/>
+  <path d="M139 86.3 A68 68 0 0 1 161.6 113.3" stroke="#5fc4ff" stroke-width="22"/>
+  <!-- spokes and hub, with the hub hole -->
+  <path fill="url(#g)" fill-rule="evenodd" d="M38 134 Q100 110 162 134 L162 152 Q130 148 114 164 L111 204 L89 204 L86 164 Q70 148 38 152 Z M100 132 a11 11 0 1 0 0.01 0 Z"/>
+</svg>
