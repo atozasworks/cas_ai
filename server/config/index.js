@@ -118,6 +118,25 @@ const googleClientIds = Array.from(new Set([
   ...googleClientIdByOrigin.values(),
 ].map((id) => String(id || '').trim()).filter(Boolean)));
 
+/*
+ * Production ATOZAS login moved from www.ucasaapp.com/atozaswebsite/sso to atozasindia.in/sso.
+ * The old address is now answered by this app itself (the React page), so a server whose .env
+ * still had it sent every login button (OTP, Google, ATOZAS) back to /home with nobody signed
+ * in. A .env with the old address is read as the new one.
+ */
+const MOVED_ATOZAS_SSO = /^https?:\/\/(?:www\.)?ucasaapp\.com\/atozaswebsite\/sso(?=[/?#]|$)/i;
+const ATOZAS_SSO_NOW = 'https://atozasindia.in/sso';
+let warnedMovedAtozas = false;
+const atozasAddress = (key) => {
+  const raw = String(process.env[key] || '').trim();
+  if (!MOVED_ATOZAS_SSO.test(raw)) return raw;
+  if (!warnedMovedAtozas) {
+    warnedMovedAtozas = true;
+    console.warn(`${key} in server/.env has the old ATOZAS address; ${ATOZAS_SSO_NOW} is used instead. Correct the ATOZAS_* addresses in server/.env.`);
+  }
+  return raw.replace(MOVED_ATOZAS_SSO, ATOZAS_SSO_NOW);
+};
+
 const config = {
   server: {
     port: parseInt(process.env.PORT, 10) || 5000,
@@ -186,17 +205,17 @@ const config = {
   atozas: {
     enabled: process.env.ATOZAS_SSO_ENABLED === 'true',
     autoRedirect: process.env.ATOZAS_AUTO_REDIRECT === 'true',
-    issuer: String(process.env.ATOZAS_ISSUER || '').trim().replace(/\/+$/, ''),
+    issuer: atozasAddress('ATOZAS_ISSUER').replace(/\/+$/, ''),
     clientId: String(process.env.ATOZAS_CLIENT_ID || '').trim() === 'ucasapp'
       ? 'ucasaapp'
       : String(process.env.ATOZAS_CLIENT_ID || '').trim(),
     clientSecret: String(process.env.ATOZAS_CLIENT_SECRET || '').trim(),
     redirectUri: String(process.env.ATOZAS_REDIRECT_URI || '').trim(),
     scope: String(process.env.ATOZAS_SCOPE || 'openid email profile').trim(),
-    authorizeUrl: String(process.env.ATOZAS_AUTHORIZE_URL || '').trim(),
-    tokenUrl: String(process.env.ATOZAS_TOKEN_URL || '').trim(),
-    userinfoUrl: String(process.env.ATOZAS_USERINFO_URL || '').trim(),
-    revokeUrl: String(process.env.ATOZAS_REVOKE_URL || '').trim(),
+    authorizeUrl: atozasAddress('ATOZAS_AUTHORIZE_URL'),
+    tokenUrl: atozasAddress('ATOZAS_TOKEN_URL'),
+    userinfoUrl: atozasAddress('ATOZAS_USERINFO_URL'),
+    revokeUrl: atozasAddress('ATOZAS_REVOKE_URL'),
     tokenAuthStyle: String(process.env.ATOZAS_TOKEN_AUTH_STYLE || 'body').trim().toLowerCase(),
     homepageKey: String(process.env.ATOZAS_HOMEPAGE_KEY || '').trim(),
     sessionCookieName: String(process.env.ATOZAS_SESSION_COOKIE_NAME || 'cas_atozas_sid').trim(),
