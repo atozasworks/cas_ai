@@ -30,6 +30,9 @@ const KANNADA = {
   Report: 'ವರದಿ ಮಾಡಿ',
   'All Clear': 'ಅಪಾಯ ಇಲ್ಲ',
   'All clear': 'ಅಪಾಯ ಇಲ್ಲ',
+  // "Make" is the vehicle's manufacturer here; on its own it gets translated as the verb.
+  'Select Make': 'ತಯಾರಕರನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+  'Enter Make': 'ತಯಾರಕರ ಹೆಸರು ನಮೂದಿಸಿ',
 };
 
 const strings = new Set(EXTRA);

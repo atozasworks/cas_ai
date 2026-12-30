@@ -12,6 +12,10 @@ export default function SearchableDropdown({
   allowCustom = false,
   className = '',
   emptyMessage = 'No matches found',
+  /** An option that stays in the list whatever is searched for, such as "Other". */
+  pinned = '',
+  /** The options are names (makes, models): they are shown as they are in every language. */
+  keepNames = false,
 }) {
   const listboxId = useId();
   const [open, setOpen] = useState(false);
@@ -25,10 +29,10 @@ export default function SearchableDropdown({
   );
 
   const filtered = useMemo(() => {
-    const term = (open ? query : value || '').trim().toLowerCase();
+    const term = (open ? query : '').trim().toLowerCase();
     if (!term) return normalizedOptions;
-    return normalizedOptions.filter((opt) => opt.toLowerCase().includes(term));
-  }, [normalizedOptions, open, query, value]);
+    return normalizedOptions.filter((opt) => opt === pinned || opt.toLowerCase().includes(term));
+  }, [normalizedOptions, open, query, pinned]);
 
   useEffect(() => {
     if (!open) setQuery(value || '');
@@ -48,10 +52,11 @@ export default function SearchableDropdown({
     };
   }, []);
 
+  /** The list opens complete: what is chosen shows as the hint, and typing searches. */
   const openDropdown = () => {
     if (disabled) return;
     setOpen(true);
-    setQuery(value || '');
+    setQuery(allowCustom ? value || '' : '');
   };
 
   const closeDropdown = () => setOpen(false);
@@ -68,7 +73,7 @@ export default function SearchableDropdown({
   };
 
   const selectOption = (opt) => {
-    onChange(opt);
+    onChange(opt, query.trim());
     setQuery(opt);
     closeDropdown();
   };
@@ -124,7 +129,7 @@ export default function SearchableDropdown({
         type="text"
         role="combobox"
         className="searchable-dropdown-input"
-        placeholder={placeholder}
+        placeholder={open && value && !allowCustom ? value : placeholder}
         value={displayValue}
         onChange={handleChange}
         onFocus={handleFocus}
@@ -159,6 +164,7 @@ export default function SearchableDropdown({
                 role="option"
                 aria-selected={opt === value}
                 className={opt === value ? 'is-selected' : ''}
+                translate={keepNames && opt !== pinned ? 'no' : undefined}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => selectOption(opt)}
               >

@@ -1,6 +1,14 @@
 const Vehicle = require('../models/Vehicle');
 const { AppError, asyncHandler } = require('../middleware/errorHandler');
 const ambulanceService = require('../services/ambulanceService');
+const vehicleCatalogService = require('../services/vehicleCatalogService');
+const { resolveVehicle, toPublic } = require('../utils/vehicleCatalog');
+
+// GET /vehicles/catalog[?type=suv[&make=Hyundai]] — the vehicle types, and the makes and models of each
+exports.getCatalog = asyncHandler(async (req, res) => {
+  const catalog = await vehicleCatalogService.getCatalog();
+  res.json({ success: true, ...toPublic(catalog, req.query) });
+});
 
 exports.createVehicle = asyncHandler(async (req, res, next) => {
   const plateNumber = String(req.body.plateNumber || '').trim().toUpperCase().replace(/\s+/g, '');
@@ -8,13 +16,20 @@ exports.createVehicle = asyncHandler(async (req, res, next) => {
     return next(new AppError('Plate number is required', 400));
   }
 
+  // The make and model are saved as the catalogue spells them; one it does not have is kept as typed.
+  const chosen = resolveVehicle(await vehicleCatalogService.getCatalog(), req.body);
+  if (!chosen) {
+    return next(new AppError('Unknown vehicle type', 400));
+  }
+
   const ownerId = req.user._id;
   const payload = {
     owner: ownerId,
     plateNumber,
-    type: req.body.type,
-    make: req.body.make,
-    model: req.body.model,
+    type: chosen.type,
+    category: chosen.category,
+    make: chosen.make,
+    model: chosen.model,
     phone: req.body.phone,
     isActive: true,
     isOnline: false,
@@ -32,6 +47,7 @@ exports.createVehicle = asyncHandler(async (req, res, next) => {
     vehicle.ambulanceApproval = 'pending';
     vehicle.plateNumber = plateNumber;
     vehicle.type = payload.type ?? vehicle.type;
+    vehicle.category = payload.category ?? vehicle.category;
     vehicle.make = payload.make ?? vehicle.make;
     vehicle.model = payload.model ?? vehicle.model;
     vehicle.phone = payload.phone ?? vehicle.phone;
@@ -85,16 +101,40 @@ exports.getVehicle = asyncHandler(async (req, res, next) => {
   res.json({ success: true, vehicle });
 });
 
-/** Owner, type, plate number and approval cannot be changed here. */
+/** Owner, plate number and approval cannot be changed here. The type follows the chosen category. */
 const EDITABLE = ['make', 'model', 'phone', 'year', 'color', 'dimensions'];
 
 exports.updateVehicle = asyncHandler(async (req, res, next) => {
+  const mine = { _id: req.params.id, owner: req.user._id };
   const changes = Object.fromEntries(EDITABLE.filter((k) => req.body[k] !== undefined).map((k) => [k, req.body[k]]));
-  const vehicle = await Vehicle.findOneAndUpdate(
-    { _id: req.params.id, owner: req.user._id },
-    { $set: changes },
-    { new: true, runValidators: true }
-  );
+
+  if (['category', 'make', 'model'].some((k) => req.body[k] !== undefined)) {
+    const current = await Vehicle.findOne(mine).select('type category make model').lean();
+    if (!current) {
+      return next(new AppError('Vehicle not found', 404));
+    }
+    const chosen = resolveVehicle(await vehicleCatalogService.getCatalog(), {
+      category: req.body.category ?? current.category,
+      type: current.type,
+      make: req.body.make ?? current.make,
+      model: req.body.model ?? current.model,
+    });
+    if (!chosen) {
+      return next(new AppError('Unknown vehicle type', 400));
+    }
+    if (req.body.category !== undefined) {
+      changes.category = chosen.category;
+      if (chosen.type !== current.type) {
+        changes.type = chosen.type;
+        // Another kind of vehicle now: an approval given to the ambulance it was does not count.
+        changes.ambulanceApproval = 'pending';
+      }
+    }
+    if (req.body.make !== undefined) changes.make = chosen.make;
+    if (req.body.model !== undefined) changes.model = chosen.model;
+  }
+
+  const vehicle = await Vehicle.findOneAndUpdate(mine, { $set: changes }, { new: true, runValidators: true });
 
   if (!vehicle) {
     return next(new AppError('Vehicle not found', 404));

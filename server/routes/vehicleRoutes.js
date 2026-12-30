@@ -15,10 +15,11 @@ router.param('id', (req, res, next, id) => (
 
 router.post('/', validate(schemas.vehicleCreate), vehicleController.createVehicle);
 router.get('/', vehicleController.getMyVehicles);
+router.get('/catalog', validate(schemas.vehicleCatalogQuery, 'query'), vehicleController.getCatalog);
 router.get('/nearby', vehicleController.getNearbyOnlineVehicles);
 router.get('/map-all', vehicleController.getAllMapVehicles);
 router.get('/:id', vehicleController.getVehicle);
-router.patch('/:id', vehicleController.updateVehicle);
+router.patch('/:id', validate(schemas.vehicleUpdate), vehicleController.updateVehicle);
 router.post('/:id/siren', positionLimit, validate(schemas.siren), vehicleController.siren);
 router.delete('/:id', vehicleController.deleteVehicle);
 

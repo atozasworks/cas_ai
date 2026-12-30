@@ -19,6 +19,11 @@ const vehicleSchema = new mongoose.Schema({
     enum: ['car', 'truck', 'motorcycle', 'bus', 'emergency', 'bicycle'],
     required: true,
   },
+  /**
+   * The vehicle type the user chose, a key of the vehicle catalogue ('suv', 'scooter', 'tractor' …).
+   * `type` above is its broad class. Vehicles saved before the catalogue have no category.
+   */
+  category: { type: String, trim: true, lowercase: true, maxlength: 40 },
   /** Only for type 'emergency': the admin must approve it before its siren warns drivers. */
   ambulanceApproval: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
   make: { type: String, trim: true },

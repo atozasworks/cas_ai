@@ -60,14 +60,36 @@ const schemas = {
     name: Joi.string().min(2).max(100).required(),
   }),
 
+  // `category` is the vehicle type the user chose (a key of the vehicle catalogue). Older
+  // versions of the app send only `type`, its broad class, so either one is enough.
   vehicleCreate: Joi.object({
     plateNumber: Joi.string().min(2).max(20).required(),
-    type: Joi.string().valid('car', 'truck', 'motorcycle', 'bus', 'emergency', 'bicycle').required(),
-    make: Joi.string().max(50).optional(),
-    model: Joi.string().max(50).optional(),
+    type: Joi.string().valid('car', 'truck', 'motorcycle', 'bus', 'emergency', 'bicycle').optional(),
+    category: Joi.string().trim().lowercase().pattern(/^[a-z0-9_]{2,40}$/).optional(),
+    make: Joi.string().trim().max(50).optional(),
+    model: Joi.string().trim().max(50).optional(),
     phone: Joi.string().pattern(/^\+?[\d\s-]{7,15}$/).required(),
     year: Joi.number().integer().min(1900).max(2030).optional(),
     color: Joi.string().max(30).optional(),
+  }).or('type', 'category'),
+
+  vehicleUpdate: Joi.object({
+    category: Joi.string().trim().lowercase().pattern(/^[a-z0-9_]{2,40}$/).optional(),
+    make: Joi.string().trim().max(50).allow('').optional(),
+    model: Joi.string().trim().max(50).allow('').optional(),
+    phone: Joi.string().pattern(/^\+?[\d\s-]{7,15}$/).optional(),
+    year: Joi.number().integer().min(1900).max(2030).optional(),
+    color: Joi.string().max(30).allow('').optional(),
+    dimensions: Joi.object({
+      length: Joi.number().positive().max(40),
+      width: Joi.number().positive().max(10),
+      height: Joi.number().positive().max(10),
+    }).optional(),
+  }),
+
+  vehicleCatalogQuery: Joi.object({
+    type: Joi.string().trim().lowercase().max(40).optional(),
+    make: Joi.string().trim().max(50).optional(),
   }),
 
   locationUpdate: Joi.object({

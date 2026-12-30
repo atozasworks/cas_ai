@@ -89,6 +89,8 @@ export const vehicleAPI = {
   create: (data) => api.post('/vehicles', data),
   getAll: () => api.get('/vehicles'),
   getAllForMap: () => api.get('/vehicles/map-all'),
+  /** The vehicle types and, for each, its makes and their models. */
+  getCatalog: () => api.get('/vehicles/catalog'),
   getById: (id) => api.get(`/vehicles/${id}`),
   update: (id, data) => api.patch(`/vehicles/${id}`, data),
   remove: (id) => api.delete(`/vehicles/${id}`),
