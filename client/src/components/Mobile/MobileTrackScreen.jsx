@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSocket } from '../../context/SocketContext';
 import { useAuth } from '../../context/AuthContext';
 import { vehicleAPI } from '../../services/api';
@@ -111,9 +112,11 @@ export default function MobileTrackScreen() {
         </button>
       </div>
 
-      {showRadar && (
+      {/* Drawn on the page itself (a portal), not inside the map's own layer:
+          so they lie over the buttons that float on every page. */}
+      {showRadar && createPortal(
         <div className="mobile-track-radar-overlay" onClick={() => setShowRadar(false)}>
-          <div className="mobile-track-radar-float" onClick={(e) => e.stopPropagation()}>
+          <div className="mobile-track-radar-float dash" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               className="mobile-track-radar-close"
@@ -124,39 +127,19 @@ export default function MobileTrackScreen() {
             </button>
             <ProximityRadar nearbyVehicles={nearbyVehicles} riskLevel={riskLevel} />
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {showVehicles && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            top: 'auto',
-            bottom: 0,
-            maxHeight: '70vh',
-            background: 'var(--bg-secondary)',
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
-            boxShadow: '0 -8px 32px rgba(0,0,0,0.3)',
-            zIndex: 100,
-            overflow: 'auto',
-            padding: 20,
-            paddingBottom: 'calc(88px + env(safe-area-inset-bottom, 0))',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>My Vehicles</h3>
-            <button
-              type="button"
-              onClick={() => setShowVehicles(false)}
-              style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 14 }}
-            >
-              Close
-            </button>
+      {showVehicles && createPortal(
+        <div className="mobile-track-sheet dash">
+          <div className="mobile-track-sheet__head">
+            <h3>My Vehicles</h3>
+            <button type="button" onClick={() => setShowVehicles(false)}>Close</button>
           </div>
           <VehicleSelector />
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

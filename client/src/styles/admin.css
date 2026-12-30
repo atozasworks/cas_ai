@@ -1,6 +1,6 @@
+/* The page colour and the waves behind the panel are the app's own (styles/global.css). */
 .admin-panel {
   min-height: 100vh;
-  background: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-system);
 }
@@ -250,10 +250,10 @@
 
 .admin-stat-card,
 .admin-card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
+  background: var(--surface);
+  border: 1px solid var(--surface-line);
   border-radius: 16px;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--surface-shadow);
 }
 
 .admin-stat-card {
@@ -403,8 +403,8 @@
 .admin-panel select,
 .admin-panel textarea {
   width: 100%;
-  border: 1px solid var(--border-color);
-  background: var(--bg-secondary);
+  border: 1px solid var(--field-line);
+  background: var(--field);
   color: var(--text-primary);
   border-radius: 12px;
   padding: 10px 12px;
@@ -429,9 +429,9 @@
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 600;
-  background: var(--bg-secondary);
+  background: var(--inset);
   color: var(--text-primary);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--inset-line);
 }
 
 .admin-btn:disabled {
@@ -439,8 +439,9 @@
 }
 
 .admin-btn-primary {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: var(--primary);
+  border-color: var(--primary-line);
+  box-shadow: var(--primary-shadow);
   color: #fff;
   font-size: 14px;
   padding: 10px 16px;
@@ -542,10 +543,10 @@
 
 .admin-info-box,
 .admin-list-row {
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--inset-line);
   border-radius: 12px;
   padding: 10px 12px;
-  background: var(--bg-primary);
+  background: var(--inset);
 }
 
 .admin-info-box span,
@@ -581,8 +582,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-primary);
+  border: 1px solid var(--inset-line);
+  background: var(--inset);
   border-radius: 12px;
   padding: 12px;
   font-size: 14px;
@@ -659,8 +660,9 @@
     line-height: 1.2;
   }
 
+  /* Room at the end, so the last rows stay clear of the waves behind the page. */
   .admin-main {
-    padding: 24px;
+    padding: 24px 24px 88px;
   }
 }
 

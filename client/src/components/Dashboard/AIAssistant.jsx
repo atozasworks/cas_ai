@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { aiAPI } from '../../services/api';
 import { useSocket } from '../../context/SocketContext';
 import { FiSend, FiCpu } from 'react-icons/fi';
+import robot from './asset/dash-robot.svg';
 
 export default function AIAssistant() {
   const [messages, setMessages] = useState([
@@ -49,103 +50,41 @@ export default function AIAssistant() {
     setLoading(false);
   };
 
+  // A card of the home page; its look is in DashboardPage.css.
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>
-        <FiCpu style={{ color: '#a855f7' }} />
-        <h4 style={styles.title}>AI Safety Assistant</h4>
+    <div className="ai">
+      <div className="ai__head">
+        <FiCpu />
+        <h4 className="ai__title">AI Safety Assistant</h4>
       </div>
 
-      <div ref={listRef} style={styles.messages} className="scroll-y">
-        {messages.map((msg, i) => (
-          <div key={i} style={{
-            ...styles.message,
-            alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
-            background: msg.role === 'user' ? 'rgba(59,130,246,0.15)' : 'var(--bg-tertiary)',
-            borderBottomRightRadius: msg.role === 'user' ? 4 : 12,
-            borderBottomLeftRadius: msg.role === 'user' ? 12 : 4,
-          }}>
-            {msg.text}
-          </div>
-        ))}
-        {loading && (
-          <div style={{ ...styles.message, background: 'var(--bg-tertiary)' }}>
-            <span style={{ animation: 'pulse 1s ease infinite' }}>Thinking...</span>
-          </div>
-        )}
+      <div className="ai__body">
+        <div ref={listRef} className="ai__messages scroll-y">
+          {messages.map((msg, i) => (
+            <div key={i} className={`ai__msg${msg.role === 'user' ? ' ai__msg--user' : ''}`}>
+              {msg.text}
+            </div>
+          ))}
+          {loading && (
+            <div className="ai__msg">
+              <span style={{ animation: 'pulse 1s ease infinite' }}>Thinking...</span>
+            </div>
+          )}
+        </div>
+        <img className="ai__robot" src={robot} alt="" width="92" height="101" />
       </div>
 
-      <form onSubmit={handleSend} style={styles.inputRow}>
+      <form onSubmit={handleSend} className="ai__form">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask about road safety..."
-          style={styles.input}
+          className="ai__input"
         />
-        <button type="submit" disabled={loading || !input.trim()} style={styles.sendBtn}>
+        <button type="submit" disabled={loading || !input.trim()} className="ai__send">
           <FiSend />
         </button>
       </form>
     </div>
   );
 }
-
-const styles = {
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    minHeight: 300,
-  },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 12,
-  },
-  title: {
-    fontSize: 14,
-    fontWeight: 600,
-    color: 'var(--text-primary)',
-  },
-  messages: {
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 8,
-    maxHeight: 280,
-    overflowY: 'auto',
-    paddingRight: 4,
-    marginBottom: 12,
-  },
-  message: {
-    padding: '8px 12px',
-    borderRadius: 12,
-    fontSize: 13,
-    lineHeight: 1.5,
-    maxWidth: '85%',
-    color: 'var(--text-primary)',
-    wordBreak: 'break-word',
-  },
-  inputRow: {
-    display: 'flex',
-    gap: 8,
-  },
-  input: {
-    flex: 1,
-    padding: '8px 12px',
-    fontSize: 13,
-  },
-  sendBtn: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    background: '#3b82f6',
-    color: 'white',
-    border: 'none',
-    cursor: 'pointer',
-  },
-};

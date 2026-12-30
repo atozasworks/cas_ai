@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 472 64" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="left" x1="0" y1="14" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#3b1fb3" stop-opacity=".2"/>
+    </linearGradient>
+    <linearGradient id="right" x1="0" y1="10" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1596ff" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#0b3fbf" stop-opacity=".2"/>
+    </linearGradient>
+    <linearGradient id="left-edge" x1="0" y1="0" x2="196" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b995ff"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="right-edge" x1="472" y1="0" x2="282" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8fdcff"/>
+      <stop offset="1" stop-color="#1596ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-10%" y="-200%" width="120%" height="500%">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
+  </defs>
+  <path d="M0 22C48 18 98 34 196 64H0Z" fill="url(#left)"/>
+  <path d="M472 16C416 18 358 44 282 64H472Z" fill="url(#right)"/>
+  <path d="M0 22C48 18 98 34 196 64" stroke="url(#left-edge)" stroke-width="3.2" filter="url(#glow)"/>
+  <path d="M0 22C48 18 98 34 196 64" stroke="url(#left-edge)" stroke-width="1.2"/>
+  <path d="M472 16C416 18 358 44 282 64" stroke="url(#right-edge)" stroke-width="3.2" filter="url(#glow)"/>
+  <path d="M472 16C416 18 358 44 282 64" stroke="url(#right-edge)" stroke-width="1.2"/>
+</svg>

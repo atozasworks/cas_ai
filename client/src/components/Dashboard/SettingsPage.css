@@ -132,7 +132,7 @@
 }
 
 .settings-btn {
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--field-line);
   border-radius: 10px;
   min-height: 36px;
   padding: 0 14px;
@@ -149,7 +149,7 @@
 
 .settings-btn--ghost {
   color: var(--text-primary);
-  background: color-mix(in srgb, var(--bg-tertiary) 94%, transparent);
+  background: var(--inset);
 }
 
 .settings-btn--ghost:hover:not(:disabled) {
@@ -159,7 +159,8 @@
 .settings-btn--primary {
   border: 0;
   color: #ffffff;
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  background: var(--primary);
+  box-shadow: var(--primary-shadow);
 }
 
 .settings-btn--primary:hover:not(:disabled) {
@@ -213,8 +214,8 @@
   width: min(100%, 360px);
   min-height: 40px;
   border-radius: 10px;
-  border: 1px solid var(--border-color);
-  background: color-mix(in srgb, var(--bg-tertiary) 95%, transparent);
+  border: 1px solid var(--field-line);
+  background: var(--field);
   color: var(--text-primary);
   font-size: 0.9rem;
   font-weight: 520;
@@ -265,11 +266,13 @@
   display: inline-flex;
   align-items: center;
   background: color-mix(in srgb, var(--bg-tertiary) 92%, transparent);
+  box-shadow: inset 0 0 0 1px var(--field-line);
   transition: all 0.22s ease;
 }
 
 .settings-toggle.is-on {
   background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: none;
 }
 
 .settings-toggle__dot {
@@ -296,10 +299,10 @@
   min-height: 38px;
   min-width: 118px;
   border-radius: 10px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--field-line);
   padding: 0 34px 0 12px;
   color: var(--text-primary);
-  background: color-mix(in srgb, var(--bg-tertiary) 95%, transparent);
+  background: var(--field);
   font-size: 0.88rem;
   font-weight: 560;
 }
@@ -318,8 +321,8 @@
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.01em;
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-  box-shadow: 0 10px 18px rgba(37, 99, 235, 0.36);
+  background: var(--primary);
+  box-shadow: var(--primary-shadow);
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
@@ -419,8 +422,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 12px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--inset-line);
   border-radius: 10px;
+  background: var(--inset);
 }
 
 .settings-contacts__who {

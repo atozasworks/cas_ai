@@ -92,6 +92,11 @@
   }
 
   .mobile-bottom-nav a.active {
+    color: #7cc4ff;
+    background: rgba(37, 120, 255, 0.26);
+  }
+
+  [data-theme="light"] .mobile-bottom-nav a.active {
     color: #2563eb;
     background: rgba(37, 99, 235, 0.08);
   }
@@ -220,7 +225,13 @@
     text-transform: uppercase;
   }
 
+  /* A chip of its own: the text lies on the map, which is light in both themes. */
   .mobile-track-gps {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--bg-overlay);
     font-size: 12px;
     color: var(--text-secondary);
     display: flex;
@@ -245,15 +256,18 @@
     pointer-events: auto;
   }
 
+  /* The radar and the vehicles sheet are drawn on the page itself (a portal): over the
+     buttons that float on every page (900), under the bar at the bottom (1000). */
   .mobile-track-radar-overlay {
     position: fixed;
     inset: 0;
-    z-index: 35;
+    z-index: 950;
     display: flex;
     justify-content: flex-end;
     align-items: flex-end;
     padding: 16px;
-    padding-bottom: calc(152px + env(safe-area-inset-bottom, 0));
+    /* Above the row of quick buttons, which ends 200px from the bottom. */
+    padding-bottom: calc(212px + env(safe-area-inset-bottom, 0px));
     background: rgba(2, 6, 23, 0.16);
   }
 
@@ -261,11 +275,57 @@
     position: relative;
     background: var(--bg-overlay);
     backdrop-filter: blur(12px);
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--surface-line);
     border-radius: 16px;
-    padding: 12px;
+    padding: 14px 12px 12px;
     width: min(260px, calc(100vw - 32px));
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  }
+
+  /* Two classes: so this position wins over the home page's own (.dash), in any file order. */
+  .mobile-track-sheet.dash {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 950;
+    max-height: 70vh;
+    overflow: auto;
+    padding: 20px;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--surface-line);
+    border-radius: 20px 20px 0 0;
+    background: var(--bg-secondary);
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  .mobile-track-sheet__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .mobile-track-sheet__head h3 {
+    color: var(--text-primary);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .mobile-track-sheet__head button {
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* The same size for a finger as in the rest of the phone layout (.mobile-root). */
+  .mobile-track-sheet button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    min-height: 48px;
   }
 
   .mobile-track-radar-close {
@@ -286,44 +346,7 @@
     cursor: pointer;
   }
 
-  /* --- Dashboard page: on mobile single column, hide when showing mobile home --- */
-  .mobile-dashboard-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 16px;
-    padding-bottom: 96px;
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0));
-    max-width: 480px;
-    margin: 0 auto;
-  }
-
-  .mobile-dashboard-wrap .card {
-    border-radius: 16px;
-    width: 100%;
-  }
-
-  .mobile-dashboard-map-card {
-    padding: 0;
-    overflow: hidden;
-    height: 320px;
-    min-height: 320px;
-  }
-
-  /* Side by side, as on a laptop. */
-  .mobile-dashboard-radar-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .mobile-dashboard-radar-row .card { padding: 14px 6px; text-align: center; }
-  .mobile-dashboard-radar-row h4 { font-size: 12px !important; letter-spacing: 0 !important; }
-  .mobile-dashboard-radar-row svg { max-width: 100%; }
-
-  @media (max-width: 339px) {
-    .mobile-dashboard-radar-row { grid-template-columns: 1fr; }
-  }
+  /* The home page (dashboard) has its phone layout in components/Dashboard/DashboardPage.css. */
 
   @media (max-width: 350px) {
     .navbar-brand-text { display: none; }

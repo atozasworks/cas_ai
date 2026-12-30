@@ -56,10 +56,12 @@
   padding: 24px;
   overflow: hidden;
   isolation: isolate;
+  /* The app's navy page and its waves (styles/global.css), written out: this page is dark in both themes. */
   background:
-    radial-gradient(ellipse 90% 70% at 10% 0%, rgba(59, 130, 246, 0.18) 0%, transparent 55%),
+    url('../Dashboard/asset/dash-waves.webp') center bottom / 100% max(70px, calc(100vw * 155 / 2508)) no-repeat,
+    radial-gradient(ellipse 90% 70% at 10% 0%, rgba(14, 46, 130, 0.5) 0%, transparent 55%),
     radial-gradient(ellipse 70% 55% at 95% 90%, rgba(139, 92, 246, 0.14) 0%, transparent 50%),
-    linear-gradient(165deg, #0a0f1a 0%, #0f172a 42%, #1e293b 100%);
+    linear-gradient(180deg, #020d27 0%, #011130 46%, #020c2b 100%);
 }
 
 .auth-page__bg {
@@ -144,10 +146,10 @@
   max-width: 440px;
   padding: 44px 40px 40px;
   border-radius: 20px;
-  background: rgba(15, 23, 42, 0.55);
+  background: linear-gradient(160deg, rgba(6, 30, 76, 0.86) 0%, rgba(3, 19, 58, 0.9) 100%);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(52, 112, 228, 0.46);
   box-shadow:
     0 0 0 1px rgba(59, 130, 246, 0.08),
     0 0 40px rgba(59, 130, 246, 0.06),
@@ -238,7 +240,7 @@
   left: 16px;
   top: 50%;
   transform: translateY(-50%);
-  color: #64748b;
+  color: #8fb0de;
   font-size: 17px;
   pointer-events: none;
   transition: color 0.25s ease;
@@ -254,8 +256,8 @@
   font-size: 0.9375rem;
   font-weight: 500;
   color: #f1f5f9;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(14, 44, 98, 0.9);
+  border: 1px solid rgba(46, 112, 214, 0.6);
   border-radius: 12px;
   transition:
     border-color 0.25s ease,
@@ -264,19 +266,19 @@
 }
 
 .auth-page__input::placeholder {
-  color: #64748b;
+  color: #a9c2e6;
   font-weight: 400;
 }
 
 .auth-page__input:hover {
-  border-color: rgba(148, 163, 184, 0.28);
-  background: rgba(15, 23, 42, 0.75);
+  border-color: rgba(80, 150, 255, 0.8);
+  background: rgba(16, 50, 110, 0.95);
 }
 
 .auth-page__input:focus {
   outline: none;
-  border-color: rgba(59, 130, 246, 0.55);
-  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(59, 130, 246, 0.85);
+  background: rgba(14, 44, 98, 1);
   box-shadow:
     0 0 0 3px rgba(59, 130, 246, 0.12),
     0 0 20px rgba(59, 130, 246, 0.08);
@@ -291,8 +293,8 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   color: #fff;
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
-  border: 1px solid rgba(96, 165, 250, 0.3);
+  background: linear-gradient(180deg, #0a93ff 0%, #0b6ffc 100%);
+  border: 1px solid #0a84ff;
   border-radius: 12px;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.2),

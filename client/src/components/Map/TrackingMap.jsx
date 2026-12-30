@@ -7,6 +7,9 @@ import { blackSpotAPI } from '../../services/api';
 import { useNearbyHazards } from '../../hooks/useNearbyHazards';
 import { hazardIcon } from '../../utils/hazards';
 import HazardInfo from '../Dashboard/HazardInfo';
+import { FiMaximize, FiMinimize, FiMinus, FiPlus } from 'react-icons/fi';
+import { LuLocateFixed } from 'react-icons/lu';
+import './TrackingMap.css';
 
 const BLACK_SPOT_FETCH_RADIUS_M = 25000;
 
@@ -79,9 +82,69 @@ function MapUpdater({ position }) {
   return null;
 }
 
-export default function TrackingMap({ userName, activeVehicle, vehicles = [], allMapVehicles = [] }) {
+/** Buttons over the map: zoom, back to my place, full screen. They sit beside the map, not inside it, so a click never reaches the map. */
+function MapButtons({ map, position, expanded, onToggleExpanded }) {
+  return (
+    <>
+      <div className="map-ctl map-ctl--left">
+        <div className="map-ctl__group">
+          <button type="button" onClick={() => map?.zoomIn()} aria-label="Zoom in" title="Zoom in">
+            <FiPlus />
+          </button>
+          <button type="button" onClick={() => map?.zoomOut()} aria-label="Zoom out" title="Zoom out">
+            <FiMinus />
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => map?.setView(position, map.getZoom(), { animate: true })}
+          aria-label="My location"
+          title="My location"
+        >
+          <LuLocateFixed />
+        </button>
+      </div>
+      <div className="map-ctl map-ctl--right">
+        <button
+          type="button"
+          onClick={onToggleExpanded}
+          aria-label={expanded ? 'Exit full screen' : 'Full screen'}
+          title={expanded ? 'Exit full screen' : 'Full screen'}
+          aria-pressed={expanded}
+        >
+          {expanded ? <FiMinimize /> : <FiMaximize />}
+        </button>
+      </div>
+    </>
+  );
+}
+
+/** `controls` adds the map's own buttons and lets the card around it give the frame (home page). */
+export default function TrackingMap({ userName, activeVehicle, vehicles = [], allMapVehicles = [], controls = false }) {
   const { riskData, nearbyVehicles, lastPosition } = useSocket();
   const [position, setPosition] = useState([20.5937, 78.9629]);
+  const [map, setMap] = useState(null);
+  const [expanded, setExpanded] = useState(false);
+
+  // Full screen: Escape leaves it, and the page behind does not scroll.
+  useEffect(() => {
+    if (!expanded) return undefined;
+    const onKey = (event) => { if (event.key === 'Escape') setExpanded(false); };
+    const pageOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = pageOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [expanded]);
+
+  // The map has a new size after full screen goes on or off.
+  useEffect(() => {
+    if (!map) return undefined;
+    const frame = requestAnimationFrame(() => map.invalidateSize());
+    return () => cancelAnimationFrame(frame);
+  }, [map, expanded]);
 
   useEffect(() => {
     if (lastPosition) {
@@ -143,11 +206,15 @@ export default function TrackingMap({ userName, activeVehicle, vehicles = [], al
   );
 
   return (
-    <div style={styles.wrapper}>
+    <div
+      className={controls ? `map-frame${expanded ? ' is-expanded' : ''}` : undefined}
+      style={controls ? undefined : styles.wrapper}
+    >
       <MapContainer
+        ref={controls ? setMap : undefined}
         center={position}
         zoom={16}
-        style={{ width: '100%', height: '100%', borderRadius: 12 }}
+        style={{ width: '100%', height: '100%', borderRadius: controls ? 0 : 12 }}
         zoomControl={false}
       >
         <TileLayer
@@ -507,6 +574,14 @@ export default function TrackingMap({ userName, activeVehicle, vehicles = [], al
           </Marker>
         )}
       </MapContainer>
+      {controls && (
+        <MapButtons
+          map={map}
+          position={position}
+          expanded={expanded}
+          onToggleExpanded={() => setExpanded((on) => !on)}
+        />
+      )}
     </div>
   );
 }

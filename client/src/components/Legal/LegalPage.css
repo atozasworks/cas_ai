@@ -1,7 +1,6 @@
 /* Privacy Policy and Terms & Conditions: long text, so the aim is easy reading on a phone. */
 .legal-page {
   min-height: 100vh;
-  background: var(--bg-primary);
   color: var(--text-primary);
 }
 
@@ -67,9 +66,9 @@
   justify-content: center;
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--inset-line);
   border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
+  background: var(--inset);
   color: var(--text-secondary);
   font-size: 0.9rem;
   font-weight: 600;
@@ -78,16 +77,18 @@
 }
 
 .legal-page__tab.is-active {
-  border-color: var(--accent-blue);
-  background: var(--accent-blue);
+  border-color: var(--primary-line);
+  background: var(--primary);
   color: #fff;
+  box-shadow: var(--primary-shadow);
 }
 
 .legal-page__card {
   padding: 28px 28px 32px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  background: var(--bg-card);
+  border: 1px solid var(--surface-line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
 }
 
 .legal-page__title {
@@ -115,7 +116,7 @@
   padding: 10px 12px;
   border-left: 3px solid var(--accent-blue);
   border-radius: 4px;
-  background: var(--bg-secondary);
+  background: var(--inset);
   color: var(--text-secondary);
   font-size: 0.85rem;
   line-height: 1.55;
@@ -165,7 +166,7 @@
 }
 
 .legal-section a {
-  color: var(--accent-blue);
+  color: var(--link);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -181,9 +182,9 @@
 .legal-section--summary {
   margin-top: 20px;
   padding: 16px 18px 8px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--inset-line);
   border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
+  background: var(--inset);
 }
 
 .legal-section--summary h2 {

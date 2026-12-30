@@ -1,0 +1,479 @@
+/* Header of the signed-in pages.
+   Sizes follow the 1672px-wide design: --nu is one pixel of that design. */
+
+.navbar.app-nav {
+  --nu: clamp(0.84px, calc(100vw / 1672), 1.15px);
+  --nav-ink: #ffffff;
+  --nav-text: #dbe4fb;
+  --nav-fill: linear-gradient(180deg, rgba(4, 19, 64, 0.95) 0%, rgba(3, 22, 72, 0.9) 100%);
+  --nav-line: rgba(37, 118, 232, 0.62);
+  --nav-pill: rgba(13, 31, 66, 0.92);
+  --nav-pill-line: rgba(84, 124, 206, 0.42);
+  --nav-control: max(38px, calc(44 * var(--nu)));
+
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  /* Three groups: logo, menu, buttons. The room that is left is shared equally between them;
+     the gap is the least they keep. */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(20 * var(--nu));
+  box-sizing: border-box;
+  width: 100%;
+  min-height: max(58px, calc(70 * var(--nu)));
+  padding: calc(6 * var(--nu)) calc(22 * var(--nu));
+  border-bottom: 1px solid var(--nav-line);
+  background: var(--nav-fill);
+  box-shadow:
+    0 1px 18px rgba(30, 110, 255, 0.3),
+    0 10px 30px rgba(1, 6, 30, 0.42);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* ---- Logo and name ---- */
+
+.app-nav__brand {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: calc(13 * var(--nu));
+  text-decoration: none;
+}
+
+.app-nav__logo {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: max(40px, calc(48 * var(--nu)));
+  height: max(40px, calc(48 * var(--nu)));
+  border-radius: 50%;
+  color: #fff;
+  font-size: max(20px, calc(25 * var(--nu)));
+  background: radial-gradient(circle at 32% 24%, #3fcbff 0%, #1689ff 48%, #0f5cf0 100%);
+  box-shadow:
+    0 0 0 2px rgba(120, 200, 255, 0.32),
+    0 0 18px rgba(24, 144, 255, 0.75),
+    inset 0 -4px 10px rgba(6, 45, 170, 0.5);
+}
+
+.app-nav__brand-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-nav__name {
+  color: var(--nav-ink);
+  font-size: max(17px, calc(21 * var(--nu)));
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.app-nav__name-accent {
+  color: #2f8dff;
+}
+
+/* On two lines ("Universal Collision Avoidance" / "System Advisory App", see AccentTitle.jsx):
+   on one line it took the room the menu needs for its gaps. */
+.app-nav__sub {
+  display: block;
+  margin-top: calc(2 * var(--nu));
+  color: var(--nav-text);
+  font-size: max(11px, calc(12 * var(--nu)));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* The second line: the same colour as the first, not the accent of a title. */
+.app-nav__sub .accent-title__accent {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: inherit;
+}
+
+/* ---- Menu ---- */
+
+.app-nav__links {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--nu));
+}
+
+.app-nav__link {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--nu));
+  padding: calc(10 * var(--nu)) calc(15 * var(--nu));
+  border-radius: calc(13 * var(--nu));
+  color: var(--nav-text);
+  font-size: max(13px, calc(15 * var(--nu)));
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html[lang='en'] .app-nav__link {
+  white-space: nowrap;
+}
+
+.app-nav__link svg {
+  flex: 0 0 auto;
+  font-size: 1.22em;
+}
+
+.app-nav__link:hover {
+  color: var(--nav-ink);
+  background: rgba(59, 130, 246, 0.16);
+}
+
+.app-nav__link.is-active,
+.app-nav__link.is-active:hover {
+  color: #fff;
+  font-weight: 700;
+  background: linear-gradient(180deg, #0b78e0 0%, #0a4da6 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(130, 196, 255, 0.5),
+    0 4px 16px rgba(10, 100, 230, 0.45);
+}
+
+.app-nav__link.is-active svg {
+  color: #55c6ff;
+}
+
+/* ---- Right side: connection, language, theme, profile ---- */
+
+.app-nav__right {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--nu));
+}
+
+.app-nav__status {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--nu));
+  margin-right: calc(6 * var(--nu));
+  font-size: max(13px, calc(15 * var(--nu)));
+  font-weight: 700;
+  line-height: 1;
+}
+
+.app-nav__status svg {
+  font-size: 1.35em;
+}
+
+.app-nav__status.is-live {
+  color: #2fe27e;
+}
+
+.app-nav__status.is-offline {
+  color: #ef4444;
+}
+
+.app-nav .language-select {
+  height: var(--nav-control);
+  padding: 0 calc(14 * var(--nu));
+  gap: calc(7 * var(--nu));
+  border-color: var(--nav-pill-line);
+  border-radius: 9999px;
+  background: var(--nav-pill);
+  color: var(--nav-ink);
+  font-size: max(13px, calc(15 * var(--nu)));
+  font-weight: 700;
+}
+
+.app-nav .language-select > svg {
+  font-size: 1.25em;
+}
+
+.app-nav .language-select::after {
+  content: '';
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 0.15em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+  pointer-events: none;
+}
+
+.app-nav .theme-toggle {
+  flex: 0 0 auto;
+  width: var(--nav-control);
+  height: var(--nav-control);
+  border-color: var(--nav-pill-line);
+  background: var(--nav-pill);
+}
+
+.app-nav__profile {
+  position: relative;
+}
+
+.app-nav__profile-btn {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--nu));
+  min-height: var(--nav-control);
+  padding: calc(4 * var(--nu)) calc(12 * var(--nu)) calc(4 * var(--nu)) calc(5 * var(--nu));
+  border: 1px solid var(--nav-pill-line);
+  border-radius: 9999px;
+  background: var(--nav-pill);
+  color: var(--nav-ink);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-nav__profile-btn:hover {
+  border-color: rgba(96, 165, 250, 0.75);
+  box-shadow: 0 0 14px rgba(37, 120, 255, 0.3);
+}
+
+.app-nav__avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: max(30px, calc(36 * var(--nu)));
+  height: max(30px, calc(36 * var(--nu)));
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, #30adff 0%, #0b6cf5 100%);
+  box-shadow: 0 0 12px rgba(20, 140, 255, 0.55);
+  color: #fff;
+  cursor: pointer;
+}
+
+.app-nav__user {
+  max-width: calc(150 * var(--nu));
+  overflow: hidden;
+  color: var(--nav-ink);
+  font-size: max(13px, calc(15 * var(--nu)));
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-nav__chevron {
+  flex: 0 0 auto;
+  color: var(--nav-text);
+  font-size: 15px;
+  transition: transform 0.2s ease;
+}
+
+.app-nav__chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.app-nav__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 200;
+  min-width: 220px;
+  padding: 6px 0;
+  border: 1px solid rgba(52, 110, 224, 0.5);
+  border-radius: 14px;
+  background: #06173f;
+  box-shadow:
+    0 16px 44px rgba(0, 4, 24, 0.6),
+    0 0 20px rgba(37, 120, 255, 0.16);
+  animation: fadeSlideDown 0.15s ease;
+}
+
+.app-nav__menu-line {
+  height: 1px;
+  margin: 4px 0;
+  background: rgba(52, 110, 224, 0.32);
+}
+
+.app-nav__menu-item:hover {
+  background: rgba(59, 130, 246, 0.14);
+}
+
+/* ---- Narrower screens ---- */
+
+/* English on a wide screen: more room inside the groups too. Other languages have longer words
+   and a narrower screen has less room, so there the room goes between the three groups. */
+@media (min-width: 1500px) {
+  html[lang='en'] .app-nav__links {
+    gap: calc(10 * var(--nu));
+  }
+
+  html[lang='en'] .app-nav__right {
+    gap: calc(16 * var(--nu));
+  }
+}
+
+/* As the screen gets narrower, these go one by one, so the groups never touch.
+   First the line under the name: at once in other languages, whose words are longer. */
+@media (max-width: 1900px) {
+  html:not([lang='en']) .app-nav__sub {
+    display: none;
+  }
+}
+
+@media (max-width: 1399px) {
+  .app-nav__sub {
+    display: none;
+  }
+}
+
+@media (max-width: 1320px) {
+  .navbar.app-nav {
+    gap: 16px;
+  }
+
+  .app-nav__right {
+    gap: 8px;
+  }
+
+  .app-nav__status {
+    margin-right: 0;
+  }
+}
+
+/* Then the name beside the photo: the profile menu shows it too. Earlier in other languages. */
+@media (min-width: 769px) and (max-width: 1120px) {
+  .app-nav__user {
+    display: none;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1400px) {
+  html:not([lang='en']) .app-nav__user {
+    display: none;
+  }
+}
+
+/* Then the word beside the signal mark: its colour still tells Live from Offline. */
+@media (min-width: 769px) and (max-width: 1000px) {
+  .app-nav .navbar-status-text {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar.app-nav {
+    min-height: 56px;
+    padding: 8px 14px;
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+    gap: 8px;
+  }
+
+  .app-nav__brand {
+    gap: 8px;
+  }
+
+  .app-nav__logo {
+    width: 36px;
+    height: 36px;
+    font-size: 19px;
+  }
+
+  .app-nav .language-select {
+    padding: 0 10px;
+    gap: 4px;
+  }
+
+  .app-nav .language-select::after {
+    display: none;
+  }
+
+  .app-nav__profile-btn {
+    gap: 4px;
+    padding: 3px 8px 3px 4px;
+  }
+
+  /* The same menu, as a row under the header. */
+  nav.phone-menu {
+    border-bottom-color: rgba(37, 118, 232, 0.45);
+    background: #04133f;
+  }
+
+  nav.phone-menu a {
+    color: #c9d6f5;
+  }
+
+  nav.phone-menu a.is-active {
+    background: rgba(37, 120, 255, 0.26);
+    color: #7cc4ff;
+  }
+}
+
+/* ---- Light theme ---- */
+
+[data-theme="light"] .navbar.app-nav {
+  --nav-ink: #0f172a;
+  --nav-text: #475569;
+  --nav-fill: rgba(255, 255, 255, 0.92);
+  --nav-line: rgba(203, 213, 225, 0.95);
+  --nav-pill: #f1f5f9;
+  --nav-pill-line: #d8e0ec;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+}
+
+[data-theme="light"] .app-nav__logo {
+  box-shadow:
+    0 0 0 2px rgba(59, 130, 246, 0.2),
+    0 6px 16px rgba(37, 99, 235, 0.35),
+    inset 0 -4px 10px rgba(6, 45, 170, 0.4);
+}
+
+[data-theme="light"] .app-nav__name-accent {
+  color: #2563eb;
+}
+
+[data-theme="light"] .app-nav__link:hover {
+  color: #1d4ed8;
+  background: rgba(59, 130, 246, 0.1);
+}
+
+[data-theme="light"] .app-nav__link.is-active,
+[data-theme="light"] .app-nav__link.is-active:hover {
+  color: #fff;
+  background: linear-gradient(180deg, #2f8dff 0%, #1d5fe0 100%);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+[data-theme="light"] .app-nav__link.is-active svg {
+  color: #d6ecff;
+}
+
+[data-theme="light"] .app-nav__status.is-live {
+  color: #16a34a;
+}
+
+[data-theme="light"] .app-nav__avatar {
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+}
+
+[data-theme="light"] .app-nav__menu {
+  border-color: var(--border-color);
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.16);
+}
+
+[data-theme="light"] .app-nav__menu-line {
+  background: var(--border-color);
+}
+
+@media (max-width: 768px) {
+  [data-theme="light"] nav.phone-menu {
+    border-bottom-color: var(--border-color);
+    background: var(--bg-secondary);
+  }
+
+  [data-theme="light"] nav.phone-menu a {
+    color: var(--text-secondary);
+  }
+
+  [data-theme="light"] nav.phone-menu a.is-active {
+    background: rgba(59, 130, 246, 0.12);
+    color: #3b82f6;
+  }
+}

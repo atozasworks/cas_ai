@@ -2,13 +2,14 @@
   /* System fonts: iOS → San Francisco, Android → Roboto */
   --font-system: -apple-system, BlinkMacSystemFont, "San Francisco", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --bg-primary: #0f172a;
-  --bg-secondary: #1e293b;
-  --bg-tertiary: #334155;
-  --bg-card: #1e293b;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  /* Dark theme: the navy look of the home page. */
+  --bg-primary: #020d27;
+  --bg-secondary: #071b46;
+  --bg-tertiary: #0e2c62;
+  --bg-card: #061a43;
+  --text-primary: #f5f8ff;
+  --text-secondary: #cdd8f3;
+  --text-muted: #93a5cb;
   --accent-blue: #3b82f6;
   --accent-cyan: #06b6d4;
   --accent-green: #22c55e;
@@ -16,15 +17,34 @@
   --accent-orange: #f97316;
   --accent-red: #ef4444;
   --accent-purple: #a855f7;
-  --border-color: #334155;
-  --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  --border-color: #1c3f86;
+  --shadow: 0 18px 40px rgba(0, 6, 30, 0.42);
   --radius: 12px;
   --radius-sm: 8px;
   --transition: all 0.3s ease;
   /* Overlay / floating surfaces; light theme overrides below */
-  --bg-overlay: rgba(15, 23, 42, 0.92);
-  --bg-auth-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
-  --shadow-card: 0 20px 60px rgba(0, 0, 0, 0.3);
+  --bg-overlay: rgba(4, 20, 58, 0.92);
+  --bg-auth-gradient: linear-gradient(135deg, #020d27 0%, #071b46 50%, #020d27 100%);
+  --shadow-card: 0 18px 40px rgba(0, 6, 30, 0.42);
+
+  /* Surfaces every page is built from: the page, a card, a box inside a card, a field, the main button. */
+  --page-bg:
+    radial-gradient(58% 46% at 10% 0%, rgba(14, 46, 130, 0.34) 0%, transparent 72%),
+    radial-gradient(46% 44% at 100% 34%, rgba(10, 30, 100, 0.3) 0%, transparent 72%),
+    linear-gradient(180deg, #020d27 0%, #011130 46%, #020c2b 100%);
+  --page-waves: 1;
+  --surface: linear-gradient(160deg, rgba(6, 30, 76, 0.94) 0%, rgba(3, 19, 58, 0.96) 100%);
+  --surface-line: rgba(52, 112, 228, 0.46);
+  --surface-shadow: 0 18px 40px rgba(0, 6, 30, 0.42), inset 0 1px 0 rgba(130, 176, 255, 0.1);
+  --inset: rgba(11, 38, 88, 0.9);
+  --inset-line: rgba(42, 100, 198, 0.5);
+  --field: rgba(14, 44, 98, 0.9);
+  --field-line: rgba(46, 112, 214, 0.6);
+  --field-placeholder: #a9c2e6;
+  --primary: linear-gradient(180deg, #0a93ff 0%, #0b6ffc 100%);
+  --primary-line: #0a84ff;
+  --primary-shadow: 0 6px 18px rgba(10, 120, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --link: #5aa9ff;
 
   /* Typography hierarchy */
   --font-heading-size: 1.5rem;
@@ -54,6 +74,22 @@
   --bg-overlay: rgba(255, 255, 255, 0.94);
   --bg-auth-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f8fafc 100%);
   --shadow-card: 0 20px 60px rgba(0, 0, 0, 0.08);
+
+  --page-bg:
+    radial-gradient(58% 46% at 10% 0%, rgba(59, 130, 246, 0.14) 0%, transparent 72%),
+    radial-gradient(46% 44% at 100% 34%, rgba(124, 58, 237, 0.08) 0%, transparent 72%),
+    linear-gradient(180deg, #f4f7fe 0%, #eef3fb 100%);
+  --page-waves: 0.4;
+  --surface: linear-gradient(160deg, #ffffff 0%, #f6f9ff 100%);
+  --surface-line: rgba(148, 173, 222, 0.6);
+  --surface-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  --inset: #f1f5fb;
+  --inset-line: #d9e3f2;
+  --field: #fff;
+  --field-line: #cfdaeb;
+  --field-placeholder: #64748b;
+  --primary-shadow: 0 6px 16px rgba(37, 99, 235, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --link: #3b82f6;
 }
 
 *, *::before, *::after {
@@ -76,6 +112,44 @@ body {
   font-weight: var(--font-body-weight);
   line-height: var(--font-body-line-height);
   overflow-x: hidden;
+}
+
+/* The page colour and the waves stay in place while the page scrolls. They are behind
+   everything; a page that paints its own background (landing, login) covers them. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  inset: 0;
+  background: var(--page-bg);
+}
+
+body::after {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(100vw * 155 / 2508);
+  min-height: 70px;
+  background: url('../components/Dashboard/asset/dash-waves.webp') center bottom / 100% 100% no-repeat;
+  opacity: var(--page-waves);
+}
+
+@media (max-width: 768px) {
+  body::after {
+    height: 15vw;
+    min-height: 0;
+    opacity: calc(var(--page-waves) * 0.85);
+  }
+
+  /* The bar at the bottom of the phone screen is 64px high. */
+  body:has(.mobile-bottom-nav)::after {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Typography hierarchy */
@@ -107,7 +181,7 @@ p {
   color: var(--text-primary);
 }
 
-a { color: var(--accent-blue); text-decoration: none; }
+a { color: var(--link); text-decoration: none; }
 a:hover { color: var(--accent-cyan); }
 
 button {
@@ -122,12 +196,25 @@ button {
 input, textarea, select {
   font-family: inherit;
   font-size: inherit;
-  border: 1px solid var(--border-color);
-  background: var(--bg-tertiary);
+  border: 1px solid var(--field-line);
+  background: var(--field);
   color: var(--text-primary);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   transition: var(--transition);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+
+/* The list a select opens is drawn by the system: give it a solid colour of the theme. */
+select option,
+select optgroup {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
 }
 
 input:focus, textarea:focus, select:focus {
@@ -149,10 +236,11 @@ input:focus, textarea:focus, select:focus {
 }
 
 .btn-primary {
-  background: var(--accent-blue);
+  background: var(--primary);
   color: white;
+  box-shadow: var(--primary-shadow);
 }
-.btn-primary:hover { background: #2563eb; transform: translateY(-1px); }
+.btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
 .btn-danger {
   background: var(--accent-red);
@@ -168,17 +256,17 @@ input:focus, textarea:focus, select:focus {
 
 .btn-outline {
   background: transparent;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--field-line);
   color: var(--text-primary);
 }
 .btn-outline:hover { background: var(--bg-tertiary); }
 
 .card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--surface-line);
+  border-radius: 18px;
   padding: 20px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--surface-shadow);
 }
 
 .badge {
@@ -704,7 +792,7 @@ input:focus, textarea:focus, select:focus {
   gap: 12px;
   max-width: min(300px, calc(100vw - 32px));
   padding: 10px 16px 10px 10px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--surface-line);
   border-radius: 16px;
   background: var(--bg-secondary);
   color: var(--text-primary);
@@ -783,9 +871,9 @@ input:focus, textarea:focus, select:focus {
 
 .hazard-place {
   padding: 10px 14px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--inset-line);
   border-radius: 999px;
-  background: var(--bg-secondary);
+  background: var(--inset);
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
@@ -793,9 +881,10 @@ input:focus, textarea:focus, select:focus {
 }
 
 .hazard-place.is-active {
-  border-color: #2563eb;
-  background: #2563eb;
+  border-color: var(--primary-line);
+  background: var(--primary);
   color: #fff;
+  box-shadow: var(--primary-shadow);
 }
 
 .hazard-grid {
@@ -813,9 +902,9 @@ input:focus, textarea:focus, select:focus {
   gap: 4px;
   min-height: 116px;
   padding: 12px 8px;
-  border: 2px solid var(--border-color);
+  border: 2px solid var(--inset-line);
   border-radius: 16px;
-  background: var(--bg-secondary);
+  background: var(--inset);
   color: var(--text-primary);
   font-size: 14px;
   font-weight: 700;
@@ -945,10 +1034,10 @@ input:focus, textarea:focus, select:focus {
   gap: 4px;
   margin-bottom: 16px;
   padding: 14px 16px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--inset-line);
   border-left: 5px solid var(--text-muted);
   border-radius: 12px;
-  background: var(--bg-secondary);
+  background: var(--inset);
   color: var(--text-primary);
   font-size: 13px;
 }
@@ -1084,7 +1173,7 @@ input:focus, textarea:focus, select:focus {
 .help-page h1 { margin: 0; font-size: 24px; }
 .help-page h2 { margin: 0; font-size: 19px; }
 .help-page p { margin: 0; }
-.help-page a:not([class]) { color: var(--accent-blue, #2563eb); }
+.help-page a:not([class]) { color: var(--link, #2563eb); }
 
 .help-page small,
 .help-call small,
@@ -1100,10 +1189,11 @@ input:focus, textarea:focus, select:focus {
   display: grid;
   gap: 12px;
   min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  background: var(--bg-secondary);
+  padding: 18px;
+  border: 1px solid var(--surface-line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
 }
 
 .help-card.is-warning { border-left: 5px solid #dc2626; }
@@ -1118,6 +1208,7 @@ input:focus, textarea:focus, select:focus {
   font-weight: 800;
   text-align: center;
   text-decoration: none;
+  box-shadow: 0 8px 22px rgba(220, 38, 38, 0.34);
 }
 
 .help-call:hover { color: #fff; }
@@ -1126,9 +1217,9 @@ input:focus, textarea:focus, select:focus {
   display: inline-block;
   min-height: 48px;
   padding: 8px 14px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--inset-line);
   border-radius: 12px;
-  background: var(--bg-primary);
+  background: var(--inset);
   color: var(--text-primary);
   font: inherit;
   font-weight: 700;
@@ -1137,11 +1228,17 @@ input:focus, textarea:focus, select:focus {
   cursor: pointer;
 }
 
+.help-btn:hover {
+  border-color: var(--field-line);
+  color: var(--text-primary);
+}
+
 .help-btn.is-primary,
 .help-btn.is-primary:hover {
-  border-color: #1d4ed8;
-  background: #1d4ed8;
+  border-color: var(--primary-line);
+  background: var(--primary);
   color: #fff;
+  box-shadow: var(--primary-shadow);
 }
 
 .help-list {
@@ -1172,8 +1269,6 @@ input:focus, textarea:focus, select:focus {
 .quick-action.is-help { background: #b91c1c; }
 .quick-action.is-walking { background: #15803d; }
 
-.landing-page .help-call { margin-top: 16px; }
-
 /* Simple screen for motorcycle, bicycle and walking */
 .blackspot-alert.is-road-user {
   z-index: 9010;
@@ -1187,7 +1282,13 @@ input:focus, textarea:focus, select:focus {
   margin-bottom: 12px;
 }
 
-.travel-modes .help-btn { display: block; padding: 8px 4px; background: var(--bg-secondary); }
+.travel-modes .help-btn {
+  display: block;
+  padding: 8px 4px;
+  border-color: var(--surface-line);
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
+}
 
 .travel-modes .help-btn > span { margin-right: 8px; font-size: 24px; line-height: 1; vertical-align: middle; }
 
@@ -1200,7 +1301,7 @@ input:focus, textarea:focus, select:focus {
   padding: 10px 14px;
   border: 1px solid #15803d;
   border-radius: 12px;
-  background: var(--bg-secondary);
+  background: var(--surface);
   color: var(--text-primary);
 }
 
@@ -1244,15 +1345,17 @@ input:focus, textarea:focus, select:focus {
   display: grid;
   justify-items: center;
   padding: 16px;
+  border: 1px solid var(--surface-line);
   border-radius: 20px;
-  background: var(--bg-secondary);
+  background: var(--surface);
   color: var(--text-primary);
   font-size: 20px;
   font-weight: 700;
+  box-shadow: var(--surface-shadow);
 }
 
 .ride__speed strong { font-size: 112px; line-height: 1; }
-.ride__speed.is-over { background: #b91c1c; color: #fff; }
+.ride__speed.is-over { border-color: #b91c1c; background: #b91c1c; color: #fff; }
 .ride__notes { font-size: 14px; }
 .ride__notes small { display: block; }
 
@@ -1352,8 +1455,9 @@ input:focus, textarea:focus, select:focus {
   align-items: center;
   gap: 4px;
   padding: 14px 8px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--inset-line);
   border-radius: 14px;
+  background: var(--inset);
   text-align: center;
 }
 
@@ -1372,7 +1476,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 .legal-links-row a {
-  color: var(--accent-blue);
+  color: var(--link);
   font-weight: 600;
   text-decoration: none;
 }
@@ -1380,4 +1484,17 @@ input:focus, textarea:focus, select:focus {
 .legal-links-row a:hover,
 .legal-links-row a:focus-visible {
   text-decoration: underline;
+}
+
+/* Room at the end of a page, so its last lines stay clear of the waves behind it. */
+@media (min-width: 769px) {
+  .settings-page,
+  .help-page,
+  .legal-page__main {
+    padding-bottom: 96px;
+  }
+
+  .analytics-page {
+    margin-bottom: 68px;
+  }
 }

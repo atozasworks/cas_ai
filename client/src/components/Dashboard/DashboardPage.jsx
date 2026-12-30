@@ -10,6 +10,7 @@ import EscapeArrow from './EscapeArrow';
 import AlertPanel from './AlertPanel';
 import VehicleSelector from './VehicleSelector';
 import AIAssistant from './AIAssistant';
+import './DashboardPage.css';
 
 export default function DashboardPage() {
   const { riskData, nearbyVehicles, behaviorAlert, activeVehicleId } = useSocket();
@@ -47,153 +48,64 @@ export default function DashboardPage() {
   const riskLevel = riskData?.riskLevel || 'low';
   const riskScore = riskData?.finalRisk || 0;
 
-  if (isMobile) {
-    return (
-      <div className="mobile-root">
-        <div className="mobile-dashboard-wrap mobile-main">
-          {behaviorAlert && (
-            <div style={{ ...styles.behaviorBanner, marginBottom: 0 }}>
-              <span style={styles.behaviorIcon}>
-                {behaviorAlert.type === 'hard_brake' ? '!!!' :
-                 behaviorAlert.type === 'sharp_turn' ? '!!!' :
-                 behaviorAlert.type === 'overspeed' ? '!!!' : '!!!'}
-              </span>
-              {behaviorAlert.message}
-            </div>
-          )}
-
-          <div className="card mobile-dashboard-map-card">
-            <TrackingMap userName={user?.name} activeVehicle={activeVehicle} vehicles={vehicles} allMapVehicles={allMapVehicles} />
-          </div>
-
-          <div className="card">
-            <VehicleSelector />
-          </div>
-
-          <div className="card">
-            <RiskMeter riskScore={riskScore} riskLevel={riskLevel} />
-          </div>
-
-          <AlertPanel riskData={riskData} />
-
-          <div className="mobile-dashboard-radar-row">
-            <div className="card">
-              <ProximityRadar nearbyVehicles={nearbyVehicles} riskLevel={riskLevel} />
-            </div>
-            <div className="card">
-              <EscapeArrow escapePath={riskData?.escapePath} riskLevel={riskLevel} />
-            </div>
-          </div>
-
-          <div className="card">
-            <AIAssistant />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+  // One layout for every screen: two columns on a laptop, one column on a phone (see DashboardPage.css).
   return (
-    <div style={styles.page}>
-      {/* Behavior Alert Banner */}
-      {behaviorAlert && (
-        <div style={styles.behaviorBanner}>
-          <span style={styles.behaviorIcon}>
-            {behaviorAlert.type === 'hard_brake' ? '!!!' :
-             behaviorAlert.type === 'sharp_turn' ? '!!!' :
-             behaviorAlert.type === 'overspeed' ? '!!!' : '!!!'}
-          </span>
-          {behaviorAlert.message}
-        </div>
-      )}
+    <div className={`dash${isMobile ? ' mobile-root' : ''}`}>
 
-      <div style={styles.mainGrid}>
-        {/* Left Column: Map + Vehicles */}
-        <div style={styles.leftCol}>
-          <div className="card" style={styles.mapCard}>
-            <TrackingMap userName={user?.name} activeVehicle={activeVehicle} vehicles={vehicles} allMapVehicles={allMapVehicles} />
+      <div className={`dash__inner${isMobile ? ' mobile-main' : ''}`}>
+        {/* Behavior Alert Banner */}
+        {behaviorAlert && (
+          <div className="dash__banner">
+            <span className="dash__banner-mark">
+              {behaviorAlert.type === 'hard_brake' ? '!!!' :
+               behaviorAlert.type === 'sharp_turn' ? '!!!' :
+               behaviorAlert.type === 'overspeed' ? '!!!' : '!!!'}
+            </span>
+            {behaviorAlert.message}
           </div>
-          <div className="card">
-            <VehicleSelector />
+        )}
+
+        <div className="dash__grid">
+          {/* Left Column: Map + Vehicles */}
+          <div className="dash__col dash__col--main">
+            <section className="dash-card dash-map">
+              <TrackingMap
+                controls
+                userName={user?.name}
+                activeVehicle={activeVehicle}
+                vehicles={vehicles}
+                allMapVehicles={allMapVehicles}
+              />
+            </section>
+            <section className="dash-card dash-vehicles">
+              <VehicleSelector />
+            </section>
           </div>
-        </div>
 
-        {/* Right Column: Risk Panel */}
-        <div style={styles.rightCol}>
-          {/* Risk Meter */}
-          <div className="card">
-            <RiskMeter riskScore={riskScore} riskLevel={riskLevel} />
-          </div>
+          {/* Right Column: Risk Panel */}
+          <div className="dash__col dash__col--side">
+            <section className="dash-card dash-risk">
+              <RiskMeter riskScore={riskScore} riskLevel={riskLevel} />
+            </section>
 
-          {/* Alert Panel */}
-          <AlertPanel riskData={riskData} />
+            <AlertPanel riskData={riskData} />
 
-          {/* Radar + Escape */}
-          <div style={styles.radarEscapeRow}>
-            <div className="card" style={{ flex: 1 }}>
-              <ProximityRadar nearbyVehicles={nearbyVehicles} riskLevel={riskLevel} />
+            {/* Radar + Escape */}
+            <div className="dash__pair">
+              <section className="dash-card dash-radar">
+                <ProximityRadar nearbyVehicles={nearbyVehicles} riskLevel={riskLevel} />
+              </section>
+              <section className="dash-card dash-escape">
+                <EscapeArrow escapePath={riskData?.escapePath} riskLevel={riskLevel} />
+              </section>
             </div>
-            <div className="card" style={{ flex: 1 }}>
-              <EscapeArrow escapePath={riskData?.escapePath} riskLevel={riskLevel} />
-            </div>
-          </div>
 
-          {/* AI Assistant */}
-          <div className="card">
-            <AIAssistant />
+            <section className="dash-card dash-ai">
+              <AIAssistant />
+            </section>
           </div>
         </div>
       </div>
     </div>
   );
 }
-
-const styles = {
-  page: {
-    padding: 16,
-    maxWidth: 1400,
-    margin: '0 auto',
-  },
-  behaviorBanner: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    padding: '10px 16px',
-    marginBottom: 12,
-    background: 'rgba(234, 179, 8, 0.15)',
-    border: '1px solid rgba(234, 179, 8, 0.3)',
-    borderRadius: 10,
-    color: '#eab308',
-    fontSize: 14,
-    fontWeight: 600,
-    animation: 'fadeIn 0.3s ease',
-  },
-  behaviorIcon: {
-    fontSize: 16,
-  },
-  mainGrid: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 380px',
-    gap: 16,
-    alignItems: 'start',
-  },
-  leftCol: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 16,
-  },
-  mapCard: {
-    padding: 0,
-    overflow: 'hidden',
-    height: 500,
-  },
-  rightCol: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 16,
-  },
-  radarEscapeRow: {
-    display: 'flex',
-    gap: 12,
-  },
-};

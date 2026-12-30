@@ -1,6 +1,148 @@
+/* The vehicle list as it is on the phone's map screen. The home page restyles it in DashboardPage.css. */
+
+.vehicles__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.vehicles__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.vehicles__add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vehicles__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vehicles__empty {
+  padding: 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.vehicles__note,
+.vehicle-row__meta {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.vehicle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-tertiary);
+  transition: all 0.2s;
+}
+
+.vehicle-row.is-active {
+  border-color: #3b82f6;
+}
+
+.vehicle-row__main {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Only the home page shows the picture of the vehicle. */
+.vehicle-row__icon {
+  display: none;
+}
+
+.vehicle-row__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vehicle-row__plate {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.vehicle-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vehicle-row__track {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vehicle-row__track.is-active {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.vehicle-row__delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
 .vehicle-add-form {
-  overflow: visible;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px;
+  overflow: visible;
+  border-radius: 8px;
+  background: var(--bg-tertiary);
+}
+
+.vehicle-add-form__input {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.vehicle-add-form__input--plate {
+  text-transform: uppercase;
 }
 
 .vehicle-add-form input,

@@ -1,5 +1,6 @@
 import React from 'react';
 import { getRiskColor } from '../../utils/helpers';
+import './ProximityRadar.css';
 
 export default function ProximityRadar({ nearbyVehicles = [], riskLevel = 'low' }) {
   const radarColor = getRiskColor(riskLevel);
@@ -22,62 +23,44 @@ export default function ProximityRadar({ nearbyVehicles = [], riskLevel = 'low' 
   const dots = mapToRadar(nearbyVehicles);
 
   return (
-    <div style={styles.container}>
-      <h4 style={styles.title}>Proximity Radar</h4>
-      <svg width="180" height="180" viewBox="0 0 180 180">
-        {/* Rings */}
-        {[70, 50, 30].map((r) => (
-          <circle key={r} cx="90" cy="90" r={r} fill="none"
-            stroke="var(--border-color)" strokeWidth="1" strokeDasharray="4 3" />
-        ))}
-        {/* Cross lines */}
-        <line x1="90" y1="20" x2="90" y2="160" stroke="var(--border-color)" strokeWidth="0.5" />
-        <line x1="20" y1="90" x2="160" y2="90" stroke="var(--border-color)" strokeWidth="0.5" />
-        {/* Center dot */}
-        <circle cx="90" cy="90" r="5" fill="#3b82f6" />
-        {/* Sweep */}
-        <circle cx="90" cy="90" r="68" fill="none"
-          stroke={radarColor} strokeWidth="1" opacity="0.3"
-          strokeDasharray="30 185" style={{ animation: 'spin 3s linear infinite', transformOrigin: '90px 90px' }} />
-        {/* Nearby vehicle dots */}
-        {dots.map((d) => (
-          <g key={d.id}>
-            <circle cx={d.x} cy={d.y} r="4" fill={radarColor} opacity="0.9" />
-            <circle cx={d.x} cy={d.y} r="8" fill={radarColor} opacity="0.2">
-              <animate attributeName="r" values="4;12;4" dur="2s" repeatCount="indefinite" />
-              <animate attributeName="opacity" values="0.3;0;0.3" dur="2s" repeatCount="indefinite" />
-            </circle>
-          </g>
-        ))}
+    <div className="radar">
+      <h4 className="radar__title">Proximity Radar</h4>
+      <svg className="radar__svg" width="180" height="180" viewBox="0 0 180 180">
+        <g className="radar__scope">
+          {/* Rings */}
+          {[70, 50, 30].map((r) => (
+            <circle key={r} cx="90" cy="90" r={r} fill="none"
+              stroke="var(--radar-ring)" strokeWidth="1" strokeDasharray="4 3" />
+          ))}
+          {/* Cross lines */}
+          <line x1="90" y1="20" x2="90" y2="160" stroke="var(--radar-cross)" strokeWidth="0.5" />
+          <line x1="20" y1="90" x2="160" y2="90" stroke="var(--radar-cross)" strokeWidth="0.5" />
+          {/* Center dot */}
+          <circle className="radar__me" cx="90" cy="90" r="5" fill="#3b82f6" />
+          {/* Sweep */}
+          <circle className="radar__sweep" cx="90" cy="90" r="68" fill="none"
+            stroke={radarColor} strokeWidth="1" opacity="0.3"
+            strokeDasharray="30 185" style={{ animation: 'spin 3s linear infinite', transformOrigin: '90px 90px' }} />
+          {/* Nearby vehicle dots */}
+          {dots.map((d) => (
+            <g key={d.id}>
+              <circle cx={d.x} cy={d.y} r="4" fill={radarColor} opacity="0.9" />
+              <circle cx={d.x} cy={d.y} r="8" fill={radarColor} opacity="0.2">
+                <animate attributeName="r" values="4;12;4" dur="2s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.3;0;0.3" dur="2s" repeatCount="indefinite" />
+              </circle>
+            </g>
+          ))}
+        </g>
         {/* Labels */}
-        <text x="90" y="16" textAnchor="middle" fill="var(--text-muted)" fontSize="9">N</text>
-        <text x="164" y="94" textAnchor="middle" fill="var(--text-muted)" fontSize="9">E</text>
-        <text x="90" y="176" textAnchor="middle" fill="var(--text-muted)" fontSize="9">S</text>
-        <text x="16" y="94" textAnchor="middle" fill="var(--text-muted)" fontSize="9">W</text>
+        <text className="radar__n" x="90" y="16" textAnchor="middle">N</text>
+        <text className="radar__e" x="164" y="94" textAnchor="middle">E</text>
+        <text className="radar__s" x="90" y="176" textAnchor="middle">S</text>
+        <text className="radar__w" x="16" y="94" textAnchor="middle">W</text>
       </svg>
-      <div style={styles.count}>
+      <div className="radar__count">
         {nearbyVehicles.length === 1 ? '1 vehicle detected' : `${nearbyVehicles.length} vehicles detected`}
       </div>
     </div>
   );
 }
-
-const styles = {
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: 8,
-  },
-  title: {
-    fontSize: 13,
-    fontWeight: 600,
-    color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  count: {
-    fontSize: 12,
-    color: 'var(--text-muted)',
-  },
-};

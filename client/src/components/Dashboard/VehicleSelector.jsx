@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { vehicleAPI } from '../../services/api';
 import { useSocket } from '../../context/SocketContext';
 import { FiTruck, FiPlay, FiSquare, FiPlus, FiTrash2 } from 'react-icons/fi';
+import { FaAmbulance, FaBicycle, FaBus, FaCarSide, FaMotorcycle, FaTruck } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import SearchableDropdown from '../Common/SearchableDropdown';
 import {
@@ -13,6 +14,16 @@ import {
 } from '../../data/vehicleCatalog';
 import './VehicleSelector.css';
 import { tr } from '../../i18n';
+
+/** The picture beside a vehicle on the home page. */
+const TYPE_ICONS = {
+  car: FaCarSide,
+  truck: FaTruck,
+  motorcycle: FaMotorcycle,
+  bus: FaBus,
+  bicycle: FaBicycle,
+  emergency: FaAmbulance,
+};
 
 const EMPTY_VEHICLE = { plateNumber: '', type: '', make: '', model: '', phone: '' };
 
@@ -116,16 +127,16 @@ export default function VehicleSelector() {
   const modelHint = !newVehicle.make ? 'Select Make first' : 'No models found';
 
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>
-        <h4 style={styles.title}><FiTruck /> Vehicles</h4>
-        <button onClick={() => setShowAdd(!showAdd)} style={styles.addBtn}>
+    <div className="vehicles">
+      <div className="vehicles__head">
+        <h4 className="vehicles__title"><FiTruck /> Vehicles</h4>
+        <button onClick={() => setShowAdd(!showAdd)} className="vehicles__add">
           <FiPlus /> Add
         </button>
       </div>
 
       {showAdd && (
-        <form onSubmit={handleAdd} className="vehicle-add-form" style={styles.form}>
+        <form onSubmit={handleAdd} className="vehicle-add-form">
           <SearchableDropdown
             options={VEHICLE_TYPE_LABELS}
             value={typeLabel}
@@ -164,7 +175,7 @@ export default function VehicleSelector() {
             autoCapitalize="characters"
             spellCheck={false}
             maxLength={10}
-            style={{ ...styles.input, textTransform: 'uppercase' }}
+            className="vehicle-add-form__input vehicle-add-form__input--plate"
           />
 
           <input
@@ -175,10 +186,10 @@ export default function VehicleSelector() {
             required
             pattern="[0-9+\\-\\s]{7,15}"
             title="Enter a valid phone number"
-            style={styles.input}
+            className="vehicle-add-form__input"
           />
           {newVehicle.type === 'emergency' && (
-            <p style={styles.meta}>
+            <p className="vehicles__note">
               An ambulance can ask drivers to give way only after the admin approves it.
             </p>
           )}
@@ -188,39 +199,36 @@ export default function VehicleSelector() {
         </form>
       )}
 
-      <div style={styles.list}>
+      <div className="vehicles__list">
         {vehicles.length === 0 && !showAdd && (
-          <p style={{ color: 'var(--text-muted)', fontSize: 13, textAlign: 'center', padding: 16 }}>
+          <p className="vehicles__empty">
             No vehicles. Add one to start tracking.
           </p>
         )}
         {vehicles.map((v) => {
           const isActive = activeVehicleId === (v._id || v.id);
+          const TypeIcon = TYPE_ICONS[v.type] || FaCarSide;
           return (
-            <div key={v._id || v.id} style={{
-              ...styles.vehicleItem,
-              borderColor: isActive ? '#3b82f6' : 'var(--border-color)',
-            }}>
-              <div>
-                <div style={styles.plate}>{v.plateNumber}</div>
-                <div style={styles.meta}>
-                  {VEHICLE_TYPE_LABEL_BY_VALUE[v.type] || v.type} {v.make && `| ${v.make}`} {v.model && v.model}
+            <div key={v._id || v.id} className={`vehicle-row${isActive ? ' is-active' : ''}`}>
+              <div className="vehicle-row__main">
+                <span className="vehicle-row__icon" aria-hidden="true"><TypeIcon /></span>
+                <div className="vehicle-row__text">
+                  <div className="vehicle-row__plate">{v.plateNumber}</div>
+                  <div className="vehicle-row__meta">
+                    {VEHICLE_TYPE_LABEL_BY_VALUE[v.type] || v.type} {v.make && `| ${v.make}`} {v.model && v.model}
+                  </div>
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <div className="vehicle-row__actions">
                 <button
                   onClick={() => isActive ? stopTracking() : startTracking(v._id || v.id)}
-                  style={{
-                    ...styles.trackBtn,
-                    background: isActive ? 'rgba(239,68,68,0.1)' : 'rgba(34,197,94,0.1)',
-                    color: isActive ? '#ef4444' : '#22c55e',
-                  }}
+                  className={`vehicle-row__track${isActive ? ' is-active' : ''}`}
                 >
                   {isActive ? <><FiSquare /> Stop</> : <><FiPlay /> Track</>}
                 </button>
                 <button
                   onClick={() => handleDelete(v._id || v.id)}
-                  style={styles.deleteBtn}
+                  className="vehicle-row__delete"
                   title="Delete vehicle"
                 >
                   <FiTrash2 />
@@ -233,47 +241,3 @@ export default function VehicleSelector() {
     </div>
   );
 }
-
-const styles = {
-  container: {},
-  header: {
-    display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-    marginBottom: 12,
-  },
-  title: {
-    display: 'flex', alignItems: 'center', gap: 6,
-    fontSize: 14, fontWeight: 600, color: 'var(--text-primary)',
-  },
-  addBtn: {
-    display: 'flex', alignItems: 'center', gap: 4,
-    background: 'rgba(59,130,246,0.1)', color: '#3b82f6',
-    padding: '4px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600,
-  },
-  form: {
-    display: 'flex', flexDirection: 'column', gap: 8,
-    padding: 12, background: 'var(--bg-tertiary)', borderRadius: 8, marginBottom: 12,
-  },
-  input: { padding: '8px 10px', fontSize: 13 },
-  list: { display: 'flex', flexDirection: 'column', gap: 8 },
-  vehicleItem: {
-    display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-    padding: '10px 12px', borderRadius: 8,
-    border: '1px solid var(--border-color)',
-    background: 'var(--bg-tertiary)',
-    transition: 'all 0.2s',
-  },
-  plate: { fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' },
-  meta: { fontSize: 12, color: 'var(--text-muted)', marginTop: 2 },
-  trackBtn: {
-    display: 'flex', alignItems: 'center', gap: 4,
-    padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600,
-    border: 'none', cursor: 'pointer',
-  },
-  deleteBtn: {
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    padding: '6px 8px', borderRadius: 6, fontSize: 14,
-    background: 'rgba(239,68,68,0.1)', color: '#ef4444',
-    border: 'none', cursor: 'pointer',
-    transition: 'all 0.2s',
-  },
-};

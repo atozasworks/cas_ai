@@ -5,11 +5,20 @@ import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../hooks/useTheme';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { usePwaInstall } from '../../hooks/usePwaInstall';
-import { FiShield, FiMap, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, FiChevronDown, FiCamera, FiDownload, FiAlertTriangle, FiHeart, FiNavigation } from 'react-icons/fi';
+import { FiShield, FiHome, FiBarChart2, FiSettings, FiLogOut, FiWifi, FiWifiOff, FiChevronDown, FiCamera, FiDownload, FiAlertTriangle, FiHeart, FiNavigation } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import ThemeToggle from './ThemeToggle';
 import LanguageSelect from './LanguageSelect';
 import LogoutConfirm from './LogoutConfirm';
+import AccentTitle from './AccentTitle';
+import './Navbar.css';
+
+// The name is never translated; its last three letters take the accent colour.
+const BRAND = 'UCASAAPP';
+const BRAND_PROPS = { translate: 'no' };
+// The line under the name is one phrase for the translation, shown on two lines: its last three
+// words on the second. Kept in an object so the translation list does not pick up "span".
+const SUB_PROPS = { as: 'span', stacked: true, accentWords: 3 };
 
 const AVATAR_PREVIEW_SIZE = 220;
 const AVATAR_OUTPUT_SIZE = 256;
@@ -236,7 +245,7 @@ export default function Navbar() {
   };
 
   const navItems = [
-    { to: '/home', icon: <FiMap />, label: 'Home' },
+    { to: '/home', icon: <FiHome />, label: 'Home' },
     { to: '/analytics', icon: <FiBarChart2 />, label: 'Analytics' },
     { to: '/black-spots', icon: <FiAlertTriangle />, label: 'Report Danger' },
     { to: '/ride', icon: <FiNavigation />, label: 'Bike / Walk' },
@@ -249,40 +258,45 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="navbar" style={styles.nav}>
-        <div style={styles.left}>
-          <Link to="/" style={styles.brand}>
-            <FiShield style={{ color: '#3b82f6', fontSize: 24 }} />
-            <span className="navbar-brand-text" style={styles.brandText}>UCASAAPP</span>
-          </Link>
-          <div className="navbar-desktop-links" style={styles.links}>
-            {navItems.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                style={{
-                  ...styles.link,
-                  ...(location.pathname === item.to ? styles.activeLink : {}),
-                }}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            ))}
-          </div>
+      {/* Three groups, with equal room between them: logo, menu, buttons. */}
+      <nav className="navbar app-nav">
+        <Link to="/" className="app-nav__brand">
+          <span className="app-nav__logo" aria-hidden="true"><FiShield /></span>
+          <span className="app-nav__brand-copy">
+            <span className="navbar-brand-text app-nav__name" {...BRAND_PROPS}>
+              {BRAND.slice(0, 5)}<span className="app-nav__name-accent">{BRAND.slice(5)}</span>
+            </span>
+            <AccentTitle
+              {...SUB_PROPS}
+              className="app-nav__sub"
+              text="Universal Collision Avoidance System Advisory App"
+            />
+          </span>
+        </Link>
+        <div className="navbar-desktop-links app-nav__links">
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`app-nav__link${location.pathname === item.to ? ' is-active' : ''}`}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </Link>
+          ))}
         </div>
-        <div className="navbar-right" style={styles.right}>
-          <div style={styles.status}>
+        <div className="navbar-right app-nav__right">
+          <div className={`app-nav__status ${connected ? 'is-live' : 'is-offline'}`}>
             {connected
-              ? <><FiWifi style={{ color: '#22c55e' }} /> <span style={{ color: '#22c55e', fontSize: 12 }} className="navbar-status-text">Live</span></>
-              : <><FiWifiOff style={{ color: '#ef4444' }} /> <span style={{ color: '#ef4444', fontSize: 12 }} className="navbar-status-text">Offline</span></>
+              ? <><FiWifi /> <span className="navbar-status-text">Live</span></>
+              : <><FiWifiOff /> <span className="navbar-status-text">Offline</span></>
             }
           </div>
           <LanguageSelect compact />
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
 
           {/* Profile Dropdown */}
-          <div ref={dropdownRef} style={styles.profileWrapper}>
+          <div ref={dropdownRef} className="app-nav__profile">
             <input
               ref={avatarInputRef}
               type="file"
@@ -292,11 +306,11 @@ export default function Navbar() {
             />
             <button
               onClick={() => setShowDropdown(!showDropdown)}
-              style={styles.profileBtn}
+              className="app-nav__profile-btn"
               title="Profile"
             >
               <div
-                style={styles.avatar}
+                className="app-nav__avatar"
                 onClick={handleAvatarClick}
                 onMouseEnter={() => setAvatarHover(true)}
                 onMouseLeave={() => setAvatarHover(false)}
@@ -311,16 +325,12 @@ export default function Navbar() {
                   <FiCamera size={13} />
                 </div>
               </div>
-              <span className="navbar-user-name" style={styles.profileName}>{user?.name}</span>
-              <FiChevronDown style={{
-                fontSize: 14, color: 'var(--text-muted)',
-                transition: 'transform 0.2s',
-                transform: showDropdown ? 'rotate(180deg)' : 'rotate(0deg)',
-              }} />
+              <span className="navbar-user-name app-nav__user">{user?.name}</span>
+              <FiChevronDown className={`app-nav__chevron${showDropdown ? ' is-open' : ''}`} />
             </button>
 
             {showDropdown && (
-              <div style={styles.dropdown}>
+              <div className="app-nav__menu">
                 {/* User info */}
                 <div style={styles.dropdownHeader}>
                   <div style={styles.dropdownAvatar}>
@@ -336,11 +346,12 @@ export default function Navbar() {
                   </div>
                 </div>
 
-                <div style={styles.dropdownDivider} />
+                <div className="app-nav__menu-line" />
 
                 {/* Settings */}
                 <button
                   onClick={() => { navigate('/settings'); setShowDropdown(false); }}
+                  className="app-nav__menu-item"
                   style={styles.dropdownItem}
                 >
                   <FiSettings style={{ fontSize: 16 }} />
@@ -350,6 +361,7 @@ export default function Navbar() {
                 {!isStandalone && (
                   <button
                     onClick={handleDownloadApp}
+                    className="app-nav__menu-item"
                     style={{
                       ...styles.dropdownItem,
                       opacity: canInstall ? 1 : 0.65,
@@ -360,11 +372,12 @@ export default function Navbar() {
                   </button>
                 )}
 
-                <div style={styles.dropdownDivider} />
+                <div className="app-nav__menu-line" />
 
                 {/* Logout */}
                 <button
                   onClick={() => { setShowDropdown(false); setLogoutConfirmOpen(true); }}
+                  className="app-nav__menu-item"
                   style={{ ...styles.dropdownItem, color: '#ef4444' }}
                 >
                   <FiLogOut style={{ fontSize: 16 }} />
@@ -452,51 +465,8 @@ export default function Navbar() {
 }
 
 const styles = {
-  nav: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '0 24px',
-    height: 56,
-    background: 'var(--bg-secondary)',
-    borderBottom: '1px solid var(--border-color)',
-    position: 'sticky',
-    top: 0,
-    zIndex: 100,
-  },
-  left: { display: 'flex', alignItems: 'center', gap: 32 },
-  brand: { display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' },
-  brandText: { fontWeight: 800, fontSize: 18, color: 'var(--text-primary)', letterSpacing: 1 },
-  links: { display: 'flex', gap: 4 },
-  link: {
-    display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px',
-    borderRadius: 8, color: 'var(--text-secondary)', textDecoration: 'none',
-    fontSize: 14, fontWeight: 500, transition: 'all 0.2s',
-  },
-  activeLink: {
-    background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6',
-  },
-  right: { display: 'flex', alignItems: 'center', gap: 10 },
-  status: { display: 'flex', alignItems: 'center', gap: 4 },
-  profileWrapper: {
-    position: 'relative',
-  },
-  profileBtn: {
-    display: 'flex', alignItems: 'center', gap: 8,
-    padding: '4px 10px 4px 4px', borderRadius: 50,
-    background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)',
-    cursor: 'pointer', transition: 'all 0.2s',
-  },
   hiddenInput: {
     display: 'none',
-  },
-  avatar: {
-    width: 32, height: 32, borderRadius: '50%',
-    background: 'linear-gradient(135deg, #3b82f6, #2563eb)',
-    color: '#fff', fontSize: 14, fontWeight: 700,
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0, position: 'relative', overflow: 'hidden',
-    cursor: 'pointer',
   },
   avatarImage: {
     width: '100%',
@@ -521,19 +491,7 @@ const styles = {
     transition: 'opacity 0.2s ease',
     pointerEvents: 'none',
   },
-  profileName: {
-    fontSize: 13, fontWeight: 600, color: 'var(--text-primary)',
-    maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-  },
   /* Dropdown */
-  dropdown: {
-    position: 'absolute', top: 'calc(100% + 8px)', right: 0,
-    minWidth: 220, background: 'var(--bg-secondary)',
-    border: '1px solid var(--border-color)', borderRadius: 12,
-    boxShadow: '0 12px 40px rgba(0,0,0,0.25)',
-    padding: '6px 0', zIndex: 200,
-    animation: 'fadeSlideDown 0.15s ease',
-  },
   dropdownHeader: {
     display: 'flex', alignItems: 'center', gap: 10,
     padding: '12px 16px',
@@ -550,10 +508,7 @@ const styles = {
     fontSize: 14, fontWeight: 700, color: 'var(--text-primary)',
   },
   dropdownEmail: {
-    fontSize: 12, color: 'var(--text-muted)', marginTop: 1,
-  },
-  dropdownDivider: {
-    height: 1, background: 'var(--border-color)', margin: '4px 0',
+    fontSize: 12, color: 'var(--text-secondary)', marginTop: 1,
   },
   dropdownItem: {
     display: 'flex', alignItems: 'center', gap: 10,

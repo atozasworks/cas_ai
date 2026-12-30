@@ -1,64 +1,66 @@
 import React from 'react';
-import { getRiskColor } from '../../utils/helpers';
+
+// The gauge is a 160° arc. Its drawing box is 208 x 92.
+const CX = 104;
+const CY = 100;
+const RADIUS = 94;
+const START_DEG = 190;
+const SWEEP_DEG = 160;
+const ARC_LENGTH = (RADIUS * SWEEP_DEG * Math.PI) / 180;
+
+/** The part of the arc that lights up for each level, as shares of the arc. Only a picture: the server decides the level. */
+const ZONES = {
+  low: [0, 0.3],
+  medium: [0.3, 0.6],
+  high: [0.6, 1],
+};
+
+const pointAt = (share) => {
+  const angle = ((START_DEG + SWEEP_DEG * share) * Math.PI) / 180;
+  return { x: CX + RADIUS * Math.cos(angle), y: CY + RADIUS * Math.sin(angle) };
+};
+
+const ARC_PATH = (() => {
+  const from = pointAt(0);
+  const to = pointAt(1);
+  return `M ${from.x.toFixed(2)} ${from.y.toFixed(2)} A ${RADIUS} ${RADIUS} 0 0 1 ${to.x.toFixed(2)} ${to.y.toFixed(2)}`;
+})();
 
 export default function RiskMeter({ riskScore = 0, riskLevel = 'low' }) {
-  const color = getRiskColor(riskLevel);
-  // 0 points to the left end of the arc, 100 to the right end.
-  const angle = (Math.min(100, Math.max(0, riskScore)) / 100) * 180 - 180;
+  // 0 is the left end of the arc, 100 the right end.
+  const share = Math.min(100, Math.max(0, Number(riskScore) || 0)) / 100;
+  const zone = ZONES[riskLevel];
+  // The lit part always reaches the dot, even when the score is just outside its level's part.
+  const from = zone ? Math.min(zone[0], share) : share;
+  const to = zone ? Math.max(zone[1], share) : share;
+  const knob = pointAt(share);
 
   return (
-    <div style={styles.container}>
-      <svg width="200" height="120" viewBox="0 0 200 120">
-        <defs>
-          <linearGradient id="meterGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#22c55e" />
-            <stop offset="50%" stopColor="#eab308" />
-            <stop offset="100%" stopColor="#ef4444" />
-          </linearGradient>
-        </defs>
-        {/* Background arc */}
+    <div className={`risk risk--${zone ? riskLevel : 'unknown'}`}>
+      <svg className="risk__gauge" viewBox="0 0 208 92" aria-hidden="true">
         <path
-          d="M 20 110 A 80 80 0 0 1 180 110"
+          className="risk__track"
+          d={ARC_PATH}
           fill="none"
-          stroke="var(--bg-tertiary)"
-          strokeWidth="12"
+          strokeWidth="11"
           strokeLinecap="round"
         />
-        {/* Colored arc */}
-        <path
-          d="M 20 110 A 80 80 0 0 1 180 110"
-          fill="none"
-          stroke="url(#meterGrad)"
-          strokeWidth="12"
-          strokeLinecap="round"
-          strokeDasharray={`${(riskScore / 100) * 251.2} 251.2`}
-        />
-        {/* Needle */}
-        <line
-          x1="100" y1="110"
-          x2={100 + 60 * Math.cos((angle * Math.PI) / 180)}
-          y2={110 + 60 * Math.sin((angle * Math.PI) / 180)}
-          stroke={color}
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <circle cx="100" cy="110" r="6" fill={color} />
+        {to > from && (
+          <path
+            className="risk__zone"
+            d={ARC_PATH}
+            fill="none"
+            strokeWidth="11"
+            strokeLinecap="round"
+            strokeDasharray={`${((to - from) * ARC_LENGTH).toFixed(2)} ${ARC_LENGTH.toFixed(2)}`}
+            strokeDashoffset={(-from * ARC_LENGTH).toFixed(2)}
+          />
+        )}
+        <circle className="risk__knob" cx={knob.x.toFixed(2)} cy={knob.y.toFixed(2)} r="8" />
       </svg>
-      <div style={styles.title}>Risk level</div>
-      <div style={{ ...styles.level, color }}>{riskLevel}</div>
-      <div style={styles.detail}>{riskScore}/100</div>
+      <div className="risk__label">Risk level</div>
+      <div className="risk__level">{riskLevel}</div>
+      <div className="risk__score">{riskScore}/100</div>
     </div>
   );
 }
-
-const styles = {
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    padding: '8px 0',
-  },
-  title: { marginTop: 6, fontSize: 14, fontWeight: 600, color: 'var(--text-secondary)' },
-  level: { fontSize: 28, fontWeight: 800, lineHeight: 1.4, textTransform: 'capitalize' },
-  detail: { fontSize: 13, color: 'var(--text-muted)' },
-};

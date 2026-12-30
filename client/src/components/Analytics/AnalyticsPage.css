@@ -1,28 +1,44 @@
+/* This page is designed dark: light text on navy, in both themes. Its surfaces are the dark
+   theme's own (styles/global.css), written out here so they do not turn white in the light theme. */
 .analytics-page {
+  --an-card: linear-gradient(160deg, rgba(6, 30, 76, 0.94) 0%, rgba(3, 19, 58, 0.96) 100%);
+  --an-fill: linear-gradient(160deg, #061d4a 0%, #04143c 100%);
+  --an-line: rgba(52, 112, 228, 0.46);
+  --an-inset: rgba(11, 38, 88, 0.9);
+  --an-inset-line: rgba(42, 100, 198, 0.5);
+
   position: relative;
   max-width: 1280px;
   margin: 0 auto;
   padding: 28px;
   border-radius: 24px;
-  background:
-    radial-gradient(circle at 8% 10%, rgba(56, 189, 248, 0.18), transparent 35%),
-    radial-gradient(circle at 95% 0%, rgba(37, 99, 235, 0.2), transparent 32%),
-    linear-gradient(145deg, #061126 0%, #0c1a34 42%, #08172f 100%);
   overflow: hidden;
   animation: analyticsPageEnter 0.45s ease-out;
 }
 
-.analytics-page::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(148, 163, 184, 0.05), transparent 30%, rgba(15, 23, 42, 0.18));
-  pointer-events: none;
-}
-
-.analytics-page > * {
-  position: relative;
-  z-index: 1;
+/* Dark theme: the cards lie on the app's own page. Light theme: on a navy panel, and the
+   shared pieces inside it (the score button, badges, inherited text) take the dark colours. */
+[data-theme="light"] .analytics-page {
+  --bg-primary: #020d27;
+  --bg-secondary: #071b46;
+  --bg-tertiary: #0e2c62;
+  --bg-card: #061a43;
+  --text-primary: #f5f8ff;
+  --text-secondary: #cdd8f3;
+  --text-muted: #93a5cb;
+  --border-color: #1c3f86;
+  --surface: var(--an-card);
+  --surface-line: var(--an-line);
+  --inset: var(--an-inset);
+  --inset-line: var(--an-inset-line);
+  --field: rgba(14, 44, 98, 0.9);
+  --field-line: rgba(46, 112, 214, 0.6);
+  --link: #5aa9ff;
+  color: var(--text-primary);
+  background:
+    radial-gradient(circle at 8% 10%, rgba(56, 189, 248, 0.18), transparent 35%),
+    radial-gradient(circle at 95% 0%, rgba(37, 99, 235, 0.2), transparent 32%),
+    linear-gradient(145deg, #020d27 0%, #06173f 42%, #031236 100%);
 }
 
 @keyframes analyticsPageEnter {
@@ -36,20 +52,19 @@
   }
 }
 
-.analytics-glass-card {
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: linear-gradient(155deg, rgba(15, 23, 42, 0.76), rgba(15, 23, 42, 0.62));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+/* Cards. Two classes, so these colours win over the shared .card of styles/global.css. */
+.analytics-page .analytics-glass-card {
+  border: 1px solid var(--an-line);
+  background: var(--an-card);
   border-radius: 18px;
-  box-shadow: 0 14px 32px rgba(2, 12, 30, 0.44);
+  box-shadow: 0 18px 40px rgba(0, 6, 30, 0.42), inset 0 1px 0 rgba(130, 176, 255, 0.1);
   transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
 }
 
-.analytics-glass-card:hover {
+.analytics-page .analytics-glass-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(96, 165, 250, 0.38);
-  box-shadow: 0 18px 36px rgba(8, 26, 56, 0.52), 0 0 20px rgba(56, 189, 248, 0.14);
+  border-color: rgba(96, 165, 250, 0.62);
+  box-shadow: 0 18px 36px rgba(0, 6, 30, 0.52), 0 0 20px rgba(56, 189, 248, 0.14);
 }
 
 .analytics-header {
@@ -128,22 +143,26 @@
   justify-content: space-between;
   align-items: center;
   gap: 14px;
-  border: 1px solid transparent;
-  background:
-    linear-gradient(155deg, rgba(15, 23, 42, 0.82), rgba(15, 23, 42, 0.68)) padding-box,
-    linear-gradient(135deg, rgba(56, 189, 248, 0.45), rgba(34, 197, 94, 0.3)) border-box;
 }
 
-.analytics-status-card--medium {
+/* The border of these two cards carries a colour: the safety status, and the insights. */
+.analytics-page .analytics-status-card {
+  border-color: transparent;
   background:
-    linear-gradient(155deg, rgba(15, 23, 42, 0.82), rgba(15, 23, 42, 0.68)) padding-box,
-    linear-gradient(135deg, rgba(251, 191, 36, 0.55), rgba(56, 189, 248, 0.28)) border-box;
+    var(--an-fill) padding-box,
+    linear-gradient(135deg, rgba(56, 189, 248, 0.7), rgba(34, 197, 94, 0.55)) border-box;
 }
 
-.analytics-status-card--danger {
+.analytics-page .analytics-status-card--medium {
   background:
-    linear-gradient(155deg, rgba(15, 23, 42, 0.82), rgba(15, 23, 42, 0.68)) padding-box,
-    linear-gradient(135deg, rgba(248, 113, 113, 0.64), rgba(249, 115, 22, 0.3)) border-box;
+    var(--an-fill) padding-box,
+    linear-gradient(135deg, rgba(251, 191, 36, 0.8), rgba(56, 189, 248, 0.45)) border-box;
+}
+
+.analytics-page .analytics-status-card--danger {
+  background:
+    var(--an-fill) padding-box,
+    linear-gradient(135deg, rgba(248, 113, 113, 0.9), rgba(249, 115, 22, 0.5)) border-box;
 }
 
 .analytics-status-main {
@@ -187,8 +206,8 @@
   gap: 2px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  background: rgba(15, 23, 42, 0.52);
+  border: 1px solid var(--an-inset-line);
+  background: var(--an-inset);
   min-width: 84px;
 }
 
@@ -205,11 +224,11 @@
   line-height: 1;
 }
 
-.analytics-insight-card {
-  border: 1px solid transparent;
+.analytics-page .analytics-insight-card {
+  border-color: transparent;
   background:
-    linear-gradient(155deg, rgba(15, 23, 42, 0.86), rgba(15, 23, 42, 0.72)) padding-box,
-    linear-gradient(135deg, rgba(56, 189, 248, 0.45), rgba(251, 191, 36, 0.4)) border-box;
+    var(--an-fill) padding-box,
+    linear-gradient(135deg, rgba(56, 189, 248, 0.6), rgba(251, 191, 36, 0.5)) border-box;
 }
 
 .analytics-insight-list {
@@ -224,8 +243,8 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.26);
-  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid var(--an-inset-line);
+  background: var(--an-inset);
   color: #dbeafe;
   font-size: 13px;
   line-height: 1.45;
@@ -365,8 +384,8 @@
 .analytics-chart-wrap {
   position: relative;
   border-radius: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid var(--an-inset-line);
+  background: var(--an-inset);
   overflow: hidden;
 }
 
@@ -383,8 +402,8 @@
   gap: 6px;
   padding: 5px 9px;
   border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid var(--an-inset-line);
+  background: var(--an-inset);
   color: #c3d2e6;
   font-size: 11px;
 }
@@ -398,8 +417,8 @@
 
 .analytics-progress-card {
   border-radius: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  background: rgba(15, 23, 42, 0.46);
+  border: 1px solid var(--an-inset-line);
+  background: var(--an-inset);
   padding: 10px;
 }
 
@@ -476,8 +495,8 @@
 .analytics-incident-pill {
   width: 100%;
   border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid var(--an-inset-line);
+  background: var(--an-inset);
   color: #dbeafe;
   padding: 8px 10px;
   display: inline-flex;
@@ -498,7 +517,7 @@
 }
 
 .analytics-event-list-wrap {
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  border-top: 1px solid var(--an-inset-line);
   padding-top: 10px;
 }
 
@@ -525,8 +544,8 @@
   font-size: 12px;
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.15);
-  background: rgba(15, 23, 42, 0.47);
+  border: 1px solid var(--an-inset-line);
+  background: var(--an-inset);
 }
 
 .analytics-event-type {
@@ -552,8 +571,8 @@
 .analytics-trip-item {
   width: 100%;
   border-radius: 13px;
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  background: rgba(15, 23, 42, 0.52);
+  border: 1px solid var(--an-inset-line);
+  background: var(--an-inset);
   padding: 11px 12px;
   text-align: left;
   color: #e2e8f0;
@@ -609,7 +628,7 @@
   flex-wrap: wrap;
   gap: 8px 14px;
   padding-top: 9px;
-  border-top: 1px dashed rgba(148, 163, 184, 0.22);
+  border-top: 1px dashed var(--an-inset-line);
 }
 
 .analytics-alert-list {
@@ -624,17 +643,17 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid var(--an-inset-line);
 }
 
 .analytics-alert-item.warning {
   border-color: rgba(251, 146, 60, 0.42);
-  background: linear-gradient(145deg, rgba(251, 146, 60, 0.18), rgba(15, 23, 42, 0.56));
+  background: linear-gradient(145deg, rgba(251, 146, 60, 0.18), rgba(11, 38, 88, 0.9));
 }
 
 .analytics-alert-item.critical {
   border-color: rgba(248, 113, 113, 0.52);
-  background: linear-gradient(145deg, rgba(248, 113, 113, 0.2), rgba(15, 23, 42, 0.56));
+  background: linear-gradient(145deg, rgba(248, 113, 113, 0.2), rgba(11, 38, 88, 0.9));
   animation: analyticsCriticalPulse 2.2s ease-in-out infinite;
 }
 
@@ -657,7 +676,7 @@
   justify-content: center;
   font-size: 17px;
   color: #fff;
-  background: rgba(15, 23, 42, 0.46);
+  background: var(--an-inset);
   flex-shrink: 0;
 }
 
@@ -704,8 +723,8 @@
 
 .analytics-lifetime-item {
   border-radius: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(15, 23, 42, 0.48);
+  border: 1px solid var(--an-inset-line);
+  background: var(--an-inset);
   padding: 12px;
 }
 
@@ -752,8 +771,8 @@
 .analytics-tooltip {
   padding: 9px 11px;
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.95);
-  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: #06173f;
+  border: 1px solid var(--an-line);
   color: #f8fafc;
 }
 
@@ -793,8 +812,8 @@
   gap: 8px;
   padding: 16px;
   border-radius: 14px;
-  border: 1px dashed rgba(148, 163, 184, 0.34);
-  background: rgba(15, 23, 42, 0.42);
+  border: 1px dashed var(--an-inset-line);
+  background: var(--an-inset);
 }
 
 .analytics-empty-panel.compact {
@@ -853,7 +872,7 @@
   padding: 12px 13px;
   border-radius: 12px;
   border: 1px solid rgba(52, 211, 153, 0.45);
-  background: linear-gradient(145deg, rgba(52, 211, 153, 0.16), rgba(15, 23, 42, 0.56));
+  background: linear-gradient(145deg, rgba(52, 211, 153, 0.16), rgba(11, 38, 88, 0.9));
 }
 
 .analytics-safe-alert-icon {
@@ -864,7 +883,7 @@
   align-items: center;
   justify-content: center;
   color: #34d399;
-  background: rgba(15, 23, 42, 0.48);
+  background: var(--an-inset);
   font-size: 18px;
   flex-shrink: 0;
 }
@@ -892,8 +911,8 @@
 .analytics-skeleton-card,
 .analytics-loading-block {
   border-radius: 16px;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  background: linear-gradient(90deg, rgba(15, 23, 42, 0.56) 20%, rgba(30, 41, 59, 0.6) 35%, rgba(15, 23, 42, 0.56) 50%);
+  border: 1px solid var(--an-inset-line);
+  background: linear-gradient(90deg, rgba(11, 38, 88, 0.7) 20%, rgba(24, 62, 130, 0.7) 35%, rgba(11, 38, 88, 0.7) 50%);
   background-size: 300% 100%;
   animation: analyticsShimmer 1.2s linear infinite;
 }
