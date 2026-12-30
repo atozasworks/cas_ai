@@ -148,7 +148,7 @@ export const getLegalDocument = async (type) => {
 };
 
 export const aiAPI = {
-  chat: (message, drivingContext) => api.post('/ai/chat', { message, drivingContext }),
+  chat: (message, drivingContext, history) => api.post('/ai/chat', { message, drivingContext, history }),
 };
 
 export default api;

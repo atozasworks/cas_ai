@@ -4,6 +4,10 @@ import { useSocket } from '../../context/SocketContext';
 import { FiSend, FiCpu } from 'react-icons/fi';
 import robot from './asset/dash-robot.svg';
 
+// The server accepts a question of up to 1000 letters and up to 12 earlier messages.
+const MAX_QUESTION = 1000;
+const HISTORY_SENT = 8;
+
 export default function AIAssistant() {
   const [messages, setMessages] = useState([
     { role: 'assistant', text: 'Hello! I\'m CAS-AI, your driving safety assistant. Ask me anything about road safety or your current driving conditions.' },
@@ -24,6 +28,11 @@ export default function AIAssistant() {
     if (!input.trim() || loading) return;
 
     const userMsg = input.trim();
+    // What was said before (without the greeting), so a follow-up question is understood.
+    const history = messages.slice(1)
+      .filter((msg) => typeof msg.text === 'string' && msg.text.trim())
+      .slice(-HISTORY_SENT)
+      .map(({ role, text }) => ({ role, text }));
     setInput('');
     setMessages((prev) => [...prev, { role: 'user', text: userMsg }]);
     setLoading(true);
@@ -35,7 +44,7 @@ export default function AIAssistant() {
         nearbyCount: riskData?.nearbyVehicles?.length || 0,
       } : null;
 
-      const data = await aiAPI.chat(userMsg, drivingContext);
+      const data = await aiAPI.chat(userMsg, drivingContext, history);
       setMessages((prev) => [...prev, {
         role: 'assistant',
         text: data.reply,
@@ -63,6 +72,9 @@ export default function AIAssistant() {
           {messages.map((msg, i) => (
             <div key={i} className={`ai__msg${msg.role === 'user' ? ' ai__msg--user' : ''}`}>
               {msg.text}
+              {msg.provider === 'offline' && (
+                <div className="ai__note">Standard safety tip. The AI service is not available right now.</div>
+              )}
             </div>
           ))}
           {loading && (
@@ -79,6 +91,7 @@ export default function AIAssistant() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask about road safety..."
+          maxLength={MAX_QUESTION}
           className="ai__input"
         />
         <button type="submit" disabled={loading || !input.trim()} className="ai__send">

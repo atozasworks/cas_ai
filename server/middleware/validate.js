@@ -158,6 +158,21 @@ const schemas = {
     phone: Joi.string().pattern(/^\+?[\d\s-]{7,15}$/).required(),
     relationship: Joi.string().max(50).optional(),
   }),
+
+  /** A question for the AI assistant. The limits keep what goes to the AI service small. */
+  aiChat: Joi.object({
+    message: Joi.string().trim().min(1).max(1000).required(),
+    drivingContext: Joi.object({
+      speed: Joi.number().allow(null),
+      riskLevel: Joi.string().max(20).allow(null, ''),
+      nearbyCount: Joi.number().allow(null),
+      roadType: Joi.string().max(40).allow(null, ''),
+    }).allow(null).default(null),
+    history: Joi.array().max(12).items(Joi.object({
+      role: Joi.string().valid('user', 'assistant').required(),
+      text: Joi.string().min(1).max(4000).required(),
+    })).default([]),
+  }),
 };
 
 module.exports = { validate, schemas };

@@ -746,6 +746,7 @@
   font-size: max(13px, calc(14.5 * var(--du)));
   line-height: 1.52;
   word-break: break-word;
+  white-space: pre-wrap; /* an answer with numbered steps keeps its lines */
 }
 
 .ai__msg--user {
@@ -753,6 +754,16 @@
   max-width: 88%;
   background: rgba(37, 120, 255, 0.34);
   color: #fff;
+}
+
+/* Under an answer that did not come from the AI service. */
+.ai__note {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--d-inset-line);
+  color: var(--d-amber);
+  font-size: max(11.5px, calc(12.5 * var(--du)));
+  line-height: 1.4;
 }
 
 .ai__robot {
@@ -1069,4 +1080,9 @@
 [data-theme="light"] .ai__msg--user {
   background: rgba(59, 130, 246, 0.16);
   color: #0f172a;
+}
+
+/* The amber of the light theme is too pale for small text. */
+[data-theme="light"] .ai__note {
+  color: #92400e;
 }

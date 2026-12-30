@@ -158,6 +158,8 @@ const config = {
 
   ai: {
     provider: process.env.AI_PROVIDER || 'groq',
+    /** Optional: replaces the provider's built-in model. */
+    model: String(process.env.AI_MODEL || '').trim(),
     openai: { apiKey: process.env.OPENAI_API_KEY },
     groq: { apiKey: process.env.GROQ_API_KEY },
     deepseek: { apiKey: process.env.DEEPSEEK_API_KEY },
