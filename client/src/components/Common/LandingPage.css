@@ -804,3 +804,16 @@
 [data-theme="dark"] .landing-page__modal-footer { background: #0f172a; }
 [data-theme="dark"] .landing-page__modal-divider { background: #334155; }
 [data-theme="dark"] .landing-page__code { background: #334155; color: #e2e8f0; }
+
+.landing-page__footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+}
+
+.landing-page__footer-credits a,
+.landing-page__modal-para a {
+  color: inherit;
+  text-decoration: underline;
+}
