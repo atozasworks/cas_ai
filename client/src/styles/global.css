@@ -67,7 +67,7 @@
   --bg-card: #ffffff;
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  --text-muted: #64748b;
   --border-color: #e2e8f0;
   --shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
   /* Overlay / floating surfaces (e.g. map cards) */
@@ -89,7 +89,7 @@
   --field-line: #cfdaeb;
   --field-placeholder: #64748b;
   --primary-shadow: 0 6px 16px rgba(37, 99, 235, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  --link: #3b82f6;
+  --link: #2563eb;
 }
 
 *, *::before, *::after {
@@ -283,6 +283,11 @@ input:focus, textarea:focus, select:focus {
 .badge-low { background: rgba(34, 197, 94, 0.15); color: var(--accent-green); }
 .badge-medium { background: rgba(234, 179, 8, 0.15); color: var(--accent-yellow); }
 .badge-high { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+
+/* On a light card the bright green, yellow and red are too faint to read. */
+[data-theme="light"] .badge-low { color: #15803d; }
+[data-theme="light"] .badge-medium { color: #a16207; }
+[data-theme="light"] .badge-high { color: #b91c1c; }
 
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }

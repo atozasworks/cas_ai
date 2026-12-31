@@ -731,3 +731,168 @@
     transform: none;
   }
 }
+
+/* ── Light theme: the app's light page (colour and waves of styles/global.css) with a white
+   card. The dark road picture and the neon waves are left out, as on the landing page. ── */
+[data-theme="light"] .login-page {
+  color: #0f172a;
+  background: none;
+}
+
+[data-theme="light"] .login-page__art,
+[data-theme="light"] .login-page__waves {
+  display: none;
+}
+
+[data-theme="light"] .login-page__card {
+  background: var(--surface);
+  box-shadow:
+    0 0 22px rgba(96, 128, 255, 0.22),
+    0 24px 60px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="light"] .login-page__card::after {
+  opacity: 0.45;
+}
+
+[data-theme="light"] .login-page__title {
+  color: #0f172a;
+}
+
+[data-theme="light"] .login-page__subtitle,
+[data-theme="light"] .login-page__info-text,
+[data-theme="light"] .login-page__back-btn,
+[data-theme="light"] .login-page__legal-text {
+  color: #475569;
+}
+
+[data-theme="light"] .login-page__info-text strong,
+[data-theme="light"] .login-page__back-btn:hover {
+  color: #0f172a;
+}
+
+[data-theme="light"] .login-page__input-icon {
+  color: #475569;
+}
+
+[data-theme="light"] .login-page__input {
+  color: #0f172a;
+  background: var(--field);
+  border-color: var(--field-line);
+}
+
+[data-theme="light"] .login-page__input::placeholder {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+
+[data-theme="light"] .login-page__input:hover {
+  border-color: rgba(99, 102, 241, 0.6);
+}
+
+[data-theme="light"] .login-page__input:focus {
+  border-color: #6366f1;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+[data-theme="light"] .login-page__input:-webkit-autofill,
+[data-theme="light"] .login-page__input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #0f172a;
+  caret-color: #0f172a;
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  box-shadow: 0 0 0 1000px #fff inset;
+}
+
+[data-theme="light"] .login-page__google-btn,
+[data-theme="light"] .login-page__google-wrap {
+  background: #fff;
+  border: 1px solid var(--field-line);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .login-page__atozas-btn {
+  color: #5b21b6;
+  background: rgba(124, 58, 237, 0.06);
+  border-color: rgba(124, 58, 237, 0.55);
+  box-shadow: none;
+}
+
+[data-theme="light"] .login-page__atozas-btn:hover {
+  color: #4c1d95;
+  border-color: #7c3aed;
+  box-shadow: 0 0 16px rgba(124, 58, 237, 0.22);
+}
+
+[data-theme="light"] .login-page__home-btn {
+  color: #0f172a;
+  background: var(--inset);
+  border-color: var(--inset-line);
+}
+
+[data-theme="light"] .login-page__home-btn:hover {
+  background: #e7eefa;
+  border-color: rgba(99, 102, 241, 0.5);
+}
+
+[data-theme="light"] .login-page__divider-text {
+  color: #475569;
+  border-color: rgba(99, 102, 241, 0.4);
+}
+
+[data-theme="light"] .login-page__verified-badge {
+  color: #15803d;
+}
+
+[data-theme="light"] .login-page__verified-badge svg {
+  color: #4f46e5;
+}
+
+[data-theme="light"] .login-page__back-btn:hover {
+  background: rgba(99, 102, 241, 0.1);
+}
+
+[data-theme="light"] .login-page__origin-warn {
+  color: #92400e;
+  background: rgba(251, 191, 36, 0.16);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+[data-theme="light"] .login-page__legal {
+  text-shadow: none;
+}
+
+[data-theme="light"] .login-page__legal .legal-links-row a {
+  color: #4f46e5;
+}
+
+[data-theme="light"] .login-page__legal .legal-links-row a:hover {
+  color: #3730a3;
+}
+
+[data-theme="light"] .login-page__legal .legal-links-row a + a::before {
+  color: rgba(79, 70, 229, 0.45);
+}
+
+@media (max-width: 768px) {
+  /* Phones have no card: the fields' own panel is the white surface. */
+  [data-theme="light"] .login-page__card {
+    background: none;
+    box-shadow: none;
+  }
+
+  [data-theme="light"] .login-page__form {
+    border-color: var(--surface-line);
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+  }
+
+  [data-theme="light"] .login-page__form-inner {
+    background: none;
+    box-shadow: none;
+  }
+
+  [data-theme="light"] .login-page__car-line {
+    filter: none;
+  }
+}

@@ -195,6 +195,7 @@ function renderIncidentLabel({ cx, cy, midAngle, innerRadius, outerRadius, perce
 
   return (
     <text
+      className="analytics-pie-label"
       x={x}
       y={y}
       fill="#dbeafe"

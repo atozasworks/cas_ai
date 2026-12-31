@@ -714,3 +714,29 @@
 .admin-panel .settings-contacts__who .settings-value {
   text-align: left;
 }
+
+/* Light theme: the same status colours, dark enough to read on a light card. */
+[data-theme="light"] .admin-nav-link.is-active,
+[data-theme="light"] .admin-profile-role {
+  color: #1d4ed8;
+}
+
+[data-theme="light"] .admin-link {
+  color: #1d4ed8 !important;
+}
+
+[data-theme="light"] .admin-badge.is-high,
+[data-theme="light"] .admin-badge.is-blocked,
+[data-theme="light"] .admin-btn-danger {
+  color: #b91c1c;
+}
+
+[data-theme="light"] .admin-badge.is-medium {
+  color: #a16207;
+}
+
+[data-theme="light"] .admin-badge.is-low,
+[data-theme="light"] .admin-badge.is-active,
+[data-theme="light"] .admin-btn-success {
+  color: #15803d;
+}

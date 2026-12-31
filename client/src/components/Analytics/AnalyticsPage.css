@@ -1,5 +1,5 @@
-/* This page is designed dark: light text on navy, in both themes. Its surfaces are the dark
-   theme's own (styles/global.css), written out here so they do not turn white in the light theme. */
+/* The page is written for the dark theme: light text on navy cards. Its surfaces come from
+   these five values; the light theme sets them, and the text colours, at the end of this file. */
 .analytics-page {
   --an-card: linear-gradient(160deg, rgba(6, 30, 76, 0.94) 0%, rgba(3, 19, 58, 0.96) 100%);
   --an-fill: linear-gradient(160deg, #061d4a 0%, #04143c 100%);
@@ -14,31 +14,6 @@
   border-radius: 24px;
   overflow: hidden;
   animation: analyticsPageEnter 0.45s ease-out;
-}
-
-/* Dark theme: the cards lie on the app's own page. Light theme: on a navy panel, and the
-   shared pieces inside it (the score button, badges, inherited text) take the dark colours. */
-[data-theme="light"] .analytics-page {
-  --bg-primary: #020d27;
-  --bg-secondary: #071b46;
-  --bg-tertiary: #0e2c62;
-  --bg-card: #061a43;
-  --text-primary: #f5f8ff;
-  --text-secondary: #cdd8f3;
-  --text-muted: #93a5cb;
-  --border-color: #1c3f86;
-  --surface: var(--an-card);
-  --surface-line: var(--an-line);
-  --inset: var(--an-inset);
-  --inset-line: var(--an-inset-line);
-  --field: rgba(14, 44, 98, 0.9);
-  --field-line: rgba(46, 112, 214, 0.6);
-  --link: #5aa9ff;
-  color: var(--text-primary);
-  background:
-    radial-gradient(circle at 8% 10%, rgba(56, 189, 248, 0.18), transparent 35%),
-    radial-gradient(circle at 95% 0%, rgba(37, 99, 235, 0.2), transparent 32%),
-    linear-gradient(145deg, #020d27 0%, #06173f 42%, #031236 100%);
 }
 
 @keyframes analyticsPageEnter {
@@ -1002,4 +977,216 @@
   }
 }
 
+/* ── Light theme: the same cards in the light theme's own surfaces (styles/global.css),
+   with dark text. Both themes lie on the app's page background. ── */
+[data-theme="light"] .analytics-page {
+  --an-card: var(--surface);
+  --an-fill: linear-gradient(160deg, #ffffff 0%, #f6f9ff 100%);
+  --an-line: var(--surface-line);
+  --an-inset: var(--inset);
+  --an-inset-line: var(--inset-line);
+}
 
+[data-theme="light"] .analytics-page .analytics-glass-card {
+  box-shadow: var(--surface-shadow);
+}
+
+[data-theme="light"] .analytics-page .analytics-glass-card:hover {
+  border-color: rgba(59, 130, 246, 0.55);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.1), 0 0 18px rgba(59, 130, 246, 0.1);
+}
+
+/* The two cards with a coloured border keep it. */
+[data-theme="light"] .analytics-page .analytics-status-card,
+[data-theme="light"] .analytics-page .analytics-insight-card {
+  border-color: transparent;
+}
+
+[data-theme="light"] .analytics-title,
+[data-theme="light"] .analytics-card-title,
+[data-theme="light"] .analytics-status-value,
+[data-theme="light"] .analytics-status-score-wrap strong,
+[data-theme="light"] .analytics-summary-value,
+[data-theme="light"] .analytics-progress-center strong,
+[data-theme="light"] .analytics-donut-center-text strong,
+[data-theme="light"] .analytics-incident-pill strong,
+[data-theme="light"] .analytics-alert-row h4,
+[data-theme="light"] .analytics-lifetime-item strong,
+[data-theme="light"] .analytics-empty-panel h4,
+[data-theme="light"] .analytics-insight-item,
+[data-theme="light"] .analytics-progress-title,
+[data-theme="light"] .analytics-event-list-wrap h4,
+[data-theme="light"] .analytics-event-type,
+[data-theme="light"] .analytics-trip-item,
+[data-theme="light"] .analytics-trip-metrics span,
+[data-theme="light"] .analytics-trip-details span,
+[data-theme="light"] .analytics-incident-pill {
+  color: #0f172a;
+}
+
+[data-theme="light"] .analytics-status-note,
+[data-theme="light"] .analytics-legend-pill,
+[data-theme="light"] .analytics-progress-center span,
+[data-theme="light"] .analytics-event-score,
+[data-theme="light"] .analytics-alert-row span,
+[data-theme="light"] .analytics-alert-content p,
+[data-theme="light"] .analytics-empty-state,
+[data-theme="light"] .analytics-empty-panel p,
+[data-theme="light"] .analytics-tooltip p {
+  color: #475569;
+}
+
+[data-theme="light"] .analytics-subtitle,
+[data-theme="light"] .analytics-status-label,
+[data-theme="light"] .analytics-status-score-wrap span,
+[data-theme="light"] .analytics-summary-label,
+[data-theme="light"] .analytics-summary-footer,
+[data-theme="light"] .analytics-donut-center-text span,
+[data-theme="light"] .analytics-event-date,
+[data-theme="light"] .analytics-trip-top,
+[data-theme="light"] .analytics-lifetime-item p,
+[data-theme="light"] .analytics-lifetime-stars-wrap small {
+  color: #64748b;
+}
+
+[data-theme="light"] .analytics-refresh-btn,
+[data-theme="light"] .analytics-action-btn,
+[data-theme="light"] .analytics-chip {
+  border-color: rgba(59, 130, 246, 0.4);
+  background: rgba(59, 130, 246, 0.1);
+  color: #1d4ed8;
+}
+
+[data-theme="light"] .analytics-refresh-btn:hover,
+[data-theme="light"] .analytics-action-btn:hover {
+  background: rgba(59, 130, 246, 0.18);
+}
+
+[data-theme="light"] .analytics-insight-icon {
+  color: #d97706;
+}
+
+[data-theme="light"] .analytics-summary-icon--blue {
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563eb;
+}
+
+[data-theme="light"] .analytics-summary-icon--green {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+[data-theme="light"] .analytics-summary-icon--red {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+}
+
+[data-theme="light"] .analytics-summary-icon--purple {
+  background: rgba(124, 58, 237, 0.12);
+  color: #7c3aed;
+}
+
+[data-theme="light"] .analytics-summary-icon--orange {
+  background: rgba(249, 115, 22, 0.14);
+  color: #ea580c;
+}
+
+[data-theme="light"] .analytics-change--up {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.16);
+}
+
+[data-theme="light"] .analytics-change--down {
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+[data-theme="light"] .analytics-change--flat {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.18);
+}
+
+[data-theme="light"] .analytics-incident-pill.is-active {
+  border-color: rgba(37, 99, 235, 0.6);
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3);
+}
+
+[data-theme="light"] .analytics-trip-item:hover {
+  border-color: rgba(59, 130, 246, 0.6);
+}
+
+[data-theme="light"] .analytics-trip-item.is-active {
+  border-color: rgba(37, 99, 235, 0.6);
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+}
+
+[data-theme="light"] .analytics-alert-item.warning {
+  border-color: rgba(234, 88, 12, 0.4);
+  background: linear-gradient(145deg, rgba(251, 146, 60, 0.2), #fff);
+}
+
+[data-theme="light"] .analytics-alert-item.critical {
+  border-color: rgba(220, 38, 38, 0.45);
+  background: linear-gradient(145deg, rgba(248, 113, 113, 0.2), #fff);
+}
+
+[data-theme="light"] .analytics-alert-icon {
+  color: #c2410c;
+  background: #fff;
+}
+
+[data-theme="light"] .analytics-alert-item.critical .analytics-alert-icon {
+  color: #b91c1c;
+}
+
+[data-theme="light"] .analytics-star.filled {
+  color: #eab308;
+}
+
+[data-theme="light"] .analytics-tooltip {
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+}
+
+[data-theme="light"] .analytics-empty-icon {
+  color: #2563eb;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+[data-theme="light"] .analytics-safe-alert {
+  border-color: rgba(5, 150, 105, 0.4);
+  background: linear-gradient(145deg, rgba(52, 211, 153, 0.2), #fff);
+}
+
+[data-theme="light"] .analytics-safe-alert-icon {
+  color: #059669;
+  background: #fff;
+}
+
+[data-theme="light"] .analytics-safe-alert h4 {
+  color: #14532d;
+}
+
+[data-theme="light"] .analytics-safe-alert p {
+  color: #166534;
+}
+
+[data-theme="light"] .analytics-skeleton-card,
+[data-theme="light"] .analytics-loading-block {
+  background: linear-gradient(90deg, #eef3fb 20%, #dde7f6 35%, #eef3fb 50%);
+  background-size: 300% 100%;
+}
+
+/* The charts are drawn by the chart library with colours in the markup. */
+[data-theme="light"] .analytics-page .recharts-cartesian-axis-tick-value {
+  fill: #64748b;
+}
+
+[data-theme="light"] .analytics-page .analytics-pie-label {
+  fill: #0f172a;
+}
+
+[data-theme="light"] .analytics-page .recharts-pie-sector path[stroke="#f8fafc"] {
+  stroke: #0f172a;
+}
