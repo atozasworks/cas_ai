@@ -177,8 +177,18 @@ export default function LandingPage() {
         </div>
         <div className="landing-page__footer-divider" />
         <div className="landing-page__footer-credits">
-          <div>Powered by ATOZAS</div>
-          <div>Open Source — Built with care for Road Safety</div>
+          <div>UCASAAPP is owned and operated by AtoZ Automation Solutions Pvt. Ltd. · GSTIN 07AATCA2287M1ZZ</div>
+          <div className="landing-page__footer-links">
+            <a href="https://atozasindia.in/legal/terms.html" target="_blank" rel="noopener noreferrer">Terms</a>
+            <a href="https://atozasindia.in/legal/privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy</a>
+            <a href="https://atozasindia.in/legal/refund-policy.html" target="_blank" rel="noopener noreferrer">Refund &amp; Cancellation</a>
+            <a href="https://atozasindia.in/legal/terms.html#grievance" target="_blank" rel="noopener noreferrer">Grievance Officer</a>
+            <a href="https://atozasindia.in/legal/contact.html" target="_blank" rel="noopener noreferrer">Contact</a>
+          </div>
+          <div>
+            Open-source code (MIT License). Map data ©{' '}
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
+          </div>
         </div>
       </footer>
 
@@ -209,9 +219,12 @@ export default function LandingPage() {
               <p className="landing-page__modal-para">
                 The Software is provided <strong>&quot;as is&quot;</strong>, without warranty of any kind, express or implied.
               </p>
+              <p className="landing-page__modal-para">
+                The license covers the source code. The service we host has a Free plan and paid plans; collision warnings, crash detection and emergency SOS are part of every plan, the Free one included.
+              </p>
               <h3 className="landing-page__modal-subheading">Privacy &amp; Terms</h3>
               <p className="landing-page__modal-para">
-                By using this application you agree to the applicable privacy and terms documents for this deployment.
+                By using the hosted service you agree to the <a href="https://atozasindia.in/legal/terms.html" target="_blank" rel="noopener noreferrer">Terms</a> and the <a href="https://atozasindia.in/legal/privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> of AtoZ Automation Solutions Pvt. Ltd.
               </p>
             </div>
 
