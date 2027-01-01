@@ -21,11 +21,11 @@ import LanguageSelect from './LanguageSelect';
 import LegalLinks from './LegalLinks';
 import AccentTitle from './AccentTitle';
 import heroScene from './asset/landing-scene.webp';
+import heroSceneLight from './asset/landing-scene-light.webp';
 import './LandingPage.css';
 
 const DEFAULT_GITHUB_REPO_URL = 'https://github.com/atozasworks/cas_ai';
 const GITHUB_REPO_URL = String(process.env.REACT_APP_GITHUB_REPO_URL || DEFAULT_GITHUB_REPO_URL).trim();
-const HERO_IMAGE = `${process.env.PUBLIC_URL || ''}/images/landing.png`; // light theme
 // The name is never translated. Kept in an object so the translation list does not pick up "no".
 const BRAND = 'UCASAAPP';
 const BRAND_PROPS = { translate: 'no' };
@@ -118,25 +118,17 @@ export default function LandingPage() {
           </div>
 
           <div className="landing-page__hero-visual">
-            {theme === 'dark' ? (
-              <img
-                src={heroScene}
-                alt="Car on a night road under a safety shield, with satellite, GPS, warning and signal icons"
-                className="landing-page__scene"
-                width="1792"
-                height="852"
-                loading="eager"
-                decoding="async"
-              />
-            ) : (
-              <img
-                src={HERO_IMAGE}
-                alt="3D isometric automotive safety illustration with car, shield, GPS, satellite, and analytics"
-                className="landing-page__hero-img"
-                loading="eager"
-                decoding="async"
-              />
-            )}
+            {/* The light theme has its own daylight picture of the same scene. */}
+            <img
+              key={theme}
+              src={theme === 'light' ? heroSceneLight : heroScene}
+              alt="Car on a road under a safety shield, with satellite, GPS, warning and signal icons"
+              className="landing-page__scene"
+              width={1792}
+              height={852}
+              loading="eager"
+              decoding="async"
+            />
           </div>
         </section>
 

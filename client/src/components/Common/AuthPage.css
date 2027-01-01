@@ -56,7 +56,8 @@
   padding: 24px;
   overflow: hidden;
   isolation: isolate;
-  /* The app's navy page and its waves (styles/global.css), written out for the dark theme. The light theme is at the end of this file. */
+  /* The app's navy page, its waves and its text colour (styles/global.css), written out for the dark theme. The light theme is at the end of this file. */
+  color: #f5f8ff;
   background:
     url('../Dashboard/asset/dash-waves.webp') center bottom / 100% max(70px, calc(100vw * 155 / 2508)) no-repeat,
     radial-gradient(ellipse 90% 70% at 10% 0%, rgba(14, 46, 130, 0.5) 0%, transparent 55%),
@@ -613,18 +614,34 @@
   color: #93c5fd;
 }
 
-/* ── Light theme (admin login): the app's light page with a white card. ── */
+/* ── Light theme (admin login): the same design in light colours. The page and its waves are the
+   app's light ones (styles/global.css); the grid, the glows and the card stay. ── */
 [data-theme="light"] .auth-page {
+  color: #0f172a;
   background: none;
 }
 
-[data-theme="light"] .auth-page__bg::before,
-[data-theme="light"] .auth-page__bg::after {
-  display: none;
+/* The grid, without the dark rim. */
+[data-theme="light"] .auth-page__bg::before {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(71, 85, 105, 0.05) 0,
+      rgba(71, 85, 105, 0.05) 1px,
+      transparent 1px,
+      transparent 56px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(71, 85, 105, 0.05) 0,
+      rgba(71, 85, 105, 0.05) 1px,
+      transparent 1px,
+      transparent 56px
+    );
 }
 
-[data-theme="light"] .auth-page__orb {
-  display: none;
+[data-theme="light"] .auth-page__bg::after {
+  opacity: 0.2;
 }
 
 [data-theme="light"] .auth-page__card,

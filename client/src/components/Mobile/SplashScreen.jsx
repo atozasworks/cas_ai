@@ -1,7 +1,9 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { FiHeart, FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import AccentTitle from '../Common/AccentTitle';
+import { useTheme } from '../../hooks/useTheme';
 import carsImage from './asset/splash-cars.webp';
+import carsImageLight from './asset/splash-cars-light.webp';
 import driveSmartImage from './asset/splash-drive.svg';
 import './SplashScreen.css';
 
@@ -9,6 +11,7 @@ const SLIDES = [
   {
     id: 'app',
     image: carsImage,
+    imageLight: carsImageLight, // the same two cars in daylight, for the light theme
     title: 'Collision Avoidance System',
     stacked: true,
     subtitle: '',
@@ -33,6 +36,7 @@ const SLIDES = [
 const SWIPE_THRESHOLD = 50;
 
 export default function SplashScreen({ onFinish }) {
+  const { theme } = useTheme();
   const [current, setCurrent] = useState(0);
   const touchStart = useRef({ x: 0 });
 
@@ -116,7 +120,11 @@ export default function SplashScreen({ onFinish }) {
                 <div className="splash-slide-inner">
                   <div className={`splash-hero splash-hero--${slide.id}`}>
                     {slide.image ? (
-                      <img src={slide.image} alt="" className="splash-hero-image" />
+                      <img
+                        src={theme === 'light' && slide.imageLight ? slide.imageLight : slide.image}
+                        alt=""
+                        className="splash-hero-image"
+                      />
                     ) : (
                       <Icon className="splash-hero-icon" />
                     )}

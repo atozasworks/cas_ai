@@ -1,7 +1,8 @@
 /*
  * Landing page — neon night design.
  * The design is 1536px wide; --u is one design pixel, so the page keeps its proportions on
- * laptops and big screens. Dark is the default look; the light theme is at the end.
+ * laptops and big screens. Dark is the default look; the light theme, at the end, is the same
+ * layout in the colours of the light design.
  */
 .landing-page {
   --u: clamp(0.86px, 0.0651vw, 1.2px);
@@ -406,18 +407,6 @@
   max-width: 1320px;
   height: auto;
   aspect-ratio: 896 / 426;
-}
-
-/* Light theme illustration */
-.landing-page__hero-img {
-  display: block;
-  width: 100%;
-  max-width: calc(470 * var(--u));
-  height: auto;
-  margin: 0 auto;
-  object-fit: contain;
-  filter: drop-shadow(0 24px 48px rgba(59, 130, 246, 0.22));
-  animation: landingFloat 7s ease-in-out infinite;
 }
 
 /* ── Feature cards ── */
@@ -1193,98 +1182,192 @@
 
 @media (prefers-reduced-motion: reduce) {
   .landing-page__hero-content,
-  .landing-page__hero-img,
   .landing-page__feature-card,
   .landing-page__callout {
     animation: none;
   }
 }
 
-/* ── Light theme ── */
+/* ── Light theme, after the light design: a pale blue-white page, white bars and cards, navy text
+   and blue buttons. Every part keeps the place and the size it has in the dark theme. ── */
 [data-theme="light"] .landing-page {
-  --lp-ink: #0f172a;
-  --lp-soft: #475569;
-  --lp-muted: #64748b;
-  --lp-blue: #2563eb;
-  --lp-line: rgba(59, 130, 246, 0.35);
-  --lp-glass: rgba(255, 255, 255, 0.9);
+  --lp-ink: #0b1a4a;
+  --lp-soft: #1f2a44;
+  --lp-muted: #475569;
+  --lp-blue: #1565e8;
+  --lp-line: #d3ddf0;
+  --lp-glass: #ffffff;
 
-  background: linear-gradient(160deg, #f8fafc 0%, #eff6ff 42%, #e8f2ff 100%);
+  background:
+    radial-gradient(ellipse 55% 40% at 74% 18%, rgba(147, 197, 253, 0.2) 0%, transparent 70%),
+    radial-gradient(ellipse 34% 30% at 0% 42%, rgba(191, 219, 254, 0.3) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 22% at 50% 100%, rgba(147, 197, 253, 0.26) 0%, transparent 75%),
+    linear-gradient(180deg, #f8fbff 0%, #f4f8ff 28%, #f0f6ff 68%, #eaf3ff 100%);
 }
 
-[data-theme="light"] .landing-page__art {
-  display: none;
+/* The waves take the pale blue of the light design. */
+[data-theme="light"] .landing-page__art--left,
+[data-theme="light"] .landing-page__art--right {
+  opacity: 0.5;
+  filter: hue-rotate(-22deg) saturate(0.8);
 }
 
+[data-theme="light"] .landing-page__art--side {
+  opacity: 0.22;
+  filter: hue-rotate(-45deg);
+}
+
+/* The daylight picture of the scene (landing-scene-light.webp, from the light design) is drawn on
+   the same canvas as the night picture, with the same soft edges: car, shield and icons have the
+   size and the place they have in the dark theme, so no rule of its own is needed here. */
+
+/* The header keeps the size and the place it has in the dark theme: across the whole screen,
+   logo at the left edge. Only its colours change. */
 [data-theme="light"] .landing-page__navbar {
-  background: rgba(255, 255, 255, 0.82);
-  border-color: rgba(203, 213, 225, 0.9);
-  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom-color: #e3e9f6;
+  box-shadow: 0 6px 24px rgba(30, 64, 175, 0.08);
+}
+
+[data-theme="light"] .landing-page__brand-icon {
+  box-shadow:
+    0 0 0 1px rgba(21, 101, 232, 0.3),
+    0 4px 12px rgba(21, 101, 232, 0.3);
+}
+
+[data-theme="light"] .landing-page__btn--primary {
+  background: linear-gradient(180deg, #1a6ef2 0%, #1263ea 55%, #0c54d4 100%);
+  border-color: rgba(12, 84, 212, 0.6);
+  box-shadow: 0 6px 16px rgba(18, 101, 238, 0.3);
+}
+
+[data-theme="light"] .landing-page__btn--primary:hover {
+  box-shadow: 0 8px 22px rgba(18, 101, 238, 0.45);
 }
 
 [data-theme="light"] .landing-page__btn--secondary {
-  color: #2563eb;
+  color: var(--lp-ink);
+  border-color: #c5d2ea;
 }
 
 [data-theme="light"] .landing-page__btn--secondary:hover {
-  background: #eff6ff;
-  border-color: #3b82f6;
+  background: #eff5ff;
+  border-color: #2f6fed;
 }
 
-[data-theme="light"] .landing-page__hero {
-  margin-bottom: 0;
-}
-
-[data-theme="light"] .landing-page__hero-visual {
-  height: auto;
-  margin: 0;
-  padding: calc(22 * var(--u)) 0;
+[data-theme="light"] .landing-page__callout-actions .landing-page__btn--secondary {
+  border-color: #2f6fed;
 }
 
 [data-theme="light"] .landing-page__eyebrow {
-  color: #1e40af;
+  color: var(--lp-ink);
+}
+
+[data-theme="light"] .landing-page__eyebrow::before {
+  background: #1565e8;
+}
+
+[data-theme="light"] .landing-page__eyebrow::after {
+  background: linear-gradient(90deg, #1565e8 0%, rgba(21, 101, 232, 0.35) 100%);
+}
+
+[data-theme="light"] .landing-page__title .accent-title__accent {
+  background-image: linear-gradient(90deg, #1a73ff 0%, #1558e0 100%);
+  color: #1565e8;
 }
 
 [data-theme="light"] .landing-page__invite {
-  color: #1d4ed8;
-  background: rgba(239, 246, 255, 0.92);
-  border-color: rgba(96, 165, 250, 0.6);
+  color: var(--lp-ink);
+  background: #fff;
+  border-color: #2f6fed;
 }
 
-[data-theme="light"] .landing-page__feature-card {
-  --tint-a: rgba(255, 255, 255, 0.92);
-  --tint-b: rgba(245, 240, 255, 0.92);
-  --chip: rgba(124, 58, 237, 0.85);
+[data-theme="light"] .landing-page__invite svg {
+  color: #1565e8;
+}
 
-  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+[data-theme="light"] .landing-page__help {
+  box-shadow: 0 8px 20px rgba(232, 18, 47, 0.28);
+}
+
+[data-theme="light"] .landing-page__help:hover {
+  box-shadow: 0 10px 26px rgba(232, 18, 47, 0.42);
+}
+
+/* The three cards: a soft tint, a light tile with the icon in the card's colour, a white arrow. */
+[data-theme="light"] .landing-page__feature-card {
+  --tint-a: #f4efff;
+  --tint-b: #faf8ff;
+  --tint-line: #cbb7f5;
+  --tile-a: #f0e8ff;
+  --tile-b: #e1d2fc;
+  --tile-ink: #6d28d9;
+  --chip: #ffffff;
+
+  box-shadow: 0 8px 22px -12px rgba(30, 64, 175, 0.18);
 }
 
 [data-theme="light"] .landing-page__feature-card--blue {
-  --tint-b: rgba(236, 244, 255, 0.92);
-  --chip: rgba(37, 99, 235, 0.85);
+  --tint-a: #edf4ff;
+  --tint-b: #f7faff;
+  --tint-line: #b2cdf6;
+  --tile-a: #e4efff;
+  --tile-b: #cfe2fd;
+  --tile-ink: #1565e8;
 }
 
 [data-theme="light"] .landing-page__feature-card--teal {
-  --tint-b: rgba(232, 250, 247, 0.92);
-  --chip: rgba(13, 148, 136, 0.85);
+  --tint-a: #eafaf3;
+  --tint-b: #f6fdf9;
+  --tint-line: #a6e2cb;
+  --tile-a: #dcf8ea;
+  --tile-b: #bdf0d7;
+  --tile-ink: #0b8f50;
 }
 
 [data-theme="light"] .landing-page__feature-card:hover {
-  box-shadow: 0 16px 32px -12px rgba(59, 130, 246, 0.22);
+  box-shadow:
+    0 14px 30px -12px rgba(30, 64, 175, 0.26),
+    0 0 0 1px var(--tint-line);
+}
+
+[data-theme="light"] .landing-page__feature-icon {
+  border-color: var(--tint-line);
+  box-shadow:
+    0 4px 12px rgba(30, 64, 175, 0.08),
+    inset 0 1px 0 #fff;
+}
+
+[data-theme="light"] .landing-page__feature-arrow {
+  color: var(--tile-ink);
+  box-shadow:
+    0 0 0 1px var(--tint-line),
+    0 2px 6px rgba(30, 64, 175, 0.08);
 }
 
 [data-theme="light"] .landing-page__callout {
-  background: rgba(255, 255, 255, 0.82);
-  border-color: rgba(96, 165, 250, 0.55);
-  box-shadow: 0 16px 40px -14px rgba(59, 130, 246, 0.18);
+  background: rgba(255, 255, 255, 0.92);
+  border-color: #c9d9f5;
+  box-shadow: 0 10px 30px -14px rgba(30, 64, 175, 0.2);
+}
+
+/* The wave along its bottom edge is pale blue here. */
+[data-theme="light"] .landing-page__callout::after {
+  filter: hue-rotate(-50deg);
+  opacity: 0.6;
+}
+
+[data-theme="light"] .landing-page__callout-icon-wrap {
+  border-color: rgba(21, 101, 232, 0.35);
+  box-shadow: 0 6px 16px rgba(21, 101, 232, 0.32);
 }
 
 [data-theme="light"] .landing-page__footer-highlights {
-  border-top-color: rgba(148, 163, 184, 0.3);
+  border-top-color: #dbe4f3;
 }
 
 [data-theme="light"] .landing-page__footer-item + .landing-page__footer-item {
-  border-left-color: rgba(148, 163, 184, 0.5);
+  border-left-color: #c3cee2;
 }
 
 [data-theme="light"] .landing-page__footer-item svg,
@@ -1293,15 +1376,15 @@
 }
 
 [data-theme="light"] .landing-page__footer-item svg {
-  color: #2563eb;
+  color: #1565e8;
 }
 
 [data-theme="light"] .landing-page__footer-item--care svg {
-  color: #9333ea;
+  color: #a21cf0;
 }
 
 [data-theme="light"] .landing-page__footer-divider {
-  background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
+  background: linear-gradient(90deg, transparent, #cfd9ec, transparent);
 }
 
 [data-theme="light"] .landing-page__footer-credits,

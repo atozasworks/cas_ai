@@ -732,57 +732,96 @@
   }
 }
 
-/* ── Light theme: the app's light page (colour and waves of styles/global.css) with a white
-   card. The dark road picture and the neon waves are left out, as on the landing page. ── */
+/* ── Light theme, after the light design: a pale page with blue and purple ribbons, a white glass
+   card with the glowing edge, navy text. Every part keeps the place and the size it has in the
+   dark theme. ── */
 [data-theme="light"] .login-page {
-  color: #0f172a;
-  background: none;
+  color: #13155c;
+  background:
+    radial-gradient(ellipse 46% 52% at 100% 0%, rgba(167, 139, 250, 0.2) 0%, transparent 62%),
+    radial-gradient(ellipse 44% 46% at 100% 100%, rgba(196, 181, 253, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 60% at 0% 58%, rgba(147, 197, 253, 0.3) 0%, transparent 66%),
+    linear-gradient(100deg, #f4f8ff 0%, #f1f5ff 42%, #f1efff 70%, #eeeaff 100%);
 }
 
-[data-theme="light"] .login-page__art,
-[data-theme="light"] .login-page__waves {
+/* The night pictures have the dark painted in, so the light theme has its own two, cut from the
+   light design: the left side of the page (ribbon, hills, road and car) and the right side
+   (ribbons). Each fades into the page towards the card. */
+[data-theme="light"] .login-page__art--wave-left {
   display: none;
 }
 
+[data-theme="light"] .login-page__art--car {
+  top: 0;
+  bottom: 0;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 572 / 884;
+  background-image: url('./asset/auth-left-light.webp');
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 80%, transparent 100%);
+}
+
+[data-theme="light"] .login-page__art--wave-right {
+  background-image: url('./asset/auth-right-light.webp');
+  background-size: cover;
+  background-position: right center;
+  -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(270deg, #000 0%, #000 70%, transparent 100%);
+}
+
 [data-theme="light"] .login-page__card {
-  background: var(--surface);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 251, 255, 0.9) 60%, rgba(247, 244, 255, 0.92) 100%);
   box-shadow:
-    0 0 22px rgba(96, 128, 255, 0.22),
-    0 24px 60px rgba(15, 23, 42, 0.12);
+    0 0 22px rgba(96, 128, 255, 0.24),
+    0 0 60px rgba(168, 85, 247, 0.12),
+    0 24px 60px rgba(30, 41, 120, 0.12);
 }
 
 [data-theme="light"] .login-page__card::after {
-  opacity: 0.45;
+  opacity: 0.6;
+}
+
+[data-theme="light"] .login-page__emblem {
+  border-color: #c9d4ff;
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #f1f5ff 55%, #e3eaff 100%);
+  box-shadow:
+    inset 0 0 14px rgba(99, 102, 241, 0.18),
+    0 6px 18px rgba(59, 91, 255, 0.16);
+}
+
+[data-theme="light"] .login-page__emblem-icon {
+  color: #1f55e0;
 }
 
 [data-theme="light"] .login-page__title {
-  color: #0f172a;
+  color: #13155c;
 }
 
 [data-theme="light"] .login-page__subtitle,
 [data-theme="light"] .login-page__info-text,
 [data-theme="light"] .login-page__back-btn,
 [data-theme="light"] .login-page__legal-text {
-  color: #475569;
+  color: #1f2a44;
 }
 
 [data-theme="light"] .login-page__info-text strong,
 [data-theme="light"] .login-page__back-btn:hover {
-  color: #0f172a;
+  color: #13155c;
 }
 
 [data-theme="light"] .login-page__input-icon {
-  color: #475569;
+  color: #1f2a55;
 }
 
 [data-theme="light"] .login-page__input {
-  color: #0f172a;
-  background: var(--field);
-  border-color: var(--field-line);
+  color: #13155c;
+  background: #fff;
+  border-color: #c9cee8;
 }
 
 [data-theme="light"] .login-page__input::placeholder {
-  color: var(--field-placeholder);
+  color: #3b456b;
   opacity: 1;
 }
 
@@ -798,46 +837,72 @@
 
 [data-theme="light"] .login-page__input:-webkit-autofill,
 [data-theme="light"] .login-page__input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #0f172a;
-  caret-color: #0f172a;
+  -webkit-text-fill-color: #13155c;
+  caret-color: #13155c;
   -webkit-box-shadow: 0 0 0 1000px #fff inset;
   box-shadow: 0 0 0 1000px #fff inset;
 }
 
-[data-theme="light"] .login-page__google-btn,
-[data-theme="light"] .login-page__google-wrap {
+[data-theme="light"] .login-page__submit {
+  background: linear-gradient(90deg, #14a0ff 0%, #2f5bff 48%, #8a2be2 100%);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 8px 22px rgba(63, 81, 255, 0.32),
+    0 4px 12px rgba(138, 43, 226, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+[data-theme="light"] .login-page__submit:hover:not(:disabled) {
+  box-shadow:
+    0 10px 28px rgba(63, 81, 255, 0.42),
+    0 6px 16px rgba(138, 43, 226, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+[data-theme="light"] .login-page__google-btn {
+  color: #13155c;
   background: #fff;
-  border: 1px solid var(--field-line);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e4e8f6;
+  box-shadow: 0 6px 18px rgba(30, 41, 120, 0.12);
+}
+
+[data-theme="light"] .login-page__google-btn:hover:not(:disabled) {
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.26);
+}
+
+/* Google draws its own button, with its own line, inside this box. */
+[data-theme="light"] .login-page__google-wrap {
+  box-shadow: 0 6px 18px rgba(30, 41, 120, 0.12);
 }
 
 [data-theme="light"] .login-page__atozas-btn {
-  color: #5b21b6;
-  background: rgba(124, 58, 237, 0.06);
-  border-color: rgba(124, 58, 237, 0.55);
+  color: #13155c;
+  background: #fff;
+  border-color: #6a62f2;
   box-shadow: none;
 }
 
 [data-theme="light"] .login-page__atozas-btn:hover {
-  color: #4c1d95;
+  color: #13155c;
   border-color: #7c3aed;
   box-shadow: 0 0 16px rgba(124, 58, 237, 0.22);
 }
 
 [data-theme="light"] .login-page__home-btn {
-  color: #0f172a;
-  background: var(--inset);
-  border-color: var(--inset-line);
+  color: #13155c;
+  background: #fff;
+  border-color: #c9cee8;
 }
 
 [data-theme="light"] .login-page__home-btn:hover {
-  background: #e7eefa;
-  border-color: rgba(99, 102, 241, 0.5);
+  background: #f3f5ff;
+  border-color: rgba(99, 102, 241, 0.6);
 }
 
 [data-theme="light"] .login-page__divider-text {
-  color: #475569;
-  border-color: rgba(99, 102, 241, 0.4);
+  color: #13155c;
+  background: #fff;
+  border-color: #c9cee8;
 }
 
 [data-theme="light"] .login-page__verified-badge {
@@ -863,28 +928,40 @@
 }
 
 [data-theme="light"] .login-page__legal .legal-links-row a {
-  color: #4f46e5;
+  color: #5a2be0;
 }
 
 [data-theme="light"] .login-page__legal .legal-links-row a:hover {
-  color: #3730a3;
+  color: #3f1bb8;
 }
 
 [data-theme="light"] .login-page__legal .legal-links-row a + a::before {
-  color: rgba(79, 70, 229, 0.45);
+  color: rgba(90, 43, 224, 0.45);
 }
 
 @media (max-width: 768px) {
-  /* Phones have no card: the fields' own panel is the white surface. */
+  [data-theme="light"] .login-page {
+    background:
+      radial-gradient(ellipse 70% 40% at 108% 36%, rgba(196, 181, 253, 0.2) 0%, transparent 62%),
+      radial-gradient(ellipse 80% 34% at -12% 100%, rgba(147, 197, 253, 0.3) 0%, transparent 66%),
+      linear-gradient(180deg, #ffffff 0%, #f7f9ff 50%, #eef3ff 100%);
+  }
+
+  /* The waves at the bottom are paler. */
+  [data-theme="light"] .login-page__waves {
+    opacity: 0.5;
+  }
+
   [data-theme="light"] .login-page__card {
     background: none;
     box-shadow: none;
   }
 
+  /* The light design has no panel around the fields on a phone. Its room stays. */
   [data-theme="light"] .login-page__form {
-    border-color: var(--surface-line);
-    background: var(--surface);
-    box-shadow: var(--surface-shadow);
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
   }
 
   [data-theme="light"] .login-page__form-inner {
@@ -894,5 +971,23 @@
 
   [data-theme="light"] .login-page__car-line {
     filter: none;
+  }
+
+  /* The coloured word of the title is a deeper purple on the light page. */
+  [data-theme="light"] .login-page__title .accent-title__accent {
+    background-image: linear-gradient(90deg, #7a1fe0 0%, #8b2cf5 100%);
+    color: #7c22e6;
+  }
+
+  /* The light design has the two thin rules beside this line on a phone too. They give way
+     first when the screen is narrow. */
+  [data-theme="light"] .login-page__subtitle {
+    gap: 10px;
+  }
+
+  [data-theme="light"] .login-page__subtitle::before,
+  [data-theme="light"] .login-page__subtitle::after {
+    display: block;
+    flex: 0 1000 28px;
   }
 }

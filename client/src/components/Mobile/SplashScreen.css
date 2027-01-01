@@ -300,60 +300,90 @@
   }
 }
 
-/* ── Light theme: the app's light page colours, dark text. The buttons keep their colour. ── */
+/* ── Light theme, after the light design: a white-to-pale-blue page, navy text, purple accents.
+   Every part keeps the place and the size it has in the dark theme. ── */
 [data-theme="light"] .splash-screen {
-  color: #0f172a;
+  color: #10194f;
   background:
-    radial-gradient(58% 46% at 10% 0%, rgba(59, 130, 246, 0.14) 0%, transparent 72%),
-    radial-gradient(46% 44% at 100% 34%, rgba(124, 58, 237, 0.08) 0%, transparent 72%),
-    linear-gradient(180deg, #f4f7fe 0%, #eef3fb 100%);
+    radial-gradient(ellipse 70% 40% at 108% 36%, rgba(196, 181, 253, 0.2) 0%, transparent 62%),
+    radial-gradient(ellipse 80% 34% at -12% 100%, rgba(147, 197, 253, 0.3) 0%, transparent 66%),
+    linear-gradient(180deg, #ffffff 0%, #f7f9ff 50%, #eef3ff 100%);
 }
 
+/* The waves at the bottom are paler. */
 [data-theme="light"] .splash-waves {
-  opacity: 0.35;
+  opacity: 0.55;
 }
 
 [data-theme="light"] .splash-skip,
 [data-theme="light"] .splash-title {
-  color: #0f172a;
+  color: #10194f;
+}
+
+/* The coloured word of a title is a deeper purple on the light page. */
+[data-theme="light"] .splash-title .accent-title__accent {
+  background-image: linear-gradient(90deg, #7a1fe0 0%, #8b2cf5 100%);
+  color: #7c22e6;
 }
 
 [data-theme="light"] .splash-hero::before {
-  border-color: rgba(59, 130, 246, 0.5);
-  box-shadow: 0 0 30px rgba(59, 130, 246, 0.16), inset 0 0 44px rgba(59, 130, 246, 0.1);
+  border-color: rgba(147, 170, 255, 0.55);
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.12), inset 0 0 44px rgba(59, 130, 246, 0.08);
 }
 
 [data-theme="light"] .splash-hero::after {
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.2) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.16) 0%, transparent 70%);
+}
+
+[data-theme="light"] .splash-hero-image {
+  filter: drop-shadow(0 6px 14px rgba(47, 139, 255, 0.28));
+}
+
+/* The daylight picture of the two cars (splash-cars-light.webp, from the light design) has the
+   proportions of the night picture, the cars at the same size and place, and soft edges of its
+   own. Its pale ground blends into the page. */
+[data-theme="light"] .splash-hero--app .splash-hero-image {
+  filter: none;
+  mix-blend-mode: multiply;
 }
 
 [data-theme="light"] .splash-hero-icon {
-  color: #16a34a;
-  filter: drop-shadow(0 0 8px rgba(22, 163, 74, 0.35));
+  color: #19c653;
+  filter: drop-shadow(0 0 8px rgba(25, 198, 83, 0.3));
 }
 
 [data-theme="light"] .splash-subtitle {
-  color: #64748b;
+  color: #10194f;
 }
 
 [data-theme="light"] .splash-subtitle::before,
 [data-theme="light"] .splash-subtitle::after {
-  background: rgba(100, 116, 139, 0.45);
+  background: #7c3aed;
 }
 
 [data-theme="light"] .splash-text {
-  color: #475569;
+  color: #1f2937;
 }
 
 [data-theme="light"] .splash-arrow-left {
-  color: #334155;
-  background: rgba(100, 116, 139, 0.18);
+  color: #10194f;
+  background: #e4e8f7;
+}
+
+[data-theme="light"] .splash-arrow-right {
+  box-shadow: 0 6px 16px rgba(139, 61, 255, 0.35);
 }
 
 [data-theme="light"] .splash-dot {
-  background: #c3cde0;
+  background: #cdd5ee;
 }
 
 [data-theme="light"] .splash-dot-active {
-  background: #a855f7;
+  background: #8b2cf5;
+  box-shadow: 0 0 8px rgba(139, 44, 245, 0.4);
+}
+
+[data-theme="light"] .splash-btn-getstarted {
+  background: linear-gradient(90deg, #14a0ff 0%, #3a5cff 45%, #8a2be2 100%);
+  box-shadow: 0 10px 26px rgba(91, 75, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
