@@ -90,6 +90,8 @@ jobs:
         id: filter
         uses: dorny/paths-filter@v3
         with:
+          # Compare with the previous commit of this same branch
+          base: ${{ github.ref_name }}
           filters: |
             frontend:
               - 'client/**'
@@ -573,6 +575,172 @@ jobs:
             fi
             mkdir -p "$APP_DIR/server" "$APP_DIR/server/build"
 
+      - name: Remember the running server (nothing is changed)
+        if: >-
+          (github.event_name == 'push' && needs.changes.outputs.backend == 'true') ||
+          (github.event_name == 'workflow_dispatch' && inputs.deploy_backend == true)
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          APP_DIR: ${{ steps.appdir.outputs.dir }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          command_timeout: 15m
+          envs: APP_DIR,PM2_APP_NAME
+          script: |
+            export GUARD="before"
+            export APP_DIR="$APP_DIR/server"
+            export APP_NAME="$PM2_APP_NAME"
+            export PM2_NAME="$PM2_APP_NAME"
+            # Live deploy guard. GUARD=before : remember what runs now (nothing is changed).
+            #                    GUARD=restart: restart the copy that serves the site and go back if it does not answer.
+            # Settings files are read and written only on the server; names and values are never printed.
+            live_guard() {
+            set -u
+            umask 077
+            if [ -s "$HOME/.nvm/nvm.sh" ]; then . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1 || true; fi
+            export PATH="$PATH:$HOME/.local/node/bin:$HOME/.npm-global/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+            for tool in node npm pm2 curl tar; do command -v "$tool" >/dev/null 2>&1 || { echo "::error::$tool was not found on the server"; exit 1; }; done
+            cd "$APP_DIR" || { echo "::error::The site folder was not found"; exit 1; }
+            ROOT="$(pwd -P)"
+            G="$HOME/.deploy-guard/$APP_NAME"
+            mkdir -p "$G"
+
+            # The PM2 process started from this folder that holds a port: id <tab> name <tab> port <tab> start time
+            serving() {
+              pm2 jlist 2>/dev/null </dev/null | ROOT="$ROOT" LS="$(ss -H -ltnp 2>/dev/null || true)" PS="$(ps -u "$(id -u)" -o pid=,ppid= 2>/dev/null || true)" node -e '
+                const path = require("path"), fs = require("fs");
+                let raw = ""; process.stdin.on("data", d => (raw += d)).on("end", () => {
+                  const from = raw.indexOf("[{"); const list = from < 0 ? [] : JSON.parse(raw.slice(from));
+                  const real = f => { try { return fs.realpathSync(f); } catch { return path.resolve(String(f || "/")); } };
+                  const root = process.env.ROOT, inside = f => { const r = real(f); return r === root || r.startsWith(root + path.sep); };
+                  const parent = process.env.PS.split("\n").map(l => l.trim().split(/\s+/).map(Number));
+                  const own = pid => { const s = new Set([pid]); for (let n = 0; n < 5; n++) for (const [c, p] of parent) if (s.has(p)) s.add(c); return s; };
+                  for (const p of list) {
+                    const e = p.pm2_env; if (e.status !== "online" || !(inside(e.pm_exec_path) || inside(e.pm_cwd))) continue;
+                    const pids = own(p.pid);
+                    let port = process.env.LS.split("\n").filter(l => [...l.matchAll(/pid=(\d+)/g)].some(m => pids.has(Number(m[1])))).map(l => (l.trim().split(/\s+/)[3] || "").split(":").pop())[0];
+                    if (!port && e.exec_mode === "cluster_mode") port = e.PORT || "env";
+                    if (port) console.log([p.pm_id, p.name, port, e.pm_uptime].join("\t"));
+                  }
+                });'
+            }
+            env_port() { sed -n 's/^[[:space:]]*PORT=//p' "$1" 2>/dev/null | tail -n 1 | tr -dc '0-9'; }
+
+            if [ "$GUARD" = before ]; then
+              tar -czf "$G/code.new" --exclude=./node_modules --exclude=./uploads --exclude=./logs --exclude=./data --exclude=./.env --exclude=./.deploy --exclude=./.rollback --exclude=./backups --exclude='./*.tar.gz' --exclude='./*.tgz' . 2>/dev/null
+              [ $? -le 1 ] || { echo "::error::The running code could not be saved. Nothing was changed."; exit 1; }
+              mv -f "$G/code.new" "$G/code.tgz"
+              if [ -f .env ]; then cp -p .env "$G/env"; else rm -f "$G/env"; fi
+              serving > "$G/serving" || { echo "::error::The PM2 list could not be read. Nothing was changed."; exit 1; }
+              rm -f "$G/also"
+              if [ "$(wc -l < "$G/serving")" -gt 1 ]; then
+                # Two copies run: the one that answers PICK with PICK_TEXT, as the public site does, is the site. The others are only restarted.
+                : > "$G/main"; : > "$G/also"
+                while IFS= read -r row; do
+                  if [ -n "${PICK:-}" ] && curl -s --max-time 5 "http://127.0.0.1:$(printf '%s' "$row" | cut -f3)$PICK" </dev/null 2>/dev/null | grep -qF "$PICK_TEXT"; then printf '%s\n' "$row" >> "$G/main"; else printf '%s\n' "$row" >> "$G/also"; fi
+                done < "$G/serving"
+                if [ "$(wc -l < "$G/main")" -ne 1 ]; then
+                  # Still not clear: take the one on the port in the settings file. Every copy is restarted and must answer.
+                  want="$(env_port .env)"
+                  awk -F'\t' -v p="${want:-none}" '$3 == p' "$G/serving" > "$G/main"; awk -F'\t' -v p="${want:-none}" '$3 != p' "$G/serving" > "$G/also"
+                fi
+                if [ "$(wc -l < "$G/main")" -ne 1 ]; then echo "::error::More than one server runs from this folder and the one that serves the site is not clear. Nothing was changed."; cut -f2,3 "$G/serving"; rm -f "$G/also"; exit 1; fi
+                mv -f "$G/main" "$G/serving"
+                echo "Another copy also runs: $(cut -f2 "$G/also" | tr '\n' ' ')"
+              fi
+              if [ -s "$G/serving" ]; then echo "Serving the site now: $(cut -f2 "$G/serving"), port $(cut -f3 "$G/serving")"; else echo "No server runs from this folder now"; fi
+              echo ok > "$G/ready"
+              exit 0
+            fi
+
+            [ -f "$G/ready" ] || { echo "::error::The step that remembers the running server did not finish"; exit 1; }
+            rm -f "$G/ready"
+            OLD_NAME="$(cut -f2 "$G/serving")"; OLD_PORT="$(cut -f3 "$G/serving")"
+            [ "$OLD_PORT" = env ] && OLD_PORT="$(env_port "$G/env")"
+
+            # Settings: the port and the database stay what the running site used; a setting GitHub does not have is kept.
+            merge_env() {
+              [ -f .env ] || { [ -f "$G/env" ] && cp -p "$G/env" .env; }
+              [ -f .env ] || { echo "::error::There is no .env on the server"; return 1; }
+              OLD="$G/env" PORT_NOW="$OLD_PORT" node -e '
+                const fs = require("fs");
+                const re = /^[ \t]*(?:export[ \t]+)?([\w.-]+)[ \t]*=[ \t]*(\x27(?:\\\x27|[^\x27])*\x27|"(?:\\"|[^"])*"|`(?:\\`|[^`])*`|[^\r\n]*)[ \t]*\r?$/gm;
+                const read = t => { const m = new Map(); for (const x of t.matchAll(re)) m.set(x[1], { raw: x[0].trim(), val: x[2].trim().replace(/^(["\x27`])([\s\S]*)\1$/, "$2").trim() }); return m; };
+                let text = fs.readFileSync(".env", "utf8");
+                const now = read(text), old = fs.existsSync(process.env.OLD) ? read(fs.readFileSync(process.env.OLD, "utf8")) : new Map();
+                const same = /^(MONGO_URI|MONGODB_URI|MONGO_URL|DATABASE_URL|DB_URI|DB_URL)$/;
+                let kept = 0, db = 0; const add = [];
+                const put = (k, raw) => { text = text.replace(re, (all, name) => (name === k ? "" : all)); add.push(raw); };
+                for (const [k, v] of old) {
+                  if (k === "PORT" || !v.val) continue;
+                  const cur = now.get(k);
+                  if (!cur || !cur.val) { put(k, v.raw); kept++; }
+                  else if (same.test(k) && cur.val !== v.val) { put(k, v.raw); db++; }
+                }
+                const port = process.env.PORT_NOW || (old.get("PORT") || {}).val;
+                if (port && (now.get("PORT") || {}).val !== port) put("PORT", "PORT=" + port);
+                if (add.length) fs.writeFileSync(".env", text.replace(/\n{3,}/g, "\n\n").trimEnd() + "\n" + add.join("\n") + "\n", { mode: 0o600 });
+                console.log("Settings kept from the server: " + kept + (db ? "; the database address on the server differs from GitHub and was kept" : ""));'
+              chmod 600 .env
+            }
+            start_site() {
+              STARTED="$(node -p 'Date.now()')"
+              local id; id="$(cut -f1 "$G/serving")"
+              if [ -s "$G/also" ]; then
+                echo "Restarting \"$OLD_NAME\", the copy that serves the site, and the other copy"
+                pm2 restart "$id" >/dev/null </dev/null
+                for extra in $(cut -f1 "$G/also"); do pm2 restart "$extra" >/dev/null </dev/null || true; done
+              elif [ -n "$OLD_NAME" ] && [ "$OLD_NAME" != "$PM2_NAME" ]; then
+                echo "Restarting \"$OLD_NAME\", the copy that serves the site"
+                pm2 delete "$PM2_NAME" >/dev/null 2>&1 </dev/null || true
+                pm2 restart "$id" >/dev/null </dev/null
+              elif pm2 describe "$PM2_NAME" >/dev/null 2>&1 </dev/null; then
+                pm2 restart "$PM2_NAME" --update-env >/dev/null </dev/null
+              else
+                sh -c "$START_CMD" >/dev/null </dev/null
+              fi
+            }
+            answers() {
+              local port code line i
+              port="${OLD_PORT:-$(env_port .env)}"
+              for i in $(seq 1 "${TRIES:-40}"); do
+                sleep 3
+                code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:$port$HEALTH" 2>/dev/null || true)"
+                line="$(serving | awk -F'\t' -v p="$port" -v s="$STARTED" '($3 == p || $3 == "env") && $4 >= s - 3000')"
+                if echo "$code" | grep -qE "${HEALTH_OK:-^[23]}" && [ -n "$line" ]; then
+                  sleep 8
+                  if [ "$(serving | awk -F'\t' -v p="$port" '$3 == p || $3 == "env"' | cut -f4)" = "$(echo "$line" | cut -f4)" ]; then
+                    if [ -s "$G/also" ]; then
+                      for other in $(cut -f3 "$G/also"); do
+                        code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1:$other$HEALTH" 2>/dev/null || true)"
+                        echo "$code" | grep -qE "${HEALTH_OK:-^[23]}" || { echo "The other copy does not answer (last answer: ${code:-none})"; return 1; }
+                      done
+                      echo "The other copy answers too"
+                    fi
+                    echo "New server answers on port $port"; return 0
+                  fi
+                fi
+              done
+              echo "No healthy answer on port $port (last answer: ${code:-none})"
+              return 1
+            }
+
+            merge_env && start_site && answers && { pm2 save >/dev/null 2>&1 </dev/null; echo "Live: the new code is running"; exit 0; }
+
+            echo "::error::The new code did not start. Putting the previous version back."
+            pm2 logs "${OLD_NAME:-$PM2_NAME}" --nostream --err --lines 40 2>/dev/null </dev/null | grep -E 'Error|Cannot find|EADDR|not set|missing' | grep -Ev '://|=' | tail -n 8 | cut -c1-200
+            tar -xzf "$G/code.tgz" -C "$ROOT"
+            if [ -f "$G/env" ]; then cp -p "$G/env" .env; fi
+            npm ci --omit=dev --no-audit --no-fund >/dev/null 2>&1 || npm install --omit=dev --no-audit --no-fund >/dev/null 2>&1 || true
+            start_site && answers && echo "The previous version is running again" || echo "::error::The previous version does not answer either"
+            pm2 save >/dev/null 2>&1 </dev/null
+            exit 1
+            }
+            live_guard </dev/null
+
       - name: Upload frontend archive
         if: >-
           (github.event_name == 'push' && needs.changes.outputs.frontend == 'true') ||
@@ -734,7 +902,6 @@ jobs:
           overwrite: true
 
       - name: Install server dependencies and restart PM2
-        id: restart
         if: >-
           (github.event_name == 'push' && needs.changes.outputs.backend == 'true') ||
           (github.event_name == 'workflow_dispatch' && inputs.deploy_backend == true)
@@ -802,39 +969,175 @@ jobs:
               exit 1
             fi
             npm ci --omit=dev
-            pm2 startOrReload ecosystem.config.js --update-env
-            pm2 save
 
-            raw_port=$(grep -E '^PORT=' .env | head -n 1 | cut -d= -f2- || true)
-            PORT=$(printf '%s' "$raw_port" | sed 's/[[:space:]]*#.*//' | tr -d '[:space:]"'"'"'')
-            if [ -z "$PORT" ]; then
-              echo "PORT is missing from $APP_DIR/server/.env" >&2
-              exit 1
-            fi
+      - name: Restart the running server and check it (goes back if it does not answer)
+        id: restart
+        if: >-
+          (github.event_name == 'push' && needs.changes.outputs.backend == 'true') ||
+          (github.event_name == 'workflow_dispatch' && inputs.deploy_backend == true)
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          APP_DIR: ${{ steps.appdir.outputs.dir }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          command_timeout: 15m
+          envs: APP_DIR,PM2_APP_NAME
+          script: |
+            export GUARD="restart"
+            export HEALTH="/api/v1/health"
+            export START_CMD="pm2 startOrReload ecosystem.config.js --update-env"
+            export APP_DIR="$APP_DIR/server"
+            export APP_NAME="$PM2_APP_NAME"
+            export PM2_NAME="$PM2_APP_NAME"
+            # Live deploy guard. GUARD=before : remember what runs now (nothing is changed).
+            #                    GUARD=restart: restart the copy that serves the site and go back if it does not answer.
+            # Settings files are read and written only on the server; names and values are never printed.
+            live_guard() {
+            set -u
+            umask 077
+            if [ -s "$HOME/.nvm/nvm.sh" ]; then . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1 || true; fi
+            export PATH="$PATH:$HOME/.local/node/bin:$HOME/.npm-global/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+            for tool in node npm pm2 curl tar; do command -v "$tool" >/dev/null 2>&1 || { echo "::error::$tool was not found on the server"; exit 1; }; done
+            cd "$APP_DIR" || { echo "::error::The site folder was not found"; exit 1; }
+            ROOT="$(pwd -P)"
+            G="$HOME/.deploy-guard/$APP_NAME"
+            mkdir -p "$G"
 
-            i=0
-            while [ "$i" -lt 20 ]; do
-              if node -e "const http=require('http');const port=process.argv[1];const req=http.get({host:'127.0.0.1',port,path:'/api/v1/health',timeout:4000},res=>process.exit(res.statusCode===200?0:1));req.on('error',()=>process.exit(1));req.on('timeout',()=>{req.destroy();process.exit(1);});" "$PORT"; then
-                echo "Health check passed on port ${PORT}"
-                exit 0
+            # The PM2 process started from this folder that holds a port: id <tab> name <tab> port <tab> start time
+            serving() {
+              pm2 jlist 2>/dev/null </dev/null | ROOT="$ROOT" LS="$(ss -H -ltnp 2>/dev/null || true)" PS="$(ps -u "$(id -u)" -o pid=,ppid= 2>/dev/null || true)" node -e '
+                const path = require("path"), fs = require("fs");
+                let raw = ""; process.stdin.on("data", d => (raw += d)).on("end", () => {
+                  const from = raw.indexOf("[{"); const list = from < 0 ? [] : JSON.parse(raw.slice(from));
+                  const real = f => { try { return fs.realpathSync(f); } catch { return path.resolve(String(f || "/")); } };
+                  const root = process.env.ROOT, inside = f => { const r = real(f); return r === root || r.startsWith(root + path.sep); };
+                  const parent = process.env.PS.split("\n").map(l => l.trim().split(/\s+/).map(Number));
+                  const own = pid => { const s = new Set([pid]); for (let n = 0; n < 5; n++) for (const [c, p] of parent) if (s.has(p)) s.add(c); return s; };
+                  for (const p of list) {
+                    const e = p.pm2_env; if (e.status !== "online" || !(inside(e.pm_exec_path) || inside(e.pm_cwd))) continue;
+                    const pids = own(p.pid);
+                    let port = process.env.LS.split("\n").filter(l => [...l.matchAll(/pid=(\d+)/g)].some(m => pids.has(Number(m[1])))).map(l => (l.trim().split(/\s+/)[3] || "").split(":").pop())[0];
+                    if (!port && e.exec_mode === "cluster_mode") port = e.PORT || "env";
+                    if (port) console.log([p.pm_id, p.name, port, e.pm_uptime].join("\t"));
+                  }
+                });'
+            }
+            env_port() { sed -n 's/^[[:space:]]*PORT=//p' "$1" 2>/dev/null | tail -n 1 | tr -dc '0-9'; }
+
+            if [ "$GUARD" = before ]; then
+              tar -czf "$G/code.new" --exclude=./node_modules --exclude=./uploads --exclude=./logs --exclude=./data --exclude=./.env --exclude=./.deploy --exclude=./.rollback --exclude=./backups --exclude='./*.tar.gz' --exclude='./*.tgz' . 2>/dev/null
+              [ $? -le 1 ] || { echo "::error::The running code could not be saved. Nothing was changed."; exit 1; }
+              mv -f "$G/code.new" "$G/code.tgz"
+              if [ -f .env ]; then cp -p .env "$G/env"; else rm -f "$G/env"; fi
+              serving > "$G/serving" || { echo "::error::The PM2 list could not be read. Nothing was changed."; exit 1; }
+              rm -f "$G/also"
+              if [ "$(wc -l < "$G/serving")" -gt 1 ]; then
+                # Two copies run: the one that answers PICK with PICK_TEXT, as the public site does, is the site. The others are only restarted.
+                : > "$G/main"; : > "$G/also"
+                while IFS= read -r row; do
+                  if [ -n "${PICK:-}" ] && curl -s --max-time 5 "http://127.0.0.1:$(printf '%s' "$row" | cut -f3)$PICK" </dev/null 2>/dev/null | grep -qF "$PICK_TEXT"; then printf '%s\n' "$row" >> "$G/main"; else printf '%s\n' "$row" >> "$G/also"; fi
+                done < "$G/serving"
+                if [ "$(wc -l < "$G/main")" -ne 1 ]; then
+                  # Still not clear: take the one on the port in the settings file. Every copy is restarted and must answer.
+                  want="$(env_port .env)"
+                  awk -F'\t' -v p="${want:-none}" '$3 == p' "$G/serving" > "$G/main"; awk -F'\t' -v p="${want:-none}" '$3 != p' "$G/serving" > "$G/also"
+                fi
+                if [ "$(wc -l < "$G/main")" -ne 1 ]; then echo "::error::More than one server runs from this folder and the one that serves the site is not clear. Nothing was changed."; cut -f2,3 "$G/serving"; rm -f "$G/also"; exit 1; fi
+                mv -f "$G/main" "$G/serving"
+                echo "Another copy also runs: $(cut -f2 "$G/also" | tr '\n' ' ')"
               fi
-              i=$((i + 1))
-              sleep 3
-            done
+              if [ -s "$G/serving" ]; then echo "Serving the site now: $(cut -f2 "$G/serving"), port $(cut -f3 "$G/serving")"; else echo "No server runs from this folder now"; fi
+              echo ok > "$G/ready"
+              exit 0
+            fi
 
-            echo "Health check failed on port ${PORT}. Rolling back." >&2
-            pm2 logs --lines 80 --nostream || true
-            if [ -f "$APP_DIR/rollback-server.tgz" ]; then
-              tar -xzf "$APP_DIR/rollback-server.tgz" -C "$APP_DIR/server"
-              npm ci --omit=dev
-              pm2 startOrReload ecosystem.config.js --update-env || true
-              pm2 save || true
-            fi
-            if [ -d "$APP_DIR/server/build.prev" ]; then
-              rm -rf "$APP_DIR/server/build"
-              mv "$APP_DIR/server/build.prev" "$APP_DIR/server/build"
-            fi
+            [ -f "$G/ready" ] || { echo "::error::The step that remembers the running server did not finish"; exit 1; }
+            rm -f "$G/ready"
+            OLD_NAME="$(cut -f2 "$G/serving")"; OLD_PORT="$(cut -f3 "$G/serving")"
+            [ "$OLD_PORT" = env ] && OLD_PORT="$(env_port "$G/env")"
+
+            # Settings: the port and the database stay what the running site used; a setting GitHub does not have is kept.
+            merge_env() {
+              [ -f .env ] || { [ -f "$G/env" ] && cp -p "$G/env" .env; }
+              [ -f .env ] || { echo "::error::There is no .env on the server"; return 1; }
+              OLD="$G/env" PORT_NOW="$OLD_PORT" node -e '
+                const fs = require("fs");
+                const re = /^[ \t]*(?:export[ \t]+)?([\w.-]+)[ \t]*=[ \t]*(\x27(?:\\\x27|[^\x27])*\x27|"(?:\\"|[^"])*"|`(?:\\`|[^`])*`|[^\r\n]*)[ \t]*\r?$/gm;
+                const read = t => { const m = new Map(); for (const x of t.matchAll(re)) m.set(x[1], { raw: x[0].trim(), val: x[2].trim().replace(/^(["\x27`])([\s\S]*)\1$/, "$2").trim() }); return m; };
+                let text = fs.readFileSync(".env", "utf8");
+                const now = read(text), old = fs.existsSync(process.env.OLD) ? read(fs.readFileSync(process.env.OLD, "utf8")) : new Map();
+                const same = /^(MONGO_URI|MONGODB_URI|MONGO_URL|DATABASE_URL|DB_URI|DB_URL)$/;
+                let kept = 0, db = 0; const add = [];
+                const put = (k, raw) => { text = text.replace(re, (all, name) => (name === k ? "" : all)); add.push(raw); };
+                for (const [k, v] of old) {
+                  if (k === "PORT" || !v.val) continue;
+                  const cur = now.get(k);
+                  if (!cur || !cur.val) { put(k, v.raw); kept++; }
+                  else if (same.test(k) && cur.val !== v.val) { put(k, v.raw); db++; }
+                }
+                const port = process.env.PORT_NOW || (old.get("PORT") || {}).val;
+                if (port && (now.get("PORT") || {}).val !== port) put("PORT", "PORT=" + port);
+                if (add.length) fs.writeFileSync(".env", text.replace(/\n{3,}/g, "\n\n").trimEnd() + "\n" + add.join("\n") + "\n", { mode: 0o600 });
+                console.log("Settings kept from the server: " + kept + (db ? "; the database address on the server differs from GitHub and was kept" : ""));'
+              chmod 600 .env
+            }
+            start_site() {
+              STARTED="$(node -p 'Date.now()')"
+              local id; id="$(cut -f1 "$G/serving")"
+              if [ -s "$G/also" ]; then
+                echo "Restarting \"$OLD_NAME\", the copy that serves the site, and the other copy"
+                pm2 restart "$id" >/dev/null </dev/null
+                for extra in $(cut -f1 "$G/also"); do pm2 restart "$extra" >/dev/null </dev/null || true; done
+              elif [ -n "$OLD_NAME" ] && [ "$OLD_NAME" != "$PM2_NAME" ]; then
+                echo "Restarting \"$OLD_NAME\", the copy that serves the site"
+                pm2 delete "$PM2_NAME" >/dev/null 2>&1 </dev/null || true
+                pm2 restart "$id" >/dev/null </dev/null
+              elif pm2 describe "$PM2_NAME" >/dev/null 2>&1 </dev/null; then
+                pm2 restart "$PM2_NAME" --update-env >/dev/null </dev/null
+              else
+                sh -c "$START_CMD" >/dev/null </dev/null
+              fi
+            }
+            answers() {
+              local port code line i
+              port="${OLD_PORT:-$(env_port .env)}"
+              for i in $(seq 1 "${TRIES:-40}"); do
+                sleep 3
+                code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:$port$HEALTH" 2>/dev/null || true)"
+                line="$(serving | awk -F'\t' -v p="$port" -v s="$STARTED" '($3 == p || $3 == "env") && $4 >= s - 3000')"
+                if echo "$code" | grep -qE "${HEALTH_OK:-^[23]}" && [ -n "$line" ]; then
+                  sleep 8
+                  if [ "$(serving | awk -F'\t' -v p="$port" '$3 == p || $3 == "env"' | cut -f4)" = "$(echo "$line" | cut -f4)" ]; then
+                    if [ -s "$G/also" ]; then
+                      for other in $(cut -f3 "$G/also"); do
+                        code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1:$other$HEALTH" 2>/dev/null || true)"
+                        echo "$code" | grep -qE "${HEALTH_OK:-^[23]}" || { echo "The other copy does not answer (last answer: ${code:-none})"; return 1; }
+                      done
+                      echo "The other copy answers too"
+                    fi
+                    echo "New server answers on port $port"; return 0
+                  fi
+                fi
+              done
+              echo "No healthy answer on port $port (last answer: ${code:-none})"
+              return 1
+            }
+
+            merge_env && start_site && answers && { pm2 save >/dev/null 2>&1 </dev/null; echo "Live: the new code is running"; exit 0; }
+
+            echo "::error::The new code did not start. Putting the previous version back."
+            pm2 logs "${OLD_NAME:-$PM2_NAME}" --nostream --err --lines 40 2>/dev/null </dev/null | grep -E 'Error|Cannot find|EADDR|not set|missing' | grep -Ev '://|=' | tail -n 8 | cut -c1-200
+            tar -xzf "$G/code.tgz" -C "$ROOT"
+            if [ -f "$G/env" ]; then cp -p "$G/env" .env; fi
+            npm ci --omit=dev --no-audit --no-fund >/dev/null 2>&1 || npm install --omit=dev --no-audit --no-fund >/dev/null 2>&1 || true
+            start_site && answers && echo "The previous version is running again" || echo "::error::The previous version does not answer either"
+            pm2 save >/dev/null 2>&1 </dev/null
             exit 1
+            }
+            live_guard </dev/null
 
       - name: Public health check
         id: public_health
@@ -858,7 +1161,7 @@ jobs:
           port: ${{ secrets.VPS_PORT || 22 }}
           command_timeout: 20m
           script_stop: true
-          envs: APP_DIR
+          envs: APP_DIR,PM2_APP_NAME
           script: |
             set -eu
             cd "$APP_DIR/server"
@@ -870,7 +1173,7 @@ jobs:
                 nvm use 20 >/dev/null 2>&1 || nvm use 18 >/dev/null 2>&1 || true
               fi
               npm ci --omit=dev
-              pm2 startOrReload ecosystem.config.js --update-env || true
+              pm2 restart "$(cut -f1 "$HOME/.deploy-guard/$PM2_APP_NAME/serving")" || pm2 startOrReload ecosystem.config.js --update-env || true
               pm2 save || true
             fi
             if [ -d "$APP_DIR/server/build.prev" ]; then
