@@ -836,6 +836,13 @@
   font-size: 12px;
 }
 
+/* On a phone: tall enough for a finger. */
+@media (max-width: 768px) {
+  .analytics-action-btn {
+    min-height: 44px;
+  }
+}
+
 .analytics-action-btn:hover {
   background: rgba(59, 130, 246, 0.24);
 }

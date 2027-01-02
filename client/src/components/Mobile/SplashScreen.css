@@ -270,6 +270,17 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The dot stays small; the area that takes the tap reaches above, below and half-way to the next dot. */
+.splash-dot {
+  position: relative;
+}
+
+.splash-dot::after {
+  content: '';
+  position: absolute;
+  inset: -17px -6px;
+}
+
 .splash-dot-active {
   background: #a855f7;
   box-shadow: 0 0 10px rgba(168, 85, 247, 0.8);

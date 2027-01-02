@@ -367,6 +367,50 @@
     flex: 1;
   }
 
+  /* Tall enough for a finger. The switch keeps its look: only the area that takes the tap grows. */
+  .settings-btn,
+  .settings-select {
+    min-height: 44px;
+  }
+
+  .settings-toggle {
+    position: relative;
+  }
+
+  .settings-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -8px 0;
+  }
+
+  .settings-page .language-select {
+    height: 44px;
+  }
+
+  .settings-page .language-select select {
+    height: 100%;
+  }
+
+  /* The two links at the foot of the page take a tap a little above and below their words. */
+  .settings-page__legal a {
+    position: relative;
+  }
+
+  .settings-page__legal a::after {
+    content: '';
+    position: absolute;
+    inset: -11px 0;
+  }
+
+  /* A saved contact: the name and number take the room, Remove keeps its own width. */
+  .settings-contacts__row .settings-btn {
+    flex: 0 0 auto;
+  }
+
+  .settings-contacts__who {
+    flex: 1 1 auto;
+  }
+
   .settings-info-row {
     gap: 12px;
     padding: 11px 0;
@@ -432,6 +476,11 @@
   flex-direction: column;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* The name starts where its number starts (a value elsewhere on the page is right-aligned). */
+.settings-contacts__who .settings-value {
+  text-align: start;
 }
 
 .settings-contacts__form {

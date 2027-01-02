@@ -1180,6 +1180,53 @@
   }
 }
 
+/* From 360px wide the header's buttons are 40px, enough for a finger, and the name still fits
+   beside them. On a narrower phone they keep the size above. */
+@media (min-width: 360px) and (max-width: 768px) {
+  /* the bar keeps its 52px, its line included */
+  .landing-page__navbar {
+    padding-top: calc(5.5px + env(safe-area-inset-top, 0px));
+    padding-bottom: 5.5px;
+  }
+
+  .landing-page__nav-actions .language-select,
+  .landing-page__navbar .landing-page__btn {
+    height: 40px;
+  }
+
+  .landing-page__nav-actions .theme-toggle {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 480px) {
+  .landing-page__navbar .landing-page__btn--secondary {
+    width: 40px;
+  }
+}
+
+/* The narrowest phones have no room for the name: the mark alone, as in the app's own header,
+   rather than a name cut short. */
+@media (max-width: 345px) {
+  .landing-page__brand {
+    display: none;
+  }
+}
+
+/* The two links under the page take a tap a little above and below their words. */
+@media (max-width: 768px) {
+  .landing-page__footer .landing-page__footer-legal a {
+    position: relative;
+  }
+
+  .landing-page__footer .landing-page__footer-legal a::after {
+    content: '';
+    position: absolute;
+    inset: -9px 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .landing-page__hero-content,
   .landing-page__feature-card,

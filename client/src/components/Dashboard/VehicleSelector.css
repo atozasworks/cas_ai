@@ -209,6 +209,27 @@
   width: 100%;
 }
 
+/* On a phone the hint of the number field ("Plate Number (e.g. KA19AB1234)") was cut at the end:
+   it is written as the other hints are, not in capitals, and ends in dots if a language needs
+   more room. What is typed stays in capitals. */
+@media (max-width: 768px) {
+  .vehicle-add-form__input--plate {
+    text-overflow: ellipsis;
+  }
+
+  .vehicle-add-form__input--plate::placeholder {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+/* The narrowest phones: a little smaller, so the whole hint is still read. */
+@media (max-width: 359px) {
+  .vehicle-add-form__input--plate::placeholder {
+    font-size: 14px;
+  }
+}
+
 @media (max-width: 480px) {
   .vehicle-add-form {
     padding: 10px;

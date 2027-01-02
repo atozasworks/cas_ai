@@ -906,6 +906,13 @@ input:focus, textarea:focus, select:focus {
   cursor: pointer;
 }
 
+/* On a phone: tall enough for a finger. */
+@media (max-width: 768px) {
+  .hazard-place {
+    min-height: 44px;
+  }
+}
+
 .hazard-place.is-active {
   border-color: var(--primary-line);
   background: var(--primary);

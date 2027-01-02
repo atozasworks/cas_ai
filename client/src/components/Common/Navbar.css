@@ -358,10 +358,12 @@ html[lang='en'] .app-nav__link {
 }
 
 @media (max-width: 768px) {
+  /* The controls are 44px, enough for a finger; the bar itself stays 56px (its line included). */
   .navbar.app-nav {
+    --nav-control: 44px;
     min-height: 56px;
-    padding: 8px 14px;
-    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+    padding: 5.5px 14px;
+    padding-top: calc(5.5px + env(safe-area-inset-top, 0px));
     gap: 8px;
   }
 
